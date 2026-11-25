@@ -429,3 +429,28 @@ def run(film, notes_path=None, out=None, step=None, scene=None, width=320, fresh
     print(out / 'SHEET.html')
     print(out / 'SHEET.md')
     return 3 if unfinished else 0
+
+
+def decide(out, answers):
+    """Record the owner's yes or no per note (<out>/decisions.json) and say which fields stay and which go."""
+    out = Path(out).resolve()
+    notes = {n['id']: n for n in json.loads((out / 'notes.json').read_text(encoding='utf-8'))['notes']}
+    saved = out / 'decisions.json'
+    decisions = json.loads(saved.read_text(encoding='utf-8')) if saved.is_file() else {}
+    for a in answers:
+        nid, _, rest = a.partition('=')
+        word, _, comment = rest.partition(':')
+        if nid not in notes or word not in ('yes', 'no'):
+            raise SystemExit(f'{a}: write <note id>=yes or <note id>=no, optionally followed by :<a comment>; notes: {", ".join(notes)}')
+        decisions[nid] = dict(decision=word, comment=comment, probe=notes[nid].get('probe'), field=notes[nid].get('field'),
+                              placement=notes[nid].get('placement'), quote=notes[nid].get('quote'))
+    saved.write_text(json.dumps(decisions, indent=1, ensure_ascii=False), encoding='utf-8')
+    new = ('new_field', 'new_probe')
+    keep = sorted({f"{d['probe']}.{d['field']}" for d in decisions.values() if d['decision'] == 'yes' and d['placement'] in new})
+    drop = sorted({f"{d['probe']}.{d['field']}" for d in decisions.values() if d['decision'] == 'no' and d['placement'] in new} - set(keep))
+    waiting = [i for i in notes if i not in decisions]
+    print(f"approved, new: {', '.join(keep) or 'none'}")
+    print(f"approved, already in the checker: {', '.join(sorted(i for i, d in decisions.items() if d['decision'] == 'yes' and d['placement'] == 'existing')) or 'none'}")
+    print(f"refused, take the code out: {', '.join(drop) or 'none'}")
+    print(f"no answer yet: {', '.join(waiting) or 'none'}")
+    return 3 if waiting else 0

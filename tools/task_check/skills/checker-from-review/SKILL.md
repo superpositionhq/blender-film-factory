@@ -207,5 +207,15 @@ a failure of the run. A test case may give a bound in place of an exact reading 
 construction (a mirror reads above a matt ball).
 
 Once the measurements have settled, commit the fields that hold, with their docs and test cases, on your branch, and
-name each field in the commit message; candidates that did not hold are not committed. Nothing is merged before the owner
-marks the sheet; a rejected row's code is taken out again.
+name each field in the commit message; candidates that did not hold are not committed.
+
+**Nothing is merged before the owner says yes.** They answer each note with yes or no; record it with
+
+```
+python3 tools/task-check.py decide <dir> N01=yes N02=no:<their comment> ...
+```
+
+which writes `<dir>/decisions.json` (the note, its field, the answer) and lists the new fields that stay and the ones
+to take out. Take a refused field's code, docs line and shapes out again in a commit that names it, run the probe
+tests, and only then is the branch ready to merge. A note the owner refused goes back to `open` with their comment
+under `tried`.

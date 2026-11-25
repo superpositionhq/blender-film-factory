@@ -16,6 +16,9 @@
                                                              a reviewer's notes against the checker: each note's field
                                                              read on what was flagged beside the rest of the film
                                                              (SHEET.md); without notes, the fields and objects to name
+  python tools/task-check.py decide <dir> N01=yes N02=no:<comment> ...
+                                                             the owner's yes or no on each note of a sheet
+                                                             (decisions.json): which new fields stay, which go
   python tools/task-check.py snapshot <film> <task name> --start <step> --reference <step>
                                                              copy the two step checkpoints into
                                                              <root>/tasks/<film slug>/<name>/ (beside films/, never in
@@ -116,6 +119,8 @@ def main(argv=None):
     cmd = args[0]
     if cmd == 'threads':
         return threads(args[1])
+    if cmd == 'decide':
+        return cover.decide(args[1], args[2:])
     if cmd == 'cover':
         notes = args[2] if len(args) > 2 and not args[2].startswith('--') else None
         return cover.run(args[1], notes, out=opt(args, '--out'), step=opt(args, '--step'), scene=opt(args, '--scene'),
