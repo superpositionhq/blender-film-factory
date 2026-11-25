@@ -20,6 +20,11 @@ notes.json (`film-review-notes/1`):
               "beside": "others" (the default: other things in the same shot and moment) | "itself" (the same
                         thing in the film's other shots and moments: for a note about one moment or one shot),
               "among": ["<object name>", ...]     (optional: the only things worth setting it beside),
+              "anchors": {"bad": {"what": "<a built shape that has the problem>", "value": 0.01},
+                          "good": {"what": "<a built shape that does not>", "value": 0.4}}
+                         (optional: the field's readings on the built scene of the probe tests. With anchors the
+                          flagged thing is placed between them instead of beside the rest of the film: for a fault
+                          the whole film shares, or one that falls short of the script and not of anything in it),
               "measures": "<one plain sentence>", "quality": "direct | stand_in",
               "misleads": "<when the number passes but the picture is wrong, or a good film fails>",
               "tried": [{"probe": "...", "field": "...", "dropped": "<why>"}]}]}
@@ -118,11 +123,25 @@ def contrast(note, probe):
     def here(r):
         return (shot is None or 'shot' not in r or r['shot'] == shot) and (at is None or 'at' not in r or r['at'] == at)
 
+    parent = {r['name']: r.get('parent') for r in (probe.get('rows') or {}).get('object') or []}
+
+    def family(a, b):                                            # the same thing, a part of it, or what it is part of
+        for x, y in ((a, b), (b, a)):
+            while x:
+                if x == y:
+                    return True
+                x = parent.get(x)
+        return False
+
+    has_parts = {p for p in parent.values() if p}
     groups = dict(flagged=[], right=[], rest=[])
     for r in rows:
         v = value(r, f, idx)
         if v is None or r.get('in_frame', True) is False:
             continue
+        if per_object and not itself and r.get('name') not in flagged | right | among and \
+                (r.get('name') in has_parts or any(family(r.get('name'), n) for n in flagged | right)):
+            continue                                             # a thing and its parts are one reading, not several
         label = ' '.join(str(x) for x in (r.get('name'), f"shot {r['shot']}" if 'shot' in r else None, r.get('at')) if x)
         name = r.get('name')
         if per_object and not itself:                            # this thing beside the other things, same shot and moment
@@ -142,6 +161,23 @@ def contrast(note, probe):
     rest = [v for _, v in groups['rest']]
     if rest:
         res.update(rest_low=min(rest), rest_median=statistics.median(rest), rest_high=max(rest))
+    read = {lab.split(' shot ')[0] for lab, _ in groups['flagged'] + groups['right']}
+    res['unread'] = sorted(n for n in flagged | right if per_object and n not in read)
+    anchors = note.get('anchors') or {}
+    if groups['flagged'] and moved.is_num((anchors.get('bad') or {}).get('value')) and moved.is_num((anchors.get('good') or {}).get('value')):
+        bad, good = anchors['bad']['value'], anchors['good']['value']
+        res['anchors'] = anchors
+
+        def side(v):
+            return 'bad' if abs(v - bad) < abs(v - good) else 'good'
+        fl_bad = all(side(v) == 'bad' for _, v in groups['flagged'])
+        right_good = all(side(v) == 'good' for _, v in groups['right'])
+        res['separates'] = bool(fl_bad and right_good and bad != good)
+        res['why'] = (('every flagged reading lies nearer the built shape that has the problem' if fl_bad else
+                       'a flagged reading lies nearer the built shape that does not have the problem')
+                      + ('' if not groups['right'] else '; everything called right lies nearer the good one' if right_good
+                         else '; something the reviewer called right lies nearer the bad one'))
+        return res
     if not groups['flagged']:
         res.update(separates=None, why='nothing flagged was measured here (wrong shot, moment or name, out of frame, or a '
                                        'note with no shot or moment set beside itself)')
@@ -149,6 +185,10 @@ def contrast(note, probe):
     if not rest:
         res.update(separates=None, why='nothing comparable in this film to set it beside' if placed or per_object else
                                        'the field is read once per film, so one film cannot show it: only a built scene can')
+        return res
+    if len(set(rest)) < 5:
+        res.update(separates=None, why=f'only {len(set(rest))} different comparable reading(s): too few for one film to show it. '
+                                       'Give anchors from a built scene')
         return res
     fl = [v for _, v in groups['flagged']]
     better = note.get('better')
@@ -207,8 +247,13 @@ def sheet(film, source, notes, results):
                 if len(group) > 6:
                     vals = [v for _, v in group[6:]]
                     out.append(f'| {word} {len(vals)} more | {show(min(vals))} to {show(max(vals))} |')
+            if c.get('anchors'):
+                out += [f"| built to have the problem: {c['anchors']['bad'].get('what', '')} | {show(c['anchors']['bad']['value'])} |",
+                        f"| built not to have it: {c['anchors']['good'].get('what', '')} | {show(c['anchors']['good']['value'])} |"]
             if c['rest_count']:
                 out.append(f"| {c['rest_count']} readings of {c['beside']} | {show(c['rest_low'])} to {show(c['rest_high'])}, middle {show(c['rest_median'])} |")
+            if c.get('unread'):
+                out += ['', f"No reading here for: {', '.join(c['unread'])} (an object with no shape of its own: name its parts)."]
             verdict = {True: 'The field sees it', False: 'The field does not see it', None: 'Not shown'}[c['separates']]
             out += ['', f"**{verdict}:** {c['why']}.", '']
         if n.get('misleads'):
@@ -248,6 +293,7 @@ def run(film, notes_path=None, out=None, step=None, scene=None, width=320, fresh
         state = 'OPEN' if n.get('placement') == 'open' else 'NOT MEASURED: ' + '; '.join(r['problems']) if r['problems'] else \
             {True: 'sees it', False: 'does NOT see it', None: 'not shown'}[c.get('separates')] + f" ({c.get('why')})"
         unfinished += n.get('placement') == 'open' or bool(r['problems']) or c.get('separates') is not True
-        print(f"{n.get('id')}: {n.get('probe', '-')}.{n.get('field', '-')}: {state}")
+        print(f"{n.get('id')}: {n.get('probe', '-')}.{n.get('field', '-')}: {state}"
+              + (f" [no reading for {', '.join(c['unread'])}: name its parts]" if c.get('unread') else ''))
     print(out / 'SHEET.md')
     return 3 if unfinished else 0

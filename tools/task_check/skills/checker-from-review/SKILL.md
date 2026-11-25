@@ -16,7 +16,7 @@ You work in a clone of blender-film-factory on a branch, and you only read the f
 
 ## What you are given
 
-- the released film (`<BFF_ROOT>/films/<slug>`, with `out/scene.blend`), or a step of it;
+- the released film (`<BFF_ROOT>/films/<slug>`, with `out/scene.blend`), or a step of it (`--step <n>`);
 - the reviewer's report, their star rating and their decision. The report follows the review rubric: one line per
   problem, starting with the rubric section, then the shot, the thing and what they saw; sometimes also something in
   the film that gets it right.
@@ -73,6 +73,12 @@ Then write, for the owner, who judges with their eye and not from code:
   it. Say which honestly: a stand-in is a fine result, a stand-in called direct is not.
 - `misleads`: one case where the number would pass and the picture still be wrong, or where a good film would fail.
 
+A measurement between two things ("no steam comes from under the lid") is a field on the first that finds the second
+by what it is: the nearest surface, the thing below it, the nearest thing of a kind. Never by name.
+
+Small things need pixels: at the default width a teaspoon in a wide shot is about ten pixels across. Pass
+`--width 640` (to every run of this review) when a note is about something small or about detail inside a surface.
+
 Rules a measurement keeps:
 
 - **It measures what a viewer gets.** Geometry, scene data, or arithmetic on the rendered pixels. **Never a picture
@@ -81,7 +87,11 @@ Rules a measurement keeps:
 - **It means the same on any film.** No object names, no constants picked so that this film's flagged thing fails. If
   the field needs a size or a share to compare against, take it from the picture itself (the frame, the subject's own
   box, its surround).
-- **It reads; it never changes the scene.**
+- **It reads; it never changes the scene.** Hiding other objects for one render and putting them back is fine; the
+  file is never saved. Put back by restoring what was there, and check after a frame change: an animated
+  `hide_render` returns to its keyed value when the frame is set, which silently undoes a mask.
+- **It stays cheap.** The sweep runs every field on every object in every shot. A field that needs its own render
+  per object turns half a minute into many; say the cost in `misleads`, or compute it only when asked for.
 
 **A note is never closed as not measurable.** _(why: every such verdict so far has been a measurement nobody had yet
 thought of. The point of this work is to find it)_ If nothing you tried holds, the note stays `open` and lists every
@@ -121,8 +131,21 @@ notes file and a scratch `--out`.
 - `"beside": "itself"`: the same thing in the film's other shots and moments. For a note about one moment or one
   shot ("still thick at the end", "too small in shot 3").
 - a whole-shot field (no object) is set beside the other shots and moments.
-- a field read once per film (the world, the render settings) cannot be shown on one film at all: the built scene
-  in the tests is its only proof, and the sheet says so.
+
+**When the film has nothing fair to set it beside, use anchors.** Three kinds of note cannot be shown by comparing
+inside one film: a fault the whole film shares ("every surface is flat"), a fault that falls short of the script
+and not of anything in the film ("the steam should be gone by the end"), and a field read once per film or with
+fewer than five different comparable readings. For these, build the two ends in the probe tests' scene: a shape
+that plainly has the problem and one that plainly does not (a matt ball and a polished one; a puff that stays and
+one that fades to nothing). Put their readings in the note's `anchors`, with a few words saying what each shape is.
+The command then places the flagged thing between them: the field sees the note when every flagged reading lies
+nearer the bad end and everything called right lies nearer the good end. _(why: the built shapes are right by
+construction, so this proof does not depend on the rest of the film happening to be good)_ Anchors come from built
+shapes only, never from this film's own readings.
+
+A thing and its parts count once: the command leaves a flagged thing's parts and parents, and any object that only
+groups others, out of what it is set beside. An object with no shape of its own (an empty that holds the kettle's
+parts) has no reading in the picture probes: name its parts.
 
 - **"sees it"**: the flagged thing reads worse than at least four in five of the rest, and worse than everything the
   reviewer called right.
@@ -149,6 +172,6 @@ readings, where it would mislead, what else was tried. Say in your reply, in a f
 existing field already read, how many needed a new field or probe, how many are open, and which existing fields
 turned out not to see what they seemed to.
 
-Once the measurements have settled, commit each field that holds, with its docs and its test case, in its own
-commit on your branch; candidates that did not hold are not committed. Nothing is merged before the owner
+Once the measurements have settled, commit the fields that hold, with their docs and test cases, on your branch, and
+name each field in the commit message; candidates that did not hold are not committed. Nothing is merged before the owner
 marks the sheet; a rejected row's code is taken out again.
