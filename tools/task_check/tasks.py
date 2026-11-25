@@ -18,6 +18,9 @@ TASTE = re.compile(r'\b(good|better|best|nice|nicer|appealing|beautiful|pleasing
                    r'professional|polished|quality|aesthetic\w*|tasteful|attractive|convincing|believable|natural|right|correct)\b', re.I)
 
 
+JUDGE_SHARE = 0.2      # the most of a task's score that judge items may carry: positive and negative weights together,
+                       # as a share of all positive weight (owner's rule)
+
 def load(path):
     path = Path(path)
     if path.is_dir():
@@ -147,6 +150,10 @@ def validate(task):
         err.append('at least 1 negative item (an error that would spoil the result, such as breaking what was right)')
     if pos and sum(-i['weight'] for i in neg) >= 0.5 * sum(i['weight'] for i in pos):
         err.append('the negative weights must add up to less than half the positive weights')
+    judged = sum(abs(i['weight']) for i in pos + neg if 'judge' in i)
+    if pos and judged > JUDGE_SHARE * sum(i['weight'] for i in pos):
+        err.append(f"judge items carry {judged} of {sum(i['weight'] for i in pos)} points: no more than "
+                   f"{JUDGE_SHARE:.0%} of a task's score may rest on a judge (owner's rule); measure the rest")
     measured = [i for i in pos if 'measure' in i and i.get('required', True)]
     if len(measured) < 3:
         err.append('at least 3 required positive items that are measured, not judged')

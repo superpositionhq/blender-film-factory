@@ -39,7 +39,8 @@ A task is a folder beside the films, never inside one (`<BFF_ROOT>/tasks/<film s
    fact two people would answer the same way ("is there a cup on the table", "is the face visible"). It never asks
    whether something is good, balanced, appealing, intentional or well made: taste is scored only by measurements that
    were tested against people's own judgements, or it is left to a person. What decides the task (the +10 items) is
-   measured.
+   measured. **No more than 20% of a task's score rests on a judge** (owner's rule): the weights of its judge items,
+   positive and negative together, add up to at most a fifth of its positive weight, or the task is INVALID.
 8. **Never ease a check to make it pass.** If the reference fails an item, the item or the task is wrong: fix that.
 
 ## task.json (`film-task/1`)

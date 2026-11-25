@@ -112,7 +112,9 @@ what the brief said to keep.
 measurement of the scene or of the rendered frame, with its threshold taken from this film's own start and reference.
 A judge item may ask one plain fact a picture shows, a fact two people would answer the same way ("is the cup on the
 table", "is the face visible"). It never asks whether something is good, balanced, appealing, intentional or well
-made. An outcome that only such a question could score is not scored: if it was one of the thread's three, the
+made. **Judge items carry at most 20% of a task's score** (owner's rule): their weights, positive and negative
+together, add up to no more than a fifth of the positive weight; the checker rejects a task over that. An outcome
+that only such a question could score is not scored: if it was one of the thread's three, the
 thread goes on the skipped list.
 
 | the brief asks that | measure with |
