@@ -173,15 +173,15 @@ def material_row(mat):
         if p:
             row['principled'] = True
             bc = socket(p, 'Base Color')
-            row.update(base_color=vec(list(bc.default_value)[:3]), base_color_linked=bool(bc.is_linked))
+            row.update(base_color=None if bc.is_linked else vec(list(bc.default_value)[:3]), base_color_linked=bool(bc.is_linked))
             for key, names in (('roughness', ('Roughness',)), ('metallic', ('Metallic',)), ('alpha', ('Alpha',)),
                                ('emission_strength', ('Emission Strength',)),
                                ('transmission', ('Transmission Weight', 'Transmission'))):
                 s = socket(p, *names)
-                if s is not None:
-                    row[key] = r5(s.default_value)
+                if s is not None:                                # plugged in: the number on the socket is not used
+                    row[key] = None if s.is_linked else r5(s.default_value)
                     row[key + '_linked'] = bool(s.is_linked)
-    if 'base_color' in row:
+    if row.get('base_color'):
         h, s, v = colorsys.rgb_to_hsv(*[max(0.0, min(1.0, c)) for c in row['base_color']])
         row.update(hue_deg=r5(h * 360), saturation=r5(s), value=r5(v))
     return row
@@ -456,13 +456,17 @@ def p_file(q):
         scenes=len(bpy.data.scenes))]
 
 
-def render_still(path, frame, cam, width, samples=16):
+def render_still(path, frame, cam, width, samples=16, prepare=None):
+    """Render one frame to a file. prepare() runs after the frame is set: setting the frame puts every animated
+    value (a keyed hide_render, a keyed colour, the marker's camera) back, so an override made before it is lost."""
     r = sc.render
     keep = (r.resolution_percentage, r.filepath, r.image_settings.file_format, sc.camera, sc.frame_current)
     cyc = sc.cycles.samples if r.engine == 'CYCLES' else None
     try:
         sc.frame_set(frame)
         sc.camera = cam
+        if prepare:
+            prepare()
         r.resolution_percentage = max(5, int(100 * width / max(r.resolution_x, 1)))
         r.image_settings.file_format = 'PNG'
         r.filepath = path
@@ -496,6 +500,21 @@ def p_screen(q):
     return rows
 
 
+def curves_of(ob, path):
+    """The animation curves that drive one property of an object (layered actions, and the older flat list)."""
+    act = ob.animation_data.action if ob.animation_data else None
+    if not act:
+        return []
+    found = []
+    for layer in getattr(act, 'layers', []):
+        for strip in layer.strips:
+            for bag in getattr(strip, 'channelbags', []):
+                found += [fc for fc in bag.fcurves if fc.data_path == path]
+    if not found and hasattr(act, 'fcurves'):
+        found = [fc for fc in act.fcurves if fc.data_path == path]
+    return found
+
+
 def render_mask(path, frame, cam, width, subject, alone=False):
     """A picture where the subject is white and everything else black or empty: which pixels of the frame are the
     subject. alone=True hides everything else first, so the mask is the subject with nothing in front of it."""
@@ -504,19 +523,28 @@ def render_mask(path, frame, cam, width, subject, alone=False):
             r.image_settings.color_mode)
     colors = {o.name: tuple(o.color) for o in sc.objects}
     hidden = {o.name: o.hide_render for o in sc.objects}
+    # a keyed colour or hide_render comes back when the frame is set and again when the render starts: hold those
+    # curves still for this one picture
+    held = [fc for o in sc.objects for path in ('hide_render', 'color') for fc in curves_of(o, path) if not fc.mute]
     try:
+        for fc in held:
+            fc.mute = True
         r.engine, r.film_transparent = 'BLENDER_WORKBENCH', True
         sh.light, sh.color_type, sc.display.render_aa = 'FLAT', 'OBJECT', 'OFF'
         vs.view_transform, vs.look = 'Standard', 'None'
         r.image_settings.color_mode = 'RGBA'
-        for o in sc.objects:
-            o.color = (1, 1, 1, 1) if o in subject else (0, 0, 0, 1)
-            if alone and o not in subject and o.type in SOLID:
-                o.hide_render = True
-        render_still(path, frame, cam, width)
+        def prepare():                                           # after the frame is set (render_still)
+            for o in sc.objects:
+                o.color = (1, 1, 1, 1) if o in subject else (0, 0, 0, 1)
+                if alone and o not in subject and o.type in SOLID:
+                    o.hide_render = True
+        render_still(path, frame, cam, width, prepare=prepare)
     finally:
-        for o in sc.objects:
+        for fc in held:
+            fc.mute = False
+        for o in sc.objects:                                     # what animation does not put back by itself
             o.color, o.hide_render = colors[o.name], hidden[o.name]
+        sc.frame_set(sc.frame_current)
         (r.engine, r.film_transparent, sh.light, sh.color_type, sc.display.render_aa, vs.view_transform, vs.look,
          r.image_settings.color_mode) = keep
 

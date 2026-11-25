@@ -1,0 +1,7 @@
+[
+ {"probe": "object", "select": "Hovering", "field": "gap_below", "is": 0.8, "within": 0.005, "why": "its underside is 0.8 above the floor"},
+ {"probe": "object", "select": "Standing", "field": "gap_below", "is": 0.0, "within": 0.005, "why": "it stands on the floor"},
+ {"probe": "picture", "select": "PaleOnDark", "field": "separation", "min": 0.5, "why": "a pale card before a dark wall"},
+ {"probe": "picture", "select": "GreyOnGrey", "field": "separation", "max": 0.02, "why": "a grey card before the same grey"},
+ {"probe": "picture", "select": "HalfCovered", "field": "visible_share", "is": 0.5, "within": 0.08, "why": "a block with a keyed hide_render covers its left half"}
+]

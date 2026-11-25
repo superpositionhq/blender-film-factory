@@ -120,7 +120,7 @@ All lengths in metres, angles in degrees. Each returns rows; `frame` or `frames`
 | Probe | Parameters | Fields of a row |
 |---|---|---|
 | `object` | `select` | `loc`, `rot_deg`, `scale`, `centre`, `size`, `bottom_z`, `top_z`, `gap_below` (0 standing, positive hovering, negative sunk in), `hide_render`, `parts`, `tris`, `verts`, `materials`, `material_count`, `meshes_without_material`, `modifiers`, `animated`, `default_name`, `type`, `parent` |
-| `material` | `select` | per material of the object: `base_color`, `hue_deg`, `saturation`, `value`, `roughness`, `metallic`, `alpha`, `emission_strength`, `transmission`, `*_linked` (driven by nodes), `nodes`, `image_textures`, `procedural_textures`, `principled`, `default_name` |
+| `material` | `select` | per material of the object: `base_color`, `hue_deg`, `saturation`, `value`, `roughness`, `metallic`, `alpha`, `emission_strength`, `transmission`, `*_linked` (driven by nodes: the value itself is then empty, since the number left on a plugged socket is not what is rendered; measure the picture), `nodes`, `image_textures`, `procedural_textures`, `principled`, `default_name` |
 | `light` | `select`, `at` (a point or object) | `light_type`, `energy`, `color`, `loc`, `shadow`, `spot_deg`; with `at`: `distance`, `reaches` (power per square metre arriving, before shadows), `share`, `total_reaching` |
 | `world` | | `color`, `strength`, `luminance`, `environment_texture`, `nodes` |
 | `render` | | `engine`, `resolution_x`, `resolution_y`, `fps`, `frames`, `seconds`, `samples`, `denoise`, `view_transform`, `look`, `exposure`, `gamma`, `film_transparent`, `motion_blur`, `compositing`, `compositor_nodes`, `active_camera` |
