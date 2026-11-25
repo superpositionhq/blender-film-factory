@@ -111,11 +111,16 @@ A new field goes in the probe that already looks at the thing, in `tools/blender
 `PROBES` in `tools/task_check/tasks.py` and in `tools/task_check/card.py` so a task can use it. Then:
 
 - describe the field in `docs/task-check.md`, beside its probe;
-- add a case to `tools/task_check/probe_tests/` on a scene built for it, where the right answer is known without
-  looking at any film (an object half out of frame reads about 0.5), and run the tests. Where the tests have no
-  place for one field's case yet, add a table of (probe, object, field, the reading its shape must give, how far off
-  it may be), read from one built scene. _(why: the film shows the
-  field agrees with one reviewer once; the built scene shows it computes what its sentence says)_
+- give it built shapes. `tools/task_check/probe_tests/build_fields.py` builds a scene of shapes whose right reading
+  is known without looking at any film (a cube 0.8 above the floor, a pale card before a dark wall). Add one shape
+  that plainly has what the field measures and one that plainly does not, each by its own name, and a line per
+  shape in `fields.json`: the exact reading with a tolerance (`is`, `within`) when it follows from how the shape is
+  built, a bound (`min`, `max`) when only the side does. Shapes glow by themselves, so nothing depends on lights; a
+  shape that needs something to reflect needs it built too.
+- run `python3 tools/task_check/probe_tests/run.py`: it checks every line. _(why: the film shows the field agrees
+  with one reviewer once; the built shape shows it computes what its sentence says)_
+  `python3 tools/task_check/probe_tests/run.py --shapes <name> ...` prints every reading of the named shapes: those
+  are the numbers a note cites as anchors.
 
 Standard library outside Blender; inside Blender only what ships with it.
 
@@ -154,9 +159,7 @@ shapes only, never from this film's own readings.
   as "stands out" puts every real object at the bad end and proves nothing. Build what an ordinary good film has.
 - The sheet says what share of the rest of the film also lands at the bad end. Most of it there means either the
   whole film has the fault (say so) or the good shape is too far away (move it).
-- Read a field on a built shape by adding the shape to the tests' built scene and running the probe tests, which
-  print each built reading. The tests render without a world, so a shape that needs something to reflect needs its
-  surround built too.
+- Anchor readings come from `run.py --shapes` (section 4), from shapes committed with the field.
 - **A direct field that lands between the two shapes is still the answer.** "A quarter of the steam is left" is a
   true reading of "there is still plenty of steam"; whether a quarter is too much is the reviewer's pass mark, and
   the sheet says so ("not settled by this film"). Do not swap it for a cruder field (are any puffs left at all)
@@ -179,6 +182,9 @@ parts) has no reading in the picture probes: name its parts.
 - **"not shown"**: nothing flagged was measured (wrong shot, moment or name), or there is nothing to compare with.
   Fix the note; if the film has only one such thing, say so in `misleads`.
 
+The sheet lists, under each note, the five things that read nearly as badly as the flagged one and the three that
+read best, and `SHEET.html` shows the frame with the flagged thing boxed and enlarged. Read both before keeping a pass.
+
 **A pass has to be for the reason in the sentence.** With a few dozen fields and a small film, some field will rank
 the flagged thing last by accident: a spoon is "seen" by any field that follows size, a moving thing by any field
 that is zero for still things. Before keeping a pass, look at which things read nearly as badly and which read best.
@@ -191,7 +197,7 @@ then proves nothing. When three honest measurements have failed, leave the note 
 
 ## 6. Hand over the sheet
 
-`SHEET.md` is the page the owner reads: the reviewer's words, the measurement in a sentence, direct or stand-in, the
+`SHEET.html` is the page the owner reads (one file, pictures inside; `SHEET.md` is the same without pictures): the reviewer's words, the measurement in a sentence, direct or stand-in, the
 readings, where it would mislead, what else was tried. Say in your reply, in a few lines: how many notes, how many an
 existing field already read, how many needed a new field or probe, how many are open, and which existing fields
 turned out not to see what they seemed to.

@@ -174,7 +174,11 @@ A reviewer's report on a released film is split into notes, each naming the fiel
 The command measures the scene once with every field (the released `out/scene.blend`, or a step, or a file) and, per
 note, sets the field's reading on what the reviewer flagged beside its reading on everything comparable in the same
 film and beside what the reviewer called right. Without a notes file it prints the fields and the objects a note may
-name. It writes `SHEET.md`, the page the owner signs off before a new field is merged, and `cover.json`.
+name. It writes `SHEET.html` (one file, the frames inside, the flagged thing boxed and enlarged), the page the owner signs
+off before a new field is merged, with `SHEET.md` and `cover.json`. Under each note it lists what else reads nearly
+as badly and what reads best. A fault one film cannot show is set between two built shapes instead (`anchors`):
+`tools/task_check/probe_tests/build_fields.py` builds shapes with known readings, `fields.json` says what each must
+read, and `probe_tests/run.py --shapes <name>` prints them.
 
 A field "sees" a note when the flagged thing reads worse than at least four in five of the comparable readings and
 worse than everything called right. Exit code 0 when every note is seen, 3 when any is open, unmeasured or not seen.
