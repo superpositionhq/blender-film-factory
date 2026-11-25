@@ -173,10 +173,16 @@ def contrast(note, probe):
         fl_bad = all(side(v) == 'bad' for _, v in groups['flagged'])
         right_good = all(side(v) == 'good' for _, v in groups['right'])
         res['separates'] = bool(fl_bad and right_good and bad != good)
+        if rest:
+            share = sum(1 for v in rest if side(v) == 'bad') / len(rest)
+            res['rest_bad_share'] = round(share, 3)
         res['why'] = (('every flagged reading lies nearer the built shape that has the problem' if fl_bad else
                        'a flagged reading lies nearer the built shape that does not have the problem')
                       + ('' if not groups['right'] else '; everything called right lies nearer the good one' if right_good
-                         else '; something the reviewer called right lies nearer the bad one'))
+                         else '; something the reviewer called right lies nearer the bad one')
+                      + (f". {res['rest_bad_share']:.0%} of the {len(rest)} other readings in the film also lie nearer the bad one"
+                         + (': either the whole film has the fault or the good shape is set too far away' if res['rest_bad_share'] > 0.5 else '')
+                         if rest else ''))
         return res
     if not groups['flagged']:
         res.update(separates=None, why='nothing flagged was measured here (wrong shot, moment or name, out of frame, or a '

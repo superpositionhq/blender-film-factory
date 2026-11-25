@@ -148,6 +148,16 @@ nearer the bad end and everything called right lies nearer the good end. _(why: 
 construction, so this proof does not depend on the rest of the film happening to be good)_ Anchors come from built
 shapes only, never from this film's own readings.
 
+- **The good shape is the least that would satisfy the reviewer, not the best imaginable.** A white ball on black
+  as "stands out" puts every real object at the bad end and proves nothing. Build what an ordinary good film has.
+- The sheet says what share of the rest of the film also lands at the bad end. Most of it there means either the
+  whole film has the fault (say so) or the good shape is too far away (move it).
+- Read a field on a built shape by adding the shape to the tests' built scene and running the probe tests, which
+  print each built reading. The tests render without a world, so a shape that needs something to reflect needs its
+  surround built too.
+- When what the reviewer praised is a different quality from what they flagged ("the wood is uniform; the mug's glaze
+  is fine"), it does not go in `right`.
+
 A thing and its parts count once: the command leaves a flagged thing's parts and parents, and any object that only
 groups others, out of what it is set beside. An object with no shape of its own (an empty that holds the kettle's
 parts) has no reading in the picture probes: name its parts.
