@@ -7,7 +7,7 @@ out.json:     {"blender": .., "objects": [names], "rows": {id: [row, ..]}, "erro
 
 Every probe returns a list of rows (dicts of plain numbers, strings and lists). The checker reduces them to one
 value; nothing is judged here. "exclude" is the object names of the task's start scene: a selector with
-"new": true picks only objects that are not in it. docs/task-probes.md lists the probes and their fields.
+"new": true picks only objects that are not in it. docs/task-check.md lists the probes and their fields.
 """
 import colorsys
 import fnmatch

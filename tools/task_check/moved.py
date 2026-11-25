@@ -104,7 +104,7 @@ def measure(film, step, out, width, fresh=False):
     return measure_scene(hits[0], out / 'steps' / f'{step:04d}', width, film, fresh)
 
 
-def measure_scene(blend, work, width, cwd, fresh=False):
+def measure_scene(blend, work, width, cwd, fresh=False, keep=False):
     """The rows of every sweep query for one saved scene (kept in <work>/probe.json). The scene is only read."""
     saved = work / 'probe.json'
     if saved.is_file() and not fresh:
@@ -121,7 +121,7 @@ def measure_scene(blend, work, width, cwd, fresh=False):
     (work / 'blender.log').write_text((r.stdout or '') + (r.stderr or ''), encoding='utf-8')
     if not saved.is_file():
         raise SystemExit(f'the probe did not finish on {blend}:\n' + ((r.stdout or '') + (r.stderr or ''))[-1500:])
-    for png in work.glob('*.png'):                       # the pictures were only there to be measured
+    for png in ([] if keep else work.glob('*.png')):     # the pictures were only there to be measured
         png.unlink()
     return json.loads(saved.read_text(encoding='utf-8'))
 

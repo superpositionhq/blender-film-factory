@@ -32,8 +32,10 @@ only what they saw counts here)_
 python3 tools/task-check.py cover <film> [--step <n>] --out <dir>
 ```
 
-measures the scene once with every field and prints the fields of every probe and every object with the shots it is
-seen in. Read [docs/task-check.md](../../../../docs/task-check.md) for what each field means. Keep `<dir>` outside the
+measures the scene once with every field (about half a minute) and prints the fields of every probe, whether each is
+read per object, per shot or once per film, and every object with the shots it is seen in. The stills it rendered
+stay in `<dir>/measured/`: look at the frames a note is about before you name a measurement. _(why: you may look as
+much as you like; what is ruled out is a model's opinion standing in for a measurement)_ Read [docs/task-check.md](../../../../docs/task-check.md) for what each field means. Keep `<dir>` outside the
 film and outside this repo.
 
 ## 2. Split the report into notes
@@ -43,8 +45,9 @@ One note per problem the reviewer saw. Write them to `<dir>/notes.json` (the for
 
 - **Quote the reviewer.** `quote` is their words, unchanged. Your reading of them goes in the other keys.
 - **One problem, one note.** A line that names two problems is two notes. Two lines about one problem are one.
-- **Say where.** The shot, the moment (`start`, `mid`, `end`) when they gave one, and the objects by the names the
-  listing printed. A note about a whole shot has no flagged object.
+- **Say where.** The shot, the moment (`start`, `mid`, `end`; `span` for a motion field) when they gave one, and the
+  objects by the names the listing printed. Flag the objects the reviewer named even when the note is about a shot
+  ("too wide: the mug is in it"); leave `flagged` empty only when the measurement is of the whole frame.
 - **Keep what they praised.** Something the reviewer said gets it right goes in `right` on the notes it bears on.
   _(why: it is the only reading of "good" this film has for that quality)_
 - Leave nothing out because it looks hard to measure, and add nothing the reviewer did not say.
@@ -57,6 +60,9 @@ For each note, in this order:
 2. **A new field on an existing probe** (`new_field`), when a probe already looks at the right thing (the object, the
    shot, the rendered frame, the motion) but reports no number for what the reviewer saw.
 3. **A new probe** (`new_probe`), only when nothing looks at that kind of thing at all.
+
+The order is the order to try them in, not a ranking of the result: when an existing field only stands in for what
+the reviewer saw and a new field would read it directly, write the new field and list the existing one under `tried`.
 
 Then write, for the owner, who judges with their eye and not from code:
 
@@ -83,12 +89,15 @@ attempt and why it was dropped, so the next person starts further on.
 
 ## 4. Write the code for new fields
 
-A new field goes in the probe that already looks at the thing, in `tools/blender/task_probe.py`; a new probe is a new
-`p_<name>` there and one line in `queries()` in `tools/task_check/moved.py`, so the sweep runs it. Then:
+A new field goes in the probe that already looks at the thing, in `tools/blender/task_probe.py`. A new probe is a new
+`p_<name>` there, one line in `queries()` in `tools/task_check/moved.py` so the sweep runs it, and its name in
+`PROBES` in `tools/task_check/tasks.py` and in `tools/task_check/card.py` so a task can use it. Then:
 
 - describe the field in `docs/task-check.md`, beside its probe;
 - add a case to `tools/task_check/probe_tests/` on a scene built for it, where the right answer is known without
-  looking at any film (an object half out of frame reads about 0.5), and run the tests. _(why: the film shows the
+  looking at any film (an object half out of frame reads about 0.5), and run the tests. Where the tests have no
+  place for one field's case yet, add a table of (probe, object, field, the reading its shape must give, how far off
+  it may be), read from one built scene. _(why: the film shows the
   field agrees with one reviewer once; the built scene shows it computes what its sentence says)_
 
 Standard library outside Blender; inside Blender only what ships with it.
@@ -100,9 +109,20 @@ python3 tools/task-check.py cover <film> <dir>/notes.json [--step <n>] --out <di
 ```
 
 (`--fresh` after the probe code changed.) For each note it sets the field's reading on what the reviewer flagged
-beside its reading on everything comparable in the same film: the same probe, the same shot and moment, every other
-object (or, for a whole-shot field, the other shots), and beside what the reviewer called right. It prints one line
-per note and writes `<dir>/SHEET.md`.
+beside what it is fair to compare it with, and beside what the reviewer called right. It prints one line per note
+and writes `<dir>/SHEET.md`. To try several candidates for one note at once, give each its own note in a scratch
+notes file and a scratch `--out`.
+
+**Choose what the flagged thing is set beside**, because the comparison is the proof:
+
+- `"beside": "others"` (the default): the other things in the same shot at the same moment. For a note that says
+  this thing is worse than the things around it. Narrow it with `"among": [...]` to the things that could have the
+  same problem: a steel kettle's reflections are set beside other shiny things, not beside a wall.
+- `"beside": "itself"`: the same thing in the film's other shots and moments. For a note about one moment or one
+  shot ("still thick at the end", "too small in shot 3").
+- a whole-shot field (no object) is set beside the other shots and moments.
+- a field read once per film (the world, the render settings) cannot be shown on one film at all: the built scene
+  in the tests is its only proof, and the sheet says so.
 
 - **"sees it"**: the flagged thing reads worse than at least four in five of the rest, and worse than everything the
   reviewer called right.
@@ -111,6 +131,12 @@ per note and writes `<dir>/SHEET.md`.
   that fails here is the most useful finding of all: it looked like the checker covered this.
 - **"not shown"**: nothing flagged was measured (wrong shot, moment or name), or there is nothing to compare with.
   Fix the note; if the film has only one such thing, say so in `misleads`.
+
+**A pass has to be for the reason in the sentence.** With a few dozen fields and a small film, some field will rank
+the flagged thing last by accident: a spoon is "seen" by any field that follows size, a moving thing by any field
+that is zero for still things. Before keeping a pass, look at which things read nearly as badly and which read best.
+If they are not the things your sentence predicts, it is an accident: drop it and say so under `tried`. When a field
+holds for one note and fails another note about the same quality, it does not measure that quality.
 
 Do not bend the measurement until the film agrees. Changing a field because its reading was wrong for a reason you
 can state ("it counted the hidden side") is work; changing it until the flagged thing fails is fitting, and the sheet
@@ -123,5 +149,6 @@ readings, where it would mislead, what else was tried. Say in your reply, in a f
 existing field already read, how many needed a new field or probe, how many are open, and which existing fields
 turned out not to see what they seemed to.
 
-Commit the new fields, their docs and tests on your branch, one commit per field. Nothing is merged before the owner
+Once the measurements have settled, commit each field that holds, with its docs and its test case, in its own
+commit on your branch; candidates that did not hold are not committed. Nothing is merged before the owner
 marks the sheet; a rejected row's code is taken out again.

@@ -17,6 +17,9 @@ notes.json (`film-review-notes/1`):
               "right": ["<object name>", ...]     (what the reviewer said gets it right; optional),
               "placement": "existing | new_field | new_probe | open",
               "probe": "<query id>", "field": "<field>", "index": 2 (for a list field), "better": "higher | lower",
+              "beside": "others" (the default: other things in the same shot and moment) | "itself" (the same
+                        thing in the film's other shots and moments: for a note about one moment or one shot),
+              "among": ["<object name>", ...]     (optional: the only things worth setting it beside),
               "measures": "<one plain sentence>", "quality": "direct | stand_in",
               "misleads": "<when the number passes but the picture is wrong, or a good film fails>",
               "tried": [{"probe": "...", "field": "...", "dropped": "<why>"}]}]}
@@ -60,7 +63,9 @@ def listing(probe):
     out = ['Fields, by query (the name a note gives as "probe"):', '']
     for qid, rows in (probe.get('rows') or {}).items():
         fields = sorted({k for r in rows or [] for k in r if k not in moved.IDENTITY and k not in moved.IGNORE})
-        per = 'per object' if any('name' in r for r in rows or []) else 'per shot' if any('shot' in r for r in rows or []) else 'once'
+        per = 'per object' if any('name' in r for r in rows or []) else 'per shot' if any('shot' in r for r in rows or []) else 'once per film'
+        ats = sorted({str(r['at']) for r in rows or [] if 'at' in r})
+        per += f', in every shot at {"/".join(ats)}' if ats else ', not per shot' if per == 'per object' else ''
         out.append(f'{qid} ({len(rows or [])} rows, {per}): {", ".join(fields)}')
     seen = {}
     for r in (probe.get('rows') or {}).get('subject') or []:
@@ -102,57 +107,65 @@ def problems(note, probe):
 
 
 def contrast(note, probe):
-    """The field on what was flagged, on what was called right, and on everything else comparable."""
+    """The field on what was flagged, on what was called right, and on what it is fair to set it beside."""
     rows = (probe.get('rows') or {}).get(note['probe']) or []
     f, idx = note['field'], note.get('index')
     per_object = any('name' in r for r in rows)
-    flagged, right = set(note.get('flagged') or []), set(note.get('right') or [])
-    at = note.get('at')
+    placed = any('shot' in r for r in rows)
+    flagged, right, among = set(note.get('flagged') or []), set(note.get('right') or []), set(note.get('among') or [])
+    at, shot, itself = note.get('at'), note.get('shot'), note.get('beside') == 'itself'
 
     def here(r):
-        return (note.get('shot') is None or 'shot' not in r or r['shot'] == note['shot']) and \
-               (at is None or 'at' not in r or r['at'] == at) and r.get('in_frame', True) is not False
+        return (shot is None or 'shot' not in r or r['shot'] == shot) and (at is None or 'at' not in r or r['at'] == at)
 
     groups = dict(flagged=[], right=[], rest=[])
     for r in rows:
         v = value(r, f, idx)
-        if v is None:
+        if v is None or r.get('in_frame', True) is False:
             continue
         label = ' '.join(str(x) for x in (r.get('name'), f"shot {r['shot']}" if 'shot' in r else None, r.get('at')) if x)
-        if per_object:
-            if not here(r):
+        name = r.get('name')
+        if per_object and not itself:                            # this thing beside the other things, same shot and moment
+            if not here(r) or (among and name not in flagged | right | among):
                 continue
-            which = 'flagged' if r.get('name') in flagged else 'right' if r.get('name') in right else 'rest'
-        else:                                                    # a whole-shot field: the flagged shot beside the others
-            mine = note.get('shot') is None or r.get('shot') == note['shot']
-            if at is not None and 'at' in r and r['at'] != at:
+            which = 'flagged' if name in flagged else 'right' if name in right else 'rest'
+        elif per_object:                                         # this thing here beside itself everywhere else
+            if name not in flagged:
                 continue
-            which = 'flagged' if mine and note.get('shot') is not None else 'rest'
+            which = 'flagged' if here(r) and (shot is not None or at is not None) else 'rest'
+        else:                                                    # a whole-shot field: this shot or moment beside the others
+            which = 'flagged' if here(r) and (shot is not None or at is not None) else 'rest'
         groups[which].append((label, v))
-    res = dict(flagged=groups['flagged'], right=groups['right'], rest_count=len(groups['rest']))
+    res = dict(flagged=groups['flagged'], right=groups['right'], rest_count=len(groups['rest']),
+               beside='itself, in the other shots and moments' if itself and per_object else
+                      'the other things in the same shot and moment' if per_object else 'the other shots and moments')
     rest = [v for _, v in groups['rest']]
     if rest:
         res.update(rest_low=min(rest), rest_median=statistics.median(rest), rest_high=max(rest))
     if not groups['flagged']:
-        res.update(separates=None, why='nothing flagged was measured here (wrong shot, moment or name, or out of frame)')
+        res.update(separates=None, why='nothing flagged was measured here (wrong shot, moment or name, out of frame, or a '
+                                       'note with no shot or moment set beside itself)')
+        return res
+    if not rest:
+        res.update(separates=None, why='nothing comparable in this film to set it beside' if placed or per_object else
+                                       'the field is read once per film, so one film cannot show it: only a built scene can')
         return res
     fl = [v for _, v in groups['flagged']]
     better = note.get('better')
-    worst = (min(fl) if better == 'higher' else max(fl)) if better else statistics.median(fl)
-    if not rest:
-        res.update(separates=None, why='nothing comparable to set it beside')
-        return res
     if better in ('higher', 'lower'):
-        beat = sum(1 for v in rest if (v > worst if better == 'higher' else v < worst)) / len(rest)
+        mildest = max(fl) if better == 'higher' else min(fl)     # every flagged reading has to stand apart, not just one
+        beat = sum(1 for v in rest if (v > mildest if better == 'higher' else v < mildest)) / len(rest)
         res['rest_better_share'] = round(beat, 3)
         rv = [v for _, v in groups['right']]
-        right_ok = all((v > worst if better == 'higher' else v < worst) for v in rv)
+        right_ok = all((v > mildest if better == 'higher' else v < mildest) for v in rv)
         res['separates'] = bool(beat >= 0.8 and right_ok)
-        res['why'] = (f'{beat:.0%} of the {len(rest)} comparable readings are better than the flagged one'
+        res['why'] = (f'{beat:.0%} of the {len(rest)} comparable readings are better than '
+                      + ('the flagged one' if len(fl) == 1 else f'every one of the {len(fl)} flagged readings')
                       + ('' if not rv else '; everything called right reads better' if right_ok
                          else '; something the reviewer called right reads no better than what they flagged'))
     else:
-        below = sum(1 for v in rest if v < worst) / len(rest)
+        mid = statistics.median(fl)
+        below = sum(1 for v in rest if v < mid) / len(rest)
         res['rest_below_share'] = round(below, 3)
         res['separates'] = bool(below <= 0.1 or below >= 0.9)
         res['why'] = f'the flagged reading sits above {below:.0%} of the {len(rest)} comparable readings (no "better" direction given)'
@@ -189,10 +202,13 @@ def sheet(film, source, notes, results):
         c = r.get('contrast')
         if c:
             out += ['| | Reading |', '|---|---|']
-            out += [f'| **flagged:** {lab} | {show(v)} |' for lab, v in c['flagged']]
-            out += [f'| called right: {lab} | {show(v)} |' for lab, v in c['right']]
+            for word, group in (('**flagged:**', c['flagged']), ('called right:', c['right'])):
+                out += [f'| {word} {lab} | {show(v)} |' for lab, v in group[:6]]
+                if len(group) > 6:
+                    vals = [v for _, v in group[6:]]
+                    out.append(f'| {word} {len(vals)} more | {show(min(vals))} to {show(max(vals))} |')
             if c['rest_count']:
-                out.append(f"| the other {c['rest_count']} comparable readings | {show(c['rest_low'])} to {show(c['rest_high'])}, middle {show(c['rest_median'])} |")
+                out.append(f"| {c['rest_count']} readings of {c['beside']} | {show(c['rest_low'])} to {show(c['rest_high'])}, middle {show(c['rest_median'])} |")
             verdict = {True: 'The field sees it', False: 'The field does not see it', None: 'Not shown'}[c['separates']]
             out += ['', f"**{verdict}:** {c['why']}.", '']
         if n.get('misleads'):
@@ -209,7 +225,7 @@ def run(film, notes_path=None, out=None, step=None, scene=None, width=320, fresh
     out.mkdir(parents=True, exist_ok=True)
     blend, tag = scene_of(film, step, scene)
     print(f'measuring {blend.name} ({tag})', flush=True)
-    probe = moved.measure_scene(blend, out / 'measured' / tag, width, film, fresh)
+    probe = moved.measure_scene(blend, out / 'measured' / tag, width, film, fresh, keep=True)   # the stills stay, to be looked at
     if probe.get('errors'):
         print('probe errors: ' + ', '.join(probe['errors']))
     if list_only or not notes_path:
