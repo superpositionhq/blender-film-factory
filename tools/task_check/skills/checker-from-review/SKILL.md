@@ -1,0 +1,127 @@
+---
+name: checker-from-review
+description: 'How the task checker grows from what a reviewer saw: take a reviewer''s report on a released film (rubric section, shot, thing, what they saw), split it into notes, and for every note name the measurement that reads the problem: a field the checker already has, a new field on an existing probe, or a new probe, written as working code and shown on the film itself, with a sign-off sheet for the owner. Use whenever a review report, reviewer feedback or a sent-back film is to be turned into checker changes, when someone asks whether the checker can already test for something a reviewer noticed, or asks for new probes or fields from review notes. For the checker''s maintainer only: never a film session, and it is not installed with the film skills.'
+---
+
+# From a reviewer's report to checker changes
+
+A reviewer watches a released film and writes what is wrong with it. Each thing they saw is something a viewer can
+see, and the checker exists to measure what a viewer can see. So every line of a review is a test of the checker: can
+one of its fields already read this, and if not, what measurement would.
+
+This skill takes one review and ends with a sheet the owner signs off: one row per note, each with a measurement and
+its reading on this film. Accepted rows are merged; the film's tasks are then written again with the larger checker.
+
+You work in a clone of blender-film-factory on a branch, and you only read the film. A film session never runs this.
+
+## What you are given
+
+- the released film (`<BFF_ROOT>/films/<slug>`, with `out/scene.blend`), or a step of it;
+- the reviewer's report, their star rating and their decision. The report follows the review rubric: one line per
+  problem, starting with the rubric section, then the shot, the thing and what they saw; sometimes also something in
+  the film that gets it right.
+
+**Not a source: the film's own history.** Do not read `workflow.jsonl`, the directions the film's maker gave, the
+treatment, or the step scripts to find or to prove a measurement. _(why: those directions already define the film's
+tasks. A measurement drawn from them and then used to score them is circular. The reviewer is a second person, and
+only what they saw counts here)_
+
+## 1. See what the checker reads
+
+```
+python3 tools/task-check.py cover <film> [--step <n>] --out <dir>
+```
+
+measures the scene once with every field and prints the fields of every probe and every object with the shots it is
+seen in. Read [docs/task-check.md](../../../../docs/task-check.md) for what each field means. Keep `<dir>` outside the
+film and outside this repo.
+
+## 2. Split the report into notes
+
+One note per problem the reviewer saw. Write them to `<dir>/notes.json` (the format is at the top of
+`tools/task_check/cover.py`).
+
+- **Quote the reviewer.** `quote` is their words, unchanged. Your reading of them goes in the other keys.
+- **One problem, one note.** A line that names two problems is two notes. Two lines about one problem are one.
+- **Say where.** The shot, the moment (`start`, `mid`, `end`) when they gave one, and the objects by the names the
+  listing printed. A note about a whole shot has no flagged object.
+- **Keep what they praised.** Something the reviewer said gets it right goes in `right` on the notes it bears on.
+  _(why: it is the only reading of "good" this film has for that quality)_
+- Leave nothing out because it looks hard to measure, and add nothing the reviewer did not say.
+
+## 3. Name a measurement for every note
+
+For each note, in this order:
+
+1. **A field the checker already has** (`existing`). Try this first, and try more than one.
+2. **A new field on an existing probe** (`new_field`), when a probe already looks at the right thing (the object, the
+   shot, the rendered frame, the motion) but reports no number for what the reviewer saw.
+3. **A new probe** (`new_probe`), only when nothing looks at that kind of thing at all.
+
+Then write, for the owner, who judges with their eye and not from code:
+
+- `measures`: one plain sentence saying what the number is. "How much of the spoon lies outside the frame", not
+  "bbox clip ratio".
+- `better`: `higher` or `lower`.
+- `quality`: `direct` when the number is the thing the reviewer saw; `stand_in` when it follows that thing but is not
+  it. Say which honestly: a stand-in is a fine result, a stand-in called direct is not.
+- `misleads`: one case where the number would pass and the picture still be wrong, or where a good film would fail.
+
+Rules a measurement keeps:
+
+- **It measures what a viewer gets.** Geometry, scene data, or arithmetic on the rendered pixels. **Never a picture
+  judge asked whether something looks good, clear, right, natural or intended** (owner's rule): a question of taste
+  asked of a model is not a measurement.
+- **It means the same on any film.** No object names, no constants picked so that this film's flagged thing fails. If
+  the field needs a size or a share to compare against, take it from the picture itself (the frame, the subject's own
+  box, its surround).
+- **It reads; it never changes the scene.**
+
+**A note is never closed as not measurable.** _(why: every such verdict so far has been a measurement nobody had yet
+thought of. The point of this work is to find it)_ If nothing you tried holds, the note stays `open` and lists every
+attempt and why it was dropped, so the next person starts further on.
+
+## 4. Write the code for new fields
+
+A new field goes in the probe that already looks at the thing, in `tools/blender/task_probe.py`; a new probe is a new
+`p_<name>` there and one line in `queries()` in `tools/task_check/moved.py`, so the sweep runs it. Then:
+
+- describe the field in `docs/task-check.md`, beside its probe;
+- add a case to `tools/task_check/probe_tests/` on a scene built for it, where the right answer is known without
+  looking at any film (an object half out of frame reads about 0.5), and run the tests. _(why: the film shows the
+  field agrees with one reviewer once; the built scene shows it computes what its sentence says)_
+
+Standard library outside Blender; inside Blender only what ships with it.
+
+## 5. Show each measurement on the film
+
+```
+python3 tools/task-check.py cover <film> <dir>/notes.json [--step <n>] --out <dir> [--fresh]
+```
+
+(`--fresh` after the probe code changed.) For each note it sets the field's reading on what the reviewer flagged
+beside its reading on everything comparable in the same film: the same probe, the same shot and moment, every other
+object (or, for a whole-shot field, the other shots), and beside what the reviewer called right. It prints one line
+per note and writes `<dir>/SHEET.md`.
+
+- **"sees it"**: the flagged thing reads worse than at least four in five of the rest, and worse than everything the
+  reviewer called right.
+- **"does NOT see it"**: the field reads the flagged thing like the rest. Whatever the field is called, it does not
+  measure what the reviewer saw. Move it to `tried` with the reason and name another measurement. An existing field
+  that fails here is the most useful finding of all: it looked like the checker covered this.
+- **"not shown"**: nothing flagged was measured (wrong shot, moment or name), or there is nothing to compare with.
+  Fix the note; if the film has only one such thing, say so in `misleads`.
+
+Do not bend the measurement until the film agrees. Changing a field because its reading was wrong for a reason you
+can state ("it counted the hidden side") is work; changing it until the flagged thing fails is fitting, and the sheet
+then proves nothing. When three honest measurements have failed, leave the note open.
+
+## 6. Hand over the sheet
+
+`SHEET.md` is the page the owner reads: the reviewer's words, the measurement in a sentence, direct or stand-in, the
+readings, where it would mislead, what else was tried. Say in your reply, in a few lines: how many notes, how many an
+existing field already read, how many needed a new field or probe, how many are open, and which existing fields
+turned out not to see what they seemed to.
+
+Commit the new fields, their docs and tests on your branch, one commit per field. Nothing is merged before the owner
+marks the sheet; a rejected row's code is taken out again.

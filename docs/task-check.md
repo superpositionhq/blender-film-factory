@@ -162,6 +162,22 @@ again, and it must move for the direction it was written for; then run it on oth
 for. A number counts as moved when it differs by more than 0.004 and by more than 2 % (a picture read at 320 pixels
 is not steadier than that). `contact` is left out (every pair of objects is too many) and `screen` is inside `picture`.
 
+## Can the checker see what a reviewer saw
+
+```
+python3 tools/task-check.py cover <film> [<notes.json>] [--step <n> | --scene <file>] [--out <dir>] [--width 320] [--fresh]
+```
+
+A reviewer's report on a released film is split into notes, each naming the field that should read the problem
+(`tools/task_check/skills/checker-from-review/SKILL.md`; the notes format is at the top of `tools/task_check/cover.py`).
+The command measures the scene once with every field (the released `out/scene.blend`, or a step, or a file) and, per
+note, sets the field's reading on what the reviewer flagged beside its reading on everything comparable in the same
+film and beside what the reviewer called right. Without a notes file it prints the fields and the objects a note may
+name. It writes `SHEET.md`, the page the owner signs off before a new field is merged, and `cover.json`.
+
+A field "sees" a note when the flagged thing reads worse than at least four in five of the comparable readings and
+worse than everything called right. Exit code 0 when every note is seen, 3 when any is open, unmeasured or not seen.
+
 ## Reward and verdict
 
 `reward = max(0, (weight earned by positive items + weight lost to negative items) / all positive weight)`, from 0

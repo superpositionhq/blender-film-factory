@@ -98,13 +98,17 @@ def pairs(rows, thread=None):
 
 def measure(film, step, out, width, fresh=False):
     """The rows of every sweep query for one step's saved scene (kept in <out>/steps/NNNN/probe.json)."""
-    work = out / 'steps' / f'{step:04d}'
-    saved = work / 'probe.json'
-    if saved.is_file() and not fresh:
-        return json.loads(saved.read_text(encoding='utf-8'))
     hits = sorted((film / '.local' / 'checkpoints').glob(f'{step:04d}-*.blend'))
     if not hits:
         raise SystemExit(f'no checkpoint for step {step} in {film / ".local" / "checkpoints"} (tools/replay.py --keep rebuilds them)')
+    return measure_scene(hits[0], out / 'steps' / f'{step:04d}', width, film, fresh)
+
+
+def measure_scene(blend, work, width, cwd, fresh=False):
+    """The rows of every sweep query for one saved scene (kept in <work>/probe.json). The scene is only read."""
+    saved = work / 'probe.json'
+    if saved.is_file() and not fresh:
+        return json.loads(saved.read_text(encoding='utf-8'))
     exe = check.bffroot.blender()
     if not exe:
         raise SystemExit('Blender not found (machine/bootstrap.py)')
@@ -112,11 +116,11 @@ def measure(film, step, out, width, fresh=False):
         shutil.rmtree(work)
     work.mkdir(parents=True)
     (work / 'queries.json').write_text(json.dumps({'queries': queries(width)}, indent=1), encoding='utf-8')
-    r = subprocess.run([exe, '-b', str(hits[0]), '--python', str(check.PROBE), '--', str(work / 'queries.json'),
-                        str(saved), str(work)], capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(film))
+    r = subprocess.run([exe, '-b', str(blend), '--python', str(check.PROBE), '--', str(work / 'queries.json'),
+                        str(saved), str(work)], capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(cwd))
     (work / 'blender.log').write_text((r.stdout or '') + (r.stderr or ''), encoding='utf-8')
     if not saved.is_file():
-        raise SystemExit(f'the probe did not finish on {hits[0]}:\n' + ((r.stdout or '') + (r.stderr or ''))[-1500:])
+        raise SystemExit(f'the probe did not finish on {blend}:\n' + ((r.stdout or '') + (r.stderr or ''))[-1500:])
     for png in work.glob('*.png'):                       # the pictures were only there to be measured
         png.unlink()
     return json.loads(saved.read_text(encoding='utf-8'))

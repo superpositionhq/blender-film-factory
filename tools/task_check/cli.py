@@ -12,6 +12,10 @@
   python tools/task-check.py moved <film> [--thread <name>] [--before <step> --after <step>] [--out <dir>] [--width 320]
                                                              for each direction a person gave: which measurements read
                                                              differently before and after the work (MOVED.md)
+  python tools/task-check.py cover <film> [<notes.json>] [--step <n> | --scene <file>] [--out <dir>] [--width 320]
+                                                             a reviewer's notes against the checker: each note's field
+                                                             read on what was flagged beside the rest of the film
+                                                             (SHEET.md); without notes, the fields and objects to name
   python tools/task-check.py snapshot <film> <task name> --start <step> --reference <step>
                                                              copy the two step checkpoints into
                                                              <root>/tasks/<film slug>/<name>/ (beside films/, never in
@@ -29,7 +33,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import card, check, moved, tasks
+from . import card, check, cover, moved, tasks
 
 
 def opt(args, name):
@@ -112,6 +116,10 @@ def main(argv=None):
     cmd = args[0]
     if cmd == 'threads':
         return threads(args[1])
+    if cmd == 'cover':
+        notes = args[2] if len(args) > 2 and not args[2].startswith('--') else None
+        return cover.run(args[1], notes, out=opt(args, '--out'), step=opt(args, '--step'), scene=opt(args, '--scene'),
+                         width=int(opt(args, '--width') or 320), fresh='--fresh' in args)
     if cmd == 'moved':
         return moved.run(args[1], out=opt(args, '--out'), thread=opt(args, '--thread'), before=opt(args, '--before'),
                          after=opt(args, '--after'), width=int(opt(args, '--width') or 320), fresh='--fresh' in args)
