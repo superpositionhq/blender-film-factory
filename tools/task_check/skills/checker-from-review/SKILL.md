@@ -34,8 +34,12 @@ python3 tools/task-check.py cover <film> [--step <n>] --out <dir>
 
 measures the scene once with every field (about half a minute) and prints the fields of every probe, whether each is
 read per object, per shot or once per film, and every object with the shots it is seen in. The stills it rendered
-stay in `<dir>/measured/`: look at the frames a note is about before you name a measurement. _(why: you may look as
-much as you like; what is ruled out is a model's opinion standing in for a measurement)_ Read [docs/task-check.md](../../../../docs/task-check.md) for what each field means. Keep `<dir>` outside the
+stay in `<dir>/measured/`: look at the frames a note is about before you name a measurement.
+
+**While you work, use whatever helps.** Look at every frame, render more views, open the scene, ask a picture model
+what it sees, have it sort frames, run other agents on a hard note. None of that is limited. _(why: the limits on
+judges are about what ends up scoring a task, not about how a measurement is found. Finding one is research)_ What
+you hand over is different: a field is computed, the same way every time, with no model in it. Read [docs/task-check.md](../../../../docs/task-check.md) for what each field means. Keep `<dir>` outside the
 film and outside this repo.
 
 ## 2. Split the report into notes
@@ -81,9 +85,10 @@ Small things need pixels: at the default width a teaspoon in a wide shot is abou
 
 Rules a measurement keeps:
 
-- **It measures what a viewer gets.** Geometry, scene data, or arithmetic on the rendered pixels. **Never a picture
-  judge asked whether something looks good, clear, right, natural or intended** (owner's rule): a question of taste
-  asked of a model is not a measurement.
+- **It measures what a viewer gets, and it is computed.** Geometry, scene data, or arithmetic on the rendered pixels.
+  A field never calls a model. **A question of taste asked of a picture judge is not a measurement** (owner's rule),
+  and a task may rest at most 20% of its score on judge items of any kind, so a note is not answered by proposing a
+  judge item: find the field.
 - **It means the same on any film.** No object names, no constants picked so that this film's flagged thing fails. If
   the field needs a size or a share to compare against, take it from the picture itself (the frame, the subject's own
   box, its surround).
