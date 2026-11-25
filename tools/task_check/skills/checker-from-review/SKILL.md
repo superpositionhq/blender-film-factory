@@ -95,6 +95,8 @@ Rules a measurement keeps:
 - **It reads; it never changes the scene.** Hiding other objects for one render and putting them back is fine; the
   file is never saved. Put back by restoring what was there, and check after a frame change: an animated
   `hide_render` returns to its keyed value when the frame is set, which silently undoes a mask.
+- **Mind the shot markers.** A camera bound to a timeline marker takes over whenever the frame is set, so an extra
+  render "from the shot's camera" has to set the frame first and the camera after.
 - **It stays cheap.** The sweep runs every field on every object in every shot. A field that needs its own render
   per object turns half a minute into many; say the cost in `misleads`, or compute it only when asked for.
 
@@ -155,6 +157,13 @@ shapes only, never from this film's own readings.
 - Read a field on a built shape by adding the shape to the tests' built scene and running the probe tests, which
   print each built reading. The tests render without a world, so a shape that needs something to reflect needs its
   surround built too.
+- **A direct field that lands between the two shapes is still the answer.** "A quarter of the steam is left" is a
+  true reading of "there is still plenty of steam"; whether a quarter is too much is the reviewer's pass mark, and
+  the sheet says so ("not settled by this film"). Do not swap it for a cruder field (are any puffs left at all)
+  because the cruder one lands on an end. A reading exactly on the bad shape (a count, a zero) is a pass.
+- A field that reads tone or pattern inside a surface will read a plain glazed mug as flat too. When that is the
+  only thing against it, keep the field for the notes it holds for and say in `misleads` that a surface meant to be
+  plain reads the same as one that is wrongly plain.
 - When what the reviewer praised is a different quality from what they flagged ("the wood is uniform; the mug's glaze
   is fine"), it does not go in `right`.
 
@@ -186,6 +195,10 @@ then proves nothing. When three honest measurements have failed, leave the note 
 readings, where it would mislead, what else was tried. Say in your reply, in a few lines: how many notes, how many an
 existing field already read, how many needed a new field or probe, how many are open, and which existing fields
 turned out not to see what they seemed to.
+
+The command ends with code 3 while any note is open, unmeasured or not seen: that is a statement of what is left, not
+a failure of the run. A test case may give a bound in place of an exact reading when only the side is known by
+construction (a mirror reads above a matt ball).
 
 Once the measurements have settled, commit the fields that hold, with their docs and test cases, on your branch, and
 name each field in the commit message; candidates that did not hold are not committed. Nothing is merged before the owner

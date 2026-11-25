@@ -168,21 +168,33 @@ def contrast(note, probe):
         bad, good = anchors['bad']['value'], anchors['good']['value']
         res['anchors'] = anchors
 
+        def along(v):                                            # 0 at the good shape, 1 at the bad one
+            return (v - good) / (bad - good) if bad != good else 0.0
+
         def side(v):
-            return 'bad' if abs(v - bad) < abs(v - good) else 'good'
-        fl_bad = all(side(v) == 'bad' for _, v in groups['flagged'])
+            return 'bad' if along(v) >= 0.5 else 'good'
+        fl = [along(v) for _, v in groups['flagged']]
         right_good = all(side(v) == 'good' for _, v in groups['right'])
-        res['separates'] = bool(fl_bad and right_good and bad != good)
+        res['along'] = [round(x, 3) for x in fl]
         if rest:
-            share = sum(1 for v in rest if side(v) == 'bad') / len(rest)
-            res['rest_bad_share'] = round(share, 3)
-        res['why'] = (('every flagged reading lies nearer the built shape that has the problem' if fl_bad else
-                       'a flagged reading lies nearer the built shape that does not have the problem')
-                      + ('' if not groups['right'] else '; everything called right lies nearer the good one' if right_good
-                         else '; something the reviewer called right lies nearer the bad one')
-                      + (f". {res['rest_bad_share']:.0%} of the {len(rest)} other readings in the film also lie nearer the bad one"
-                         + (': either the whole film has the fault or the good shape is set too far away' if res['rest_bad_share'] > 0.5 else '')
-                         if rest else ''))
+            res['rest_bad_share'] = round(sum(1 for v in rest if side(v) == 'bad') / len(rest), 3)
+        tail = ('' if not groups['right'] else '; everything called right lies nearer the good one' if right_good
+                else '; something the reviewer called right lies nearer the bad one')
+        if rest:
+            tail += (f". {res['rest_bad_share']:.0%} of the {len(rest)} other readings in the film also lie nearer the bad one"
+                     + (': either the whole film has the fault or the good shape is set too far away' if res['rest_bad_share'] > 0.5 else ''))
+        if bad == good or not right_good or min(fl) < 0.15:
+            res['separates'] = False
+            res['why'] = ('the two built shapes read the same' if bad == good else
+                          'a flagged reading lies at the built shape that does not have the problem' if min(fl) < 0.15 else
+                          'the flagged readings are no nearer the bad shape than what was called right') + tail
+        elif min(fl) >= 0.5:
+            res['separates'] = True
+            res['why'] = 'every flagged reading lies nearer the built shape that has the problem' + tail
+        else:                                                    # the field reads it; the pass mark is not ours to set
+            res['separates'] = None
+            res['why'] = (f'the flagged reading lies {min(fl):.0%} of the way from the good shape to the bad one: the field '
+                          'reads the fault, and where the pass mark sits is the reviewer\'s to say' + tail)
         return res
     if not groups['flagged']:
         res.update(separates=None, why='nothing flagged was measured here (wrong shot, moment or name, out of frame, or a '
@@ -260,7 +272,7 @@ def sheet(film, source, notes, results):
                 out.append(f"| {c['rest_count']} readings of {c['beside']} | {show(c['rest_low'])} to {show(c['rest_high'])}, middle {show(c['rest_median'])} |")
             if c.get('unread'):
                 out += ['', f"No reading here for: {', '.join(c['unread'])} (an object with no shape of its own: name its parts)."]
-            verdict = {True: 'The field sees it', False: 'The field does not see it', None: 'Not shown'}[c['separates']]
+            verdict = {True: 'The field sees it', False: 'The field does not see it', None: 'Not settled by this film'}[c['separates']]
             out += ['', f"**{verdict}:** {c['why']}.", '']
         if n.get('misleads'):
             out += [f"Where it would mislead: {n['misleads']}", '']
