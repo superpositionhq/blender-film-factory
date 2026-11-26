@@ -100,6 +100,22 @@ Rules a measurement keeps:
 - **It stays cheap.** The sweep runs every field on every object in every shot. A field that needs its own render
   per object turns half a minute into many; say the cost in `misleads`, or compute it only when asked for.
 
+**Come to a conclusion.** A note stalls most often not because nothing can be measured but because the work stops
+between two answers. Three ways to keep moving:
+
+- **Say what the viewer's trouble is before measuring anything**, in one sentence, from their words. "I can't tell
+  whether that mark is a shadow or a reflection" is a complaint about not being able to tell, not a request for
+  shinier or duller tiles. Finding the cause (it is a reflection) is useful for knowing where to measure; it is not
+  the thing to measure, and it is never your job to choose the fix.
+- **When both ends are fine and the middle is the fault, measure the middle.** A matt wall and a clean mirror are
+  both right; a faint smear that could be either is wrong. A number with no better direction is turned into one
+  that has it: how far the reading sits from the nearer good end, or how legible, sharp or even the thing is. Do
+  not drop a measurement for having no direction until you have tried folding it this way.
+- **An idea you can name is an attempt you owe.** If your notes say "what is still missing is a number for X",
+  build X. An open note lists measurements that were built and failed on the film, never ones that were only
+  thought of. When two candidates look equally good, build the one nearer the viewer's words, show it, and list
+  the other: a shown measurement the owner refuses teaches more than two that were never run.
+
 **A note is never closed as not measurable.** _(why: every such verdict so far has been a measurement nobody had yet
 thought of. The point of this work is to find it)_ If nothing you tried holds, the note stays `open` and lists every
 attempt and why it was dropped, so the next person starts further on.
@@ -121,6 +137,12 @@ A new field goes in the probe that already looks at the thing, in `tools/blender
   with one reviewer once; the built shape shows it computes what its sentence says)_
   `python3 tools/task_check/probe_tests/run.py --shapes <name> ...` prints every reading of the named shapes: those
   are the numbers a note cites as anchors.
+
+**Add; never change what is there.** Tasks already written were proven on today's readings, so an existing field
+keeps computing exactly what it computes. When one half-covers a note, leave it as it is, write the new field beside
+it under its own name, and list the old one under `tried` with why it falls short. When you think an existing field
+is wrong, do not fix it here: say so in your reply, so it is fixed as its own change and the tasks that use it are
+proven again. A shared helper that existing fields go through counts as existing.
 
 Standard library outside Blender; inside Blender only what ships with it.
 
@@ -193,7 +215,8 @@ holds for one note and fails another note about the same quality, it does not me
 
 Do not bend the measurement until the film agrees. Changing a field because its reading was wrong for a reason you
 can state ("it counted the hidden side") is work; changing it until the flagged thing fails is fitting, and the sheet
-then proves nothing. When three honest measurements have failed, leave the note open.
+then proves nothing. When three measurements have been built and have failed on the film, and you can name no further one, leave the
+note open.
 
 ## 6. Hand over the sheet
 
