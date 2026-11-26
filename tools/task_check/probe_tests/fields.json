@@ -13,5 +13,7 @@
  {"probe": "picture", "select": "SunShadedOff", "field": "sun_share", "is": 0.0, "within": 0.02, "why": "an awning keeps the sun off it; a lamp lights it"},
  {"probe": "picture", "select": "InSun", "field": "sun_share", "min": 0.3, "max": 0.6, "why": "the sun gives about half of its brightness, a lamp the rest"},
  {"probe": "lighting", "select": "LampCloseBy", "field": "key_spread_deg", "min": 100.0, "why": "a lamp 0.6 in front of the middle of a wall the camera sees 2.9 wide"},
- {"probe": "lighting", "select": "LampFarOff", "field": "key_spread_deg", "max": 6.0, "why": "a spot 40 metres back: the wall the camera sees subtends about 4 degrees from it"}
+ {"probe": "lighting", "select": "LampFarOff", "field": "key_spread_deg", "max": 6.0, "why": "a spot 40 metres back: the wall the camera sees subtends about 4 degrees from it"},
+ {"probe": "picture", "select": "PaleOnDark", "field": "edge_width", "max": 0.006, "why": "a hard-edged card: the edge is as narrow as the render makes any edge (under two pixels of 320)"},
+ {"probe": "picture", "select": "SoftEdge", "field": "edge_width", "is": 0.0135, "within": 0.003, "why": "three metres behind the focus of a 50 mm lens at f/2.8: a blur circle of 0.0196 of the frame's width; the middle run of its edge ramp is about 0.7 of that"}
 ]

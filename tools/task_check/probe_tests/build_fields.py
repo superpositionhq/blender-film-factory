@@ -160,5 +160,13 @@ card('LampFarOff', x, 4.0, 0.3)
 spot = lamp('Stage_LampFarOff_Spot', 'SPOT', (x, -40, 1), 2.0e6, rotation=(math.radians(90), 0, 0))
 spot.data.spot_size = math.radians(10)
 
+# picture.edge_width: the hard-edged PaleOnDark card above, and a glowing card three metres behind the focus of a
+# 50 mm lens at f/2.8: a blur circle of 0.0196 of the frame's width, whose edge ramp is pi/4 of that: 0.0154
+card('SoftEdge', place('SoftEdge'), 1.0, 0.8)
+lens = bpy.data.objects['Cam_SoftEdge'].data
+lens.lens, lens.sensor_width = 50.0, 36.0
+lens.dof.use_dof, lens.dof.focus_distance, lens.dof.aperture_fstop = True, 1.0, 2.8
+
+
 bpy.ops.wm.save_as_mainfile(filepath=str(out / 'fields.blend'))
 print('built fields.blend')

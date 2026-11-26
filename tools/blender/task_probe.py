@@ -731,6 +731,7 @@ def p_picture(q):
                     hue_distance=r5(min(abs(sh_ - rh), 360 - abs(sh_ - rh))) if sh_ is not None and rh is not None else None,
                     subject_clipped_share=r5((lum[mask] > 0.98).mean()), subject_crushed_share=r5((lum[mask] < 0.02).mean()),
                     highlights_on_subject=r5((bright & (mask | ring)).sum() / max(1, bright.sum())))
+                row.update(edge_fields(lum, mask))
         rows.append(row)
     return rows
 
@@ -768,6 +769,60 @@ def sun_share(stem, key, lum):
     without = 0.2126 * px[..., 0] + 0.7152 * px[..., 1] + 0.0722 * px[..., 2]
     SUNLESS[key] = r5(max(0.0, 1.0 - float(without.mean()) / float(lum.mean())))
     return SUNLESS[key]
+
+
+def edge_fields(lum, mask):
+    """How many pixels the picture takes to go from the subject to what is behind it, read across its outline (the
+    sharp mask gives the outline), whatever makes the edge soft. At each outline pixel the tone is followed up to a
+    fortieth of the frame's width inwards while still on the subject and outwards while off it. The edge is the
+    run of steps around the largest one that go the same way and are at least a fifth of it (so shading inside the
+    thing is not counted), and it is as wide as that run's change of tone divided by its largest step. Only
+    stretches whose change is at least a quarter of the frame's own tone range are judged.
+    edge_width: the middle width, as a share of the frame's width. edge_judged: the share of the outline judged."""
+    import numpy as np
+    h, w = lum.shape
+    R = max(4, w // 40)
+    need = max(0.02, 0.25 * float(np.percentile(lum, 95) - np.percentile(lum, 5)))
+    L = np.pad(lum, R + 1, mode='edge')
+    M = np.pad(mask, R + 1, mode='constant', constant_values=False)
+    F = np.pad(np.ones_like(mask), R + 1, mode='constant', constant_values=False)       # inside the frame
+    ys, xs = np.nonzero(M)
+    widths, outline = [], 0
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        on = ~M[ys + dy, xs + dx] & F[ys + dy, xs + dx]
+        y, x = ys[on], xs[on]
+        outline += len(y)
+        if not len(y):
+            continue
+        t = np.arange(-R, R + 2)                                  # 0 is the outline pixel, 1 the first one outside
+        py, px_ = y[:, None] + dy * t[None, :], x[:, None] + dx * t[None, :]
+        prof, m, fr = L[py, px_], M[py, px_], F[py, px_]
+        inner = np.cumprod(m[:, R::-1], axis=1).sum(axis=1)                     # pixels on the subject, going in
+        outer = np.cumprod((~m[:, R + 1:]) & fr[:, R + 1:], axis=1).sum(axis=1)  # pixels off it, going out
+        rows = np.arange(len(y))
+        steps = np.diff(prof, axis=1)
+        idx = np.arange(steps.shape[1])[None, :]
+        steps = np.where((idx >= (R - inner + 1)[:, None]) & (idx < (R + outer)[:, None]), steps, 0.0)
+        peak = np.abs(steps).argmax(axis=1)
+        top = np.abs(steps[rows, peak])
+        same = steps * np.sign(steps[rows, peak])[:, None] >= 0.2 * top[:, None]
+        change = top.copy()
+        for way in (-1, 1):                                       # the run of like steps on each side of the largest
+            alive = np.ones(len(y), dtype=bool)
+            for off in range(1, steps.shape[1]):
+                at = peak + way * off
+                inside = (at >= 0) & (at < steps.shape[1])
+                at = np.clip(at, 0, steps.shape[1] - 1)
+                alive &= inside & same[rows, at]
+                if not alive.any():
+                    break
+                change += np.where(alive, np.abs(steps[rows, at]), 0.0)
+        ok = (change >= need) & (top > 1e-6) & (outer >= 1)
+        widths.append(change[ok] / top[ok])
+    widths = np.concatenate(widths) if widths else np.zeros(0)
+    if len(widths) < 8:
+        return dict(edge_width=None, edge_judged=r5(len(widths) / max(1, outline)))
+    return dict(edge_width=r5(float(np.median(widths)) / w), edge_judged=r5(len(widths) / max(1, outline)))
 
 
 def p_lighting(q):
