@@ -116,6 +116,13 @@ between two answers. Three ways to keep moving:
   thought of. When two candidates look equally good, build the one nearer the viewer's words, show it, and list
   the other: a shown measurement the owner refuses teaches more than two that were never run.
 
+**Correct is not the same as complete.** A field can be right and still read only part of a note: one cause of a
+fault that has several (focus blur, when an edge can also be soft from motion blur, noise or a low-detail texture),
+or how the film was made where the reviewer spoke of what they saw. Keep it, and say plainly in `misleads` what it
+leaves out. Then add the field that reads the rest, as its own row with the same quote (`N06a`, `N06b`): usually
+the one that measures the picture itself, which holds whatever the cause. A note is covered when its rows together
+would catch the fault however it arose, not when one of them passes.
+
 **A note is never closed as not measurable.** _(why: every such verdict so far has been a measurement nobody had yet
 thought of. The point of this work is to find it)_ If nothing you tried holds, the note stays `open` and lists every
 attempt and why it was dropped, so the next person starts further on.
