@@ -122,6 +122,12 @@ A new field goes in the probe that already looks at the thing, in `tools/blender
   `python3 tools/task_check/probe_tests/run.py --shapes <name> ...` prints every reading of the named shapes: those
   are the numbers a note cites as anchors.
 
+**Add; never change what is there.** Tasks already written were proven on today's readings, so an existing field
+keeps computing exactly what it computes. When one half-covers a note, leave it as it is, write the new field beside
+it under its own name, and list the old one under `tried` with why it falls short. When you think an existing field
+is wrong, do not fix it here: say so in your reply, so it is fixed as its own change and the tasks that use it are
+proven again. A shared helper that existing fields go through counts as existing.
+
 Standard library outside Blender; inside Blender only what ships with it.
 
 ## 5. Show each measurement on the film
