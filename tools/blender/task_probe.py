@@ -420,26 +420,16 @@ def p_motion(q):
     fr = frames_of(q)
     fps = sc.render.fps / sc.render.fps_base
     track = {ob.name: [] for ob in obs}
-    shaped = [o for o in sc.objects if any(x.type in SOLID for x in family(o))]     # for "touched": every thing with a shape
-    seen = {o.name: [] for o in shaped}
     eyes = []
     for f in fr:
         sc.frame_set(f)
         for ob in obs:
             lo, hi = box(ob)
             track[ob.name].append((ob.matrix_world.translation.copy(), ob.matrix_world.to_quaternion(), lo.z))
-        for o in shaped:
-            lo, hi = box(o)
-            seen[o.name].append((o.matrix_world.translation.copy(), o.matrix_world.to_quaternion(), lo, hi))
         try:
             eyes.append(camera_of(q, f).matrix_world.translation.copy())
         except ValueError:
             eyes.append(None)
-    # which steps each shaped thing moves in: it travels, turns, or its box changes (it grows or shrinks)
-    stirs = {n: {i for i, (a, b) in enumerate(zip(t[:-1], t[1:]))
-                 if (b[0] - a[0]).length > 1e-5 or math.degrees(a[1].rotation_difference(b[1]).angle) > 0.01
-                 or (b[2] - a[2]).length > 1e-5 or (b[3] - a[3]).length > 1e-5} for n, t in seen.items()}
-    kin = {o.name: {x.name for x in family(o)} for o in shaped}
     rows = []
     for ob in obs:
         t = track[ob.name]
@@ -467,19 +457,6 @@ def p_motion(q):
                 ang -= 360
             towards = axis.dot(eyes[i] - a[0])
             ccw += ang if towards > 0 else -ang if towards < 0 else 0.0
-        # whether anything else that moves touches it while it moves (boxes meet), its own parts and parents aside
-        touched = None
-        if moving and ob.name in seen:
-            touched = False
-            mine = seen[ob.name]
-            for other in shaped:
-                if other.name in kin[ob.name] or ob.name in kin[other.name]:
-                    continue
-                for i in stirs[other.name].intersection(moving):
-                    for k in (i, i + 1):
-                        (_p, _r, lo1, hi1), (_p2, _r2, lo2, hi2) = mine[k], seen[other.name][k]
-                        if all(lo1[n] <= hi2[n] and lo2[n] <= hi1[n] for n in range(3)):
-                            touched = True
         rows.append(dict(
             name=ob.name, frame_from=fr[0], frame_to=fr[-1], samples=len(fr),
             displacement=r5((t[-1][0] - t[0][0]).length), path_length=r5(sum(lens)),
@@ -490,7 +467,7 @@ def p_motion(q):
             hard_start=r5(hard_start), hard_stop=r5(hard_stop), largest_speed_jump=r5(jerk * fps),
             lowest_bottom_z=r5(min(x[2] for x in t)), highest_bottom_z=r5(max(x[2] for x in t)),
             end_loc=vec(t[-1][0]), start_loc=vec(t[0][0]),
-            turn_ccw_deg=r5(ccw) if ccw is not None else None, touched=touched))
+            turn_ccw_deg=r5(ccw) if ccw is not None else None))
     return rows
 
 
@@ -694,7 +671,6 @@ def p_picture(q):
                    saturation=r5(sat.mean()), coloured_share=r5(coloured.mean()),
                    colourfulness=r5(math.hypot(float(rg.std()), float(yb.std())) + 0.3 * math.hypot(float(rg.mean()), float(yb.mean()))),
                    hue_groups=int((hist >= 0.08 * max(hist.sum(), 1)).sum()), hue=mean_hue(hue, sat))
-        row['sun_share'] = sun_share(stem, key, lum)
         if subject:
             render_mask(stem + '_mask.png', f, cam, width, subject)
             render_mask(stem + '_alone.png', f, cam, width, subject, alone=True)
@@ -734,41 +710,6 @@ def p_picture(q):
                 row.update(edge_fields(lum, mask))
         rows.append(row)
     return rows
-
-
-def sun_share(stem, key, lum):
-    """The share of the frame's brightness that is gone when the sun lamps are switched off for one more render:
-    0 with no sun lamp or when its light reaches nothing in the picture. One render per frame and camera, kept."""
-    if key in SUNLESS:
-        return SUNLESS[key]
-    f, cam, width, samples = key[0], sc.objects[key[1]], key[2], key[3]
-    was = sc.frame_current
-    sc.frame_set(f)
-    suns = [o for o in sc.objects if o.type == 'LIGHT' and o.data.type == 'SUN' and not o.hide_render and o.data.energy > 0]
-    if not suns or float(lum.mean()) < 1e-6:
-        sc.frame_set(was)
-        SUNLESS[key] = 0.0
-        return 0.0
-    hidden = {o.name: o.hide_render for o in suns}
-    held = [fc for o in suns for fc in curves_of(o, 'hide_render') if not fc.mute]
-    try:
-        for fc in held:
-            fc.mute = True
-
-        def prepare():                                           # after the frame is set (render_still)
-            for o in suns:
-                o.hide_render = True
-        render_still(stem + '_sunless.png', f, cam, width, samples=samples, prepare=prepare)
-    finally:
-        for fc in held:
-            fc.mute = False
-        for o in suns:
-            o.hide_render = hidden[o.name]
-        sc.frame_set(was)
-    px = read_picture(stem + '_sunless.png')[..., :3]
-    without = 0.2126 * px[..., 0] + 0.7152 * px[..., 1] + 0.0722 * px[..., 2]
-    SUNLESS[key] = r5(max(0.0, 1.0 - float(without.mean()) / float(lum.mean())))
-    return SUNLESS[key]
 
 
 def edge_fields(lum, mask):
@@ -885,7 +826,6 @@ def p_lighting(q):
 PROBES = dict(lighting=p_lighting, object=p_object, material=p_material, light=p_light, world=p_world, render=p_render, shots=p_shots,
               framing=p_framing, motion=p_motion, contact=p_contact, file=p_file, screen=p_screen, picture=p_picture)
 STILLS = {}
-SUNLESS = {}
 
 
 def in_view(ob, cam, frame):
