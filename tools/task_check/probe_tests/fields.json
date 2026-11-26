@@ -11,5 +11,6 @@
  {"probe": "lighting", "select": "LampCloseBy", "field": "key_spread_deg", "min": 100.0, "why": "a lamp 0.6 in front of the middle of a wall the camera sees 2.9 wide"},
  {"probe": "lighting", "select": "LampFarOff", "field": "key_spread_deg", "max": 6.0, "why": "a spot 40 metres back: the wall the camera sees subtends about 4 degrees from it"},
  {"probe": "picture", "select": "PaleOnDark", "field": "edge_width", "max": 0.006, "why": "a hard-edged card: the edge is as narrow as the render makes any edge (under two pixels of 320)"},
- {"probe": "picture", "select": "SoftEdge", "field": "edge_width", "is": 0.0135, "within": 0.003, "why": "three metres behind the focus of a 50 mm lens at f/2.8: a blur circle of 0.0196 of the frame's width; the middle run of its edge ramp is about 0.7 of that"}
+ {"probe": "picture", "select": "SoftEdge", "field": "edge_width", "is": 0.0135, "within": 0.003, "why": "three metres behind the focus of a 50 mm lens at f/2.8: a blur circle of 0.0196 of the frame's width; the middle run of its edge ramp is about 0.7 of that"},
+ {"probe": "picture", "select": "KeyedOut", "field": "area_share", "max": 0.0, "why": "its hide_render is keyed on at this frame, so it is not rendered"}
 ]

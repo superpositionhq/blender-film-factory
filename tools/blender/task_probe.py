@@ -578,20 +578,23 @@ def render_mask(path, frame, cam, width, subject, alone=False):
             r.image_settings.color_mode)
     colors = {o.name: tuple(o.color) for o in sc.objects}
     hidden = {o.name: o.hide_render for o in sc.objects}
-    # a keyed colour or hide_render comes back when the frame is set and again when the render starts: hold those
-    # curves still for this one picture
-    held = [fc for o in sc.objects for path in ('hide_render', 'color') for fc in curves_of(o, path) if not fc.mute]
+    held = []
     try:
-        for fc in held:
-            fc.mute = True
         r.engine, r.film_transparent = 'BLENDER_WORKBENCH', True
         sh.light, sh.color_type, sc.display.render_aa = 'FLAT', 'OBJECT', 'OFF'
         vs.view_transform, vs.look = 'Standard', 'None'
         r.image_settings.color_mode = 'RGBA'
-        def prepare():                                           # after the frame is set (render_still)
-            for o in sc.objects:
+
+        def prepare():                                           # after the frame is set (render_still), so every
+            for o in sc.objects:                                 # keyed value is the one this frame really has
+                over = ['color'] + (['hide_render'] if alone and o not in subject and o.type in SOLID else [])
+                for path_ in over:                               # a keyed value comes back when the render starts:
+                    for fc in curves_of(o, path_):               # hold still only the curves of what is overridden
+                        if not fc.mute:
+                            fc.mute = True
+                            held.append(fc)
                 o.color = (1, 1, 1, 1) if o in subject else (0, 0, 0, 1)
-                if alone and o not in subject and o.type in SOLID:
+                if 'hide_render' in over:
                     o.hide_render = True
         render_still(path, frame, cam, width, prepare=prepare)
     finally:

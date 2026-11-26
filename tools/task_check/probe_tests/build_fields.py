@@ -137,5 +137,13 @@ lens.lens, lens.sensor_width = 50.0, 36.0
 lens.dof.use_dof, lens.dof.focus_distance, lens.dof.aperture_fstop = True, 1.0, 2.8
 
 
+# picture.area_share: a card that is keyed out of the render on this frame is not in the picture, also while the
+# probe holds other things' keyed visibility still
+gone = card('KeyedOut', place('KeyedOut'), 1.0, 0.6)
+gone.hide_render = True
+gone.keyframe_insert('hide_render', frame=1)
+gone.hide_render = False
+gone.keyframe_insert('hide_render', frame=24)
+
 bpy.ops.wm.save_as_mainfile(filepath=str(out / 'fields.blend'))
 print('built fields.blend')
