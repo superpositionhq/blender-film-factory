@@ -221,6 +221,42 @@ def occluded(cam, ob, target):
     return bool(hit and hob.name not in own)
 
 
+def defocus(cam, point):
+    """How wide the camera's depth of field smears a point, as a share of the frame's width: 0 in focus or with
+    depth of field off. The blur circle of a thin lens (focal length, f-stop, focus distance or focus object)."""
+    d = cam.data
+    if d.type != 'PERSP' or not d.dof.use_dof:
+        return 0.0
+    M = cam.matrix_world
+    fwd = (M.to_quaternion() @ Vector((0, 0, -1))).normalized()
+    depth = (point - M.translation).dot(fwd)
+    focus = (d.dof.focus_object.matrix_world.translation - M.translation).dot(fwd) if d.dof.focus_object else d.dof.focus_distance
+    f, stop = d.lens / 1000.0, max(d.dof.aperture_fstop, 1e-3)
+    if depth <= 1e-4 or focus <= f:
+        return None
+    circle = (f / stop) * f / (focus - f) * abs(depth - focus) / depth        # metres on the sensor
+    rx, ry = sc.render.resolution_x, sc.render.resolution_y
+    across = d.sensor_height * rx / ry if d.sensor_fit == 'VERTICAL' else \
+        d.sensor_width * rx / ry if d.sensor_fit == 'AUTO' and ry > rx else d.sensor_width
+    return r5(circle / (across / 1000.0))
+
+
+def first_hit(deps, origin, direction, skip, distance=1.0e6):
+    """The first surface along a ray that skip(object) does not pass over: (location, normal, object) or None."""
+    start, left = origin.copy(), distance
+    for _ in range(24):
+        hit, loc, normal, _i, hob, _m = sc.ray_cast(deps, start, direction, distance=left)
+        if not hit:
+            return None
+        if not skip(hob):
+            return loc, normal, hob
+        left -= (loc - start).length + 1e-4
+        if left <= 0:
+            return None
+        start = loc + direction * 1e-4
+    return None
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # probes
 # ---------------------------------------------------------------------------------------------------------------
@@ -374,7 +410,8 @@ def p_framing(q):
                 centre_in_frame=bool(0 <= co.x <= 1 and 0 <= co.y <= 1 and co.z > 0),
                 corners_in_frame=r5(inside / 8), height=r5(max(ys) - min(ys)), width=r5(max(xs) - min(xs)),
                 distance=r5(d.length), pitch_down_deg=r5(math.degrees(math.asin(max(-1, min(1, -d.normalized().z))))) if d.length > 1e-6 else 0.0,
-                off_centre=r5(math.hypot(co.x - 0.5, co.y - 0.5)), occluded=occluded(cam, ob, cen)))
+                off_centre=r5(math.hypot(co.x - 0.5, co.y - 0.5)), occluded=occluded(cam, ob, cen),
+                defocus=defocus(cam, cen)))
     return rows
 
 
@@ -383,11 +420,26 @@ def p_motion(q):
     fr = frames_of(q)
     fps = sc.render.fps / sc.render.fps_base
     track = {ob.name: [] for ob in obs}
+    shaped = [o for o in sc.objects if any(x.type in SOLID for x in family(o))]     # for "touched": every thing with a shape
+    seen = {o.name: [] for o in shaped}
+    eyes = []
     for f in fr:
         sc.frame_set(f)
         for ob in obs:
             lo, hi = box(ob)
             track[ob.name].append((ob.matrix_world.translation.copy(), ob.matrix_world.to_quaternion(), lo.z))
+        for o in shaped:
+            lo, hi = box(o)
+            seen[o.name].append((o.matrix_world.translation.copy(), o.matrix_world.to_quaternion(), lo, hi))
+        try:
+            eyes.append(camera_of(q, f).matrix_world.translation.copy())
+        except ValueError:
+            eyes.append(None)
+    # which steps each shaped thing moves in: it travels, turns, or its box changes (it grows or shrinks)
+    stirs = {n: {i for i, (a, b) in enumerate(zip(t[:-1], t[1:]))
+                 if (b[0] - a[0]).length > 1e-5 or math.degrees(a[1].rotation_difference(b[1]).angle) > 0.01
+                 or (b[2] - a[2]).length > 1e-5 or (b[3] - a[3]).length > 1e-5} for n, t in seen.items()}
+    kin = {o.name: {x.name for x in family(o)} for o in shaped}
     rows = []
     for ob in obs:
         t = track[ob.name]
@@ -403,6 +455,31 @@ def p_motion(q):
         hard_start = lens[first] / peak if moving and peak > eps else 0.0
         hard_stop = lens[last] / peak if moving and peak > eps else 0.0
         jerk = max((abs(b - a) for a, b in zip(lens[:-1], lens[1:])), default=0.0)
+        # which way round it turns as the camera sees it: each step's turn counted counterclockwise (+) when its
+        # axis points towards the camera, clockwise (-) when it points away
+        ccw = 0.0 if all(e is not None for e in eyes) else None
+        for i, (a, b) in enumerate(zip(t[:-1], t[1:])):
+            if ccw is None:
+                break
+            axis, ang = (b[1] @ a[1].inverted()).to_axis_angle()
+            ang = math.degrees(ang)
+            if ang > 180:
+                ang -= 360
+            towards = axis.dot(eyes[i] - a[0])
+            ccw += ang if towards > 0 else -ang if towards < 0 else 0.0
+        # whether anything else that moves touches it while it moves (boxes meet), its own parts and parents aside
+        touched = None
+        if moving and ob.name in seen:
+            touched = False
+            mine = seen[ob.name]
+            for other in shaped:
+                if other.name in kin[ob.name] or ob.name in kin[other.name]:
+                    continue
+                for i in stirs[other.name].intersection(moving):
+                    for k in (i, i + 1):
+                        (_p, _r, lo1, hi1), (_p2, _r2, lo2, hi2) = mine[k], seen[other.name][k]
+                        if all(lo1[n] <= hi2[n] and lo2[n] <= hi1[n] for n in range(3)):
+                            touched = True
         rows.append(dict(
             name=ob.name, frame_from=fr[0], frame_to=fr[-1], samples=len(fr),
             displacement=r5((t[-1][0] - t[0][0]).length), path_length=r5(sum(lens)),
@@ -412,7 +489,8 @@ def p_motion(q):
             last_moving_frame=fr[last + 1] if moving else None,
             hard_start=r5(hard_start), hard_stop=r5(hard_stop), largest_speed_jump=r5(jerk * fps),
             lowest_bottom_z=r5(min(x[2] for x in t)), highest_bottom_z=r5(max(x[2] for x in t)),
-            end_loc=vec(t[-1][0]), start_loc=vec(t[0][0])))
+            end_loc=vec(t[-1][0]), start_loc=vec(t[0][0]),
+            turn_ccw_deg=r5(ccw) if ccw is not None else None, touched=touched))
     return rows
 
 
@@ -616,6 +694,7 @@ def p_picture(q):
                    saturation=r5(sat.mean()), coloured_share=r5(coloured.mean()),
                    colourfulness=r5(math.hypot(float(rg.std()), float(yb.std())) + 0.3 * math.hypot(float(rg.mean()), float(yb.mean()))),
                    hue_groups=int((hist >= 0.08 * max(hist.sum(), 1)).sum()), hue=mean_hue(hue, sat))
+        row['sun_share'] = sun_share(stem, key, lum)
         if subject:
             render_mask(stem + '_mask.png', f, cam, width, subject)
             render_mask(stem + '_alone.png', f, cam, width, subject, alone=True)
@@ -656,9 +735,102 @@ def p_picture(q):
     return rows
 
 
-PROBES = dict(object=p_object, material=p_material, light=p_light, world=p_world, render=p_render, shots=p_shots,
+def sun_share(stem, key, lum):
+    """The share of the frame's brightness that is gone when the sun lamps are switched off for one more render:
+    0 with no sun lamp or when its light reaches nothing in the picture. One render per frame and camera, kept."""
+    if key in SUNLESS:
+        return SUNLESS[key]
+    f, cam, width, samples = key[0], sc.objects[key[1]], key[2], key[3]
+    was = sc.frame_current
+    sc.frame_set(f)
+    suns = [o for o in sc.objects if o.type == 'LIGHT' and o.data.type == 'SUN' and not o.hide_render and o.data.energy > 0]
+    if not suns or float(lum.mean()) < 1e-6:
+        sc.frame_set(was)
+        SUNLESS[key] = 0.0
+        return 0.0
+    hidden = {o.name: o.hide_render for o in suns}
+    held = [fc for o in suns for fc in curves_of(o, 'hide_render') if not fc.mute]
+    try:
+        for fc in held:
+            fc.mute = True
+
+        def prepare():                                           # after the frame is set (render_still)
+            for o in suns:
+                o.hide_render = True
+        render_still(stem + '_sunless.png', f, cam, width, samples=samples, prepare=prepare)
+    finally:
+        for fc in held:
+            fc.mute = False
+        for o in suns:
+            o.hide_render = hidden[o.name]
+        sc.frame_set(was)
+    px = read_picture(stem + '_sunless.png')[..., :3]
+    without = 0.2126 * px[..., 0] + 0.7152 * px[..., 1] + 0.0722 * px[..., 2]
+    SUNLESS[key] = r5(max(0.0, 1.0 - float(without.mean()) / float(lum.mean())))
+    return SUNLESS[key]
+
+
+def p_lighting(q):
+    """Where the light in a frame comes from, by geometry alone. Rays from the camera through a 16 by 9 grid of the
+    frame find the surfaces seen; at each, every shadow-casting light that reaches it unblocked is counted by the
+    power arriving on the surface. The key is the light that gives most over the whole frame."""
+    rows = []
+    for f in frames_of(q):
+        sc.frame_set(f)
+        cam = camera_of(q, f)
+        deps = bpy.context.evaluated_depsgraph_get()
+        M = cam.matrix_world
+        eye = M.translation.copy()
+        tr, br, bl, tl = [M.to_3x3() @ c for c in cam.data.view_frame(scene=sc)]
+        points = []
+        for j in range(9):
+            for i in range(16):
+                u, v = (i + 0.5) / 16, (j + 0.5) / 9
+                aim = (tl + (tr - tl) * u + (bl - tl) * v).normalized()
+                hit = first_hit(deps, eye, aim, lambda o: o.hide_render or not o.visible_camera)
+                if hit:
+                    n = hit[1].normalized()
+                    points.append((hit[0], -n if n.dot(aim) > 0 else n))
+        lamps = [o for o in sc.objects if o.type == 'LIGHT' and not o.hide_render and o.data.energy > 0
+                 and getattr(o.data, 'use_shadow', True)]
+        total, arrives = {o.name: 0.0 for o in lamps}, {o.name: [] for o in lamps}
+        for p, n in points:
+            for o in lamps:
+                L, at = o.data, o.matrix_world.translation
+                fwd = (o.matrix_world.to_quaternion() @ Vector((0, 0, -1))).normalized()
+                if L.type == 'SUN':
+                    to, far, e = -fwd, 1.0e6, L.energy
+                else:
+                    d = at - p
+                    far = d.length
+                    if far < 1e-4:
+                        continue
+                    to, e = d / far, L.energy / (4 * math.pi * far * far)
+                    if L.type == 'SPOT' and fwd.angle(-to) > L.spot_size / 2:
+                        continue
+                    if L.type == 'AREA' and fwd.dot(-to) <= 0:
+                        continue
+                e *= max(0.0, n.dot(to))
+                if e <= 0 or first_hit(deps, p + n * 1e-3, to, lambda b: b.hide_render or not b.visible_shadow, far - 2e-3):
+                    continue
+                total[o.name] += e
+                arrives[o.name].append(to)
+        row = dict(frame=f, camera=cam.name, points=len(points), key_light=None, key_share=None, key_spread_deg=None,
+                   key_reach=None)
+        if lamps and sum(total.values()) > 0:
+            key = max(sorted(total), key=lambda k: total[k])
+            dirs = arrives[key]
+            spread = max((a.angle(b) for k, a in enumerate(dirs) for b in dirs[k + 1:]), default=0.0)
+            row.update(key_light=key, key_share=r5(total[key] / sum(total.values())), key_spread_deg=r5(math.degrees(spread)),
+                       key_reach=r5(len(dirs) / len(points)))
+        rows.append(row)
+    return rows
+
+
+PROBES = dict(lighting=p_lighting, object=p_object, material=p_material, light=p_light, world=p_world, render=p_render, shots=p_shots,
               framing=p_framing, motion=p_motion, contact=p_contact, file=p_file, screen=p_screen, picture=p_picture)
 STILLS = {}
+SUNLESS = {}
 
 
 def in_view(ob, cam, frame):

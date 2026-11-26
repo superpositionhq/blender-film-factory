@@ -34,6 +34,7 @@ def queries(width):
         {'id': 'file', 'probe': 'file'},
         {'id': 'framing', 'probe': 'framing', 'select': solid, 'sweep': MOMENTS},
         {'id': 'motion', 'probe': 'motion', 'sweep': ['span']},
+        {'id': 'lighting', 'probe': 'lighting', 'sweep': MOMENTS},
         {'id': 'picture', 'probe': 'picture', 'width': width, 'reuse': True, 'sweep': MOMENTS},
         {'id': 'subject', 'probe': 'picture', 'width': width, 'reuse': True, 'sweep': MOMENTS, 'each': True},
     ]

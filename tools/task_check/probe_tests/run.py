@@ -31,7 +31,7 @@ EXPECT = {
 
 
 def built_shapes(exe, work, only=None):
-    """Build fields.blend and read every shape with the object, framing and picture probes: {shape: {probe: row}}."""
+    """Build fields.blend and read every shape with the object, framing, motion, lighting and picture probes: {shape: {probe: row}}."""
     work.mkdir(parents=True, exist_ok=True)
     r = subprocess.run([exe, '-b', '--factory-startup', '--python', str(HERE / 'build_fields.py'), '--', str(work)],
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
@@ -45,7 +45,8 @@ def built_shapes(exe, work, only=None):
     for n in names:
         queries += [dict(id=f'object|{n}', probe='object', select=n, frame=1),
                     dict(id=f'framing|{n}', probe='framing', select=n, frame=1, camera=f'Cam_{n}'),
-                    dict(id=f'motion|{n}', probe='motion', select=n, frames={'from': 1, 'to': 24}),
+                    dict(id=f'motion|{n}', probe='motion', select=n, frames={'from': 1, 'to': 24}, camera=f'Cam_{n}'),
+                    dict(id=f'lighting|{n}', probe='lighting', frame=1, camera=f'Cam_{n}'),
                     dict(id=f'picture|{n}', probe='picture', select=n, frame=1, camera=f'Cam_{n}', width=320)]
     (work / 'queries.json').write_text(json.dumps({'queries': queries}), encoding='utf-8')
     r = subprocess.run([exe, '-b', str(blend), '--python', str(check.PROBE), '--', str(work / 'queries.json'),

@@ -5,8 +5,8 @@
 Each shape is one object with a name, its own camera (Cam_<name>) four metres in front of it, and whatever it needs
 around it (named Stage_...). fields.json lists what each shape must read. A new field gets a shape here that plainly
 has what it measures and one that plainly does not; their readings are the anchors a review note can cite
-(tools/task_check/skills/checker-from-review/SKILL.md). Everything glows by itself, so no light or world is needed
-and the pictures do not depend on the render engine's lighting.
+(tools/task_check/skills/checker-from-review/SKILL.md). Shapes glow by themselves, so their pictures do not depend
+on the render engine's lighting; only the shapes built for a field that measures light are matt and have lamps.
 """
 import math
 import sys
@@ -89,6 +89,76 @@ block = card('Stage_HalfCovered_Block', x - 0.5, 1.0, 0.1, y=-0.5)
 block.hide_render = False
 block.keyframe_insert('hide_render', frame=1)
 block.keyframe_insert('hide_render', frame=24)
+
+def lamp(name, kind, location, energy, rotation=(0, 0, 0), shadow=True):
+    bpy.ops.object.light_add(type=kind, location=location, rotation=rotation)
+    ob = bpy.context.object
+    ob.name = name
+    ob.data.energy, ob.data.use_shadow = energy, shadow
+    return ob
+
+
+def matt(name, value=0.8):
+    """A material that only shows what light reaches it."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes.get('Principled BSDF')
+    b.inputs['Base Color'].default_value = (value, value, value, 1)
+    b.inputs['Roughness'].default_value = 1.0
+    return m
+
+
+def turning(name, x, degrees):
+    """A cube that turns about the line away from its camera, from frame 1 to 24. The camera looks along +y, so a
+    positive turn about y is clockwise in the picture."""
+    ob = cube(name, x, 1.0, 0.6)
+    ob.keyframe_insert('rotation_euler', frame=1)
+    ob.rotation_euler[1] = math.radians(degrees)
+    ob.keyframe_insert('rotation_euler', frame=24)
+    return ob
+
+
+# framing.defocus: a card the camera is focused on, and the same card with the focus set three metres short of it
+# through a wide-open lens: (50 mm / 1.4) * 50 / (1000 - 50) * (3 / 4) = 1.41 mm on a 36 mm sensor = 0.0392
+for name, focus, stop in (('InFocus', 4.0, 4.0), ('BehindFocus', 1.0, 1.4)):
+    card(name, place(name), 1.0, 0.6)
+    lens = bpy.data.objects[f'Cam_{name}'].data
+    lens.lens, lens.sensor_width = 50.0, 36.0
+    lens.dof.use_dof, lens.dof.focus_distance, lens.dof.aperture_fstop = True, focus, stop
+
+# motion.turn_ccw_deg and motion.touched: a cube that turns a quarter clockwise in the picture with nothing near it,
+# one that turns a quarter counterclockwise, and one that is turned while a moving block stays against it
+turning('TurnsClockwise', place('TurnsClockwise'), 90)
+turning('TurnsCounterclockwise', place('TurnsCounterclockwise'), -90)
+x = place('TurnedByBlock')
+turning('TurnedByBlock', x, -90)
+block = cube('Stage_TurnedByBlock_Block', x + 0.4, 1.0, 0.3)
+block.keyframe_insert('location', frame=1)
+block.location.z = 1.3
+block.keyframe_insert('location', frame=24)
+
+# picture.sun_share: one sun for the whole scene, coming down at 60 degrees from behind the cameras. A matt card in
+# it with a lamp before it that gives about as much again, and the same card under an awning that keeps the sun off, lit by a lamp only.
+# Every other shape glows by itself and shows no light, so the sun changes none of their readings.
+lamp('Stage_Sun', 'SUN', (0, -6, 8), 2.0, rotation=(math.radians(30), 0, 0))
+x = place('InSun')
+card('InSun', x, 1.0, 0.0).data.materials[0] = matt('InSun_matt')
+lamp('Stage_InSun_Fill', 'POINT', (x, -2, 1), 20.0, shadow=False)
+x = place('SunShadedOff')
+card('SunShadedOff', x, 1.0, 0.0).data.materials[0] = matt('SunShadedOff_matt')
+lamp('Stage_SunShadedOff_Lamp', 'POINT', (x, -2, 1), 20.0, shadow=False)
+awning = card('Stage_SunShadedOff_Awning', x, 1.0, 0.0, y=-1.0, z=2.8)
+awning.scale = (3.0, 1.6, 1.0)
+
+# lighting.key_spread_deg: a wide wall with a strong lamp 0.6 in front of its middle (the light reaches the edges of
+# the picture from quite another side than its middle), and the same wall lit by a narrow spot from 40 metres back
+x = place('LampCloseBy')
+card('LampCloseBy', x, 4.0, 0.3)
+lamp('Stage_LampCloseBy_Lamp', 'POINT', (x, -0.6, 1), 2000.0)
+x = place('LampFarOff')
+card('LampFarOff', x, 4.0, 0.3)
+spot = lamp('Stage_LampFarOff_Spot', 'SPOT', (x, -40, 1), 2.0e6, rotation=(math.radians(90), 0, 0))
+spot.data.spot_size = math.radians(10)
 
 bpy.ops.wm.save_as_mainfile(filepath=str(out / 'fields.blend'))
 print('built fields.blend')
