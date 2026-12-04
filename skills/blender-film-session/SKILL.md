@@ -241,6 +241,11 @@ object that another direction's step made. _(why: a task that joins every round 
 from the film rebuilt without that subject's steps. That only works when each of those steps touched that subject
 alone and no other step needs them)_
 
+**A step gives the same result every time it runs.** Seed every random choice with a fixed number, and do not use
+a function whose values change from one run of Blender to the next (`mathutils.noise.noise_vector` does; test a
+noise or random function in two fresh runs before relying on it). _(why: the film is rebuilt from its step scripts
+to check it and to make task starts; a step that differs between runs makes a rebuilt scene the film never had)_
+
 **Settle what a direction covers when it is given.** If a direction could mean more than one object or more than
 one shot ("the burner": one or both? "the flame": the close shot, or every shot it is in?), ask in one line before
 the first step and record the answer in the direction's row. _(why: the fix needs the answer anyway, and the person

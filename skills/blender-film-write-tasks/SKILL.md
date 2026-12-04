@@ -127,7 +127,13 @@ If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
   ```
 
   It runs the film's step scripts in order up to the reference step without the steps named, and keeps the two
-  lists in `start_build/`. It stops if the film does not build without them.
+  lists in `start_build/`. It stops if the film does not build without them. Then compare the built start with the
+  reference. An object that none of the left-out steps touched must read the same in both. One that does not was
+  made differently by the rebuild (a step that does not give the same result on every run): give it the film's own
+  shape with `blender -b start.blend --python <BFF_ROOT>/blender-film-factory/tools/blender/take_from_reference.py -- reference.blend <object name>`,
+  note it in `start_build/differences.md`, and run `leftovers` again. Never do this for anything a left-out step
+  changed. _(why: on one film a hedge was shaped with a noise function that differs between runs of Blender, so
+  the rebuilt start had a hedge the film never had, in a task about a flame)_
 
   Whichever way, run `python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py leftovers <task>` straight after
   making it. It must say START CLEAN (a film's own saved scene can hold unused data too). For a built start, also
