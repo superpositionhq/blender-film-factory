@@ -1,6 +1,6 @@
 ---
 name: blender-film-write-tasks
-description: 'How a blender-film-factory session writes the tasks a film ships with: what a task is (a thread of the film''s real history that a person directed and that took several steps or rounds to settle, never a single fix), task threads opened and closed while the film is made, picking the start and the reference step, the two scene snapshots, the brief written as what a viewer sees and checked by a fresh reader before anything else is built, the scoring points composed from the checker''s probes (measured, never a picture judge asked about taste) and set from the person''s verdicts on examples built other ways, pushed past both ends of each quality and aimed at the draft points, proving every task with tools/task-check.py, the list of threads that could not be written and why, and what must never reach the solver. Use when the person asks for tasks, at the end of a film session after the release, and when a task comes back from review.'
+description: 'How a blender-film-factory session writes the tasks a film ships with: what a task is (a thread of the film''s real history that a person directed and that took several steps or rounds to settle, never a single fix), task threads opened and closed while the film is made, picking the start and the reference step, the two scene snapshots, the brief written as what a viewer sees and checked by a fresh reader before anything else is built, the scoring points composed from the checker''s probes (measured, never a picture judge asked about taste) and set from the person''s verdicts on examples built other ways, pushed past both ends of each quality and aimed at the draft points, whole solutions built another way with one kept out as the final check, the brief read against the reference, proving every task with tools/task-check.py and in the delivery environment, the list of threads that could not be written and why, and what must never reach the solver. Use when the person asks for tasks, at the end of a film session after the release, and when a task comes back from review.'
 ---
 
 # Writing a film's tasks
@@ -143,12 +143,29 @@ wait for a reader that finds nothing at all. _(why: the first reader of a flame 
 them words every reading of which would look right)_ Keep each reader's report in `<task>/brief_check/`. The person approves the brief: when the thread
 opens, and after every change made under section 6's order.
 
+### Read the brief against the reference
+
+The brief is drafted before the fix exists, so it can describe a result the accepted reference does not show. Once
+the thread has closed, and before any example is built, a second fresh reader gets only the brief and the reference:
+the shot's clip for anything that moves, and stills from two other angles. It has not seen the thread or the start.
+It lists every sentence of the brief the reference does not satisfy, and every word of the brief that describes the
+reference badly ("slim" for flames that are full and touch near the burner).
+
+Each finding is a wording change under step 4 of section 6's order: say what the reference shows, in a viewer's
+terms, never by copying a detail of the reference the person did not ask for. The changed brief goes back through
+the brief check and to the person. If the reference fails something the person did ask for, the reference is wrong,
+not the brief: section 3. Keep the report in `<task>/brief_check/`. _(why: a flame brief said each flame "is slim,
+not so broad that it merges with its neighbours", while the accepted reference has full tongues that crowd together
+near the burner. The brief check compares the brief with the start only, so it passed. Eight solver runs then built
+thin separate tubes, and the person rejected all eight, six of them for thin flames or gaps between them)_
+
 ## 5. Scoring points
 
 `items` in `task.json`: the format, every probe and every field are in
 [docs/task-check.md](../../docs/task-check.md). Read it before writing an item.
 
-**Order of work (rule).** Write no item until the person has judged the examples of kinds 1 and 2 in section 6.
+**Order of work (rule).** Write no item until the person has judged the examples of kinds 1 and 2 and the whole
+solutions built another way in section 6.
 Then write the items from those verdicts under this section's rules, prove them (section 7), and only then build the
 examples of kind 3 against them. _(why: items written first are shaped by the reference before anyone has seen
 another way of building it; the examples would then only adjust them)_
@@ -189,6 +206,15 @@ Rules every item meets:
 - **One point per outcome.** Never score the same thing twice.
 - **Nothing the brief does not ask.** A point the brief never mentions is a hidden preference.
 - **What must stay** is a negative item with `"op": "changed"` on what the brief said to keep.
+- **A rendered picture alone never passes a task.** Every outcome scored from the shot's picture also has a point
+  that reads the scene: the thing exists as real geometry or a real volume in the scene, where the picture shows
+  it, seen from at least one other angle than the shot's camera, and it is not a picture on a flat board, an object
+  that only carries the right name, or something hidden from the render. An outcome no probe can read from the
+  scene is a `cannot_measure` line (section 8), not a picture-only point. _(why: a buyer's acceptance rules reject a result that
+  passes "on rendered images, caches or local probes alone", and a flat board facing the camera passes every
+  picture measurement)_
+- **Any way of doing the work may pass.** The solver may work through the interface, by script or from the command
+  line. No point reads which was used.
 
 **Never make a task easier.** If the reference fails an item, the item or the task is wrong: fix the item so it asks
 exactly what the brief asks, move the reference, or drop the task. Never widen a threshold, make a required point
@@ -237,6 +263,39 @@ Build all three kinds:
    not the burner's pieces). Repeat until a round turns up nothing new. _(why: kinds 1 and 2 come before the points
    exist; this kind looks for the points' own blind spots)_
 
+**Whole solutions built another way, and one kept out (rule).** Kinds 1 to 3 are not enough when every accepted
+example is the reference with something changed: the points then pass "the reference, give or take a little" and
+fail a good solution built from nothing. So, before any point is written:
+
+- **Build at least three whole solutions from `start.blend`**, each doing everything the brief asks, each by a
+  different method from the reference and from each other (for a flame: one mesh per port, a volume, curves with a
+  profile), and each differing from the reference in what the brief leaves open (how many, how full, how far).
+  Build them from the brief and the start, not by editing the reference, and with different code from the
+  reference's: its own helpers, its own materials. Render them with the scene's own render settings.
+- **The person judges each** like any example. Each one they accept is a **family**: it gets its own kind 2
+  examples (each quality pushed past both ends), judged the same way. Build more until the person has accepted at
+  least two besides the reference. If the session cannot build a second solution the person accepts, the brief or
+  the ask is too narrow, or the task rests on one trick: tell the person before going on.
+- **Keep one accepted solution out.** It is named in `<task>/examples/kept_out.json` when it is accepted, and
+  neither it nor any example made from it is used to write a point or set a pass mark. When the points are fixed,
+  grade it once, unchanged. It must pass every point. If it fails, the points have learned the other families:
+  settle each failed point in the order below, then build and have judged a new solution to keep out, since the old
+  one has now been used. A task ships only after a kept-out solution passed on its first grading.
+- **A pass mark needs accepted examples from at least two families on its accepted side.** A mark whose accepted
+  side is one family is not set: build the examples that are missing, or leave the point out.
+
+_(why: on a flame task ten of the person's 36 judged examples were accepted, and all ten were the reference with
+one thing changed. Six sets of points were written from them by three different writers. Each agreed with the
+person on every example it was written from, and each failed the one solver-built flame the person had approved.
+Two of them had a grain point whose pass mark sat just above the writer's own examples: every real solver's flame
+was grainier than every example the writer had let pass, because the writer's examples all came from its own flame
+kit. An agreement count over held-out rejects said nothing: nine of ten were rejects, and rejecting everything
+scores nine of ten)_
+
+**Agreement is counted on accepted examples.** When reporting how well the points match the person, give the
+accepted and the rejected counts separately. A set of points that passes no accepted example it was not written
+from has not been shown to work, whatever its total.
+
 **Setting points from the verdicts.** Every point must pass every example the person accepted and fail every example
 they rejected for the outcome it scores. Its threshold sits between the closest accepted and the closest rejected
 example on that quality; setting it there is not easing the task (section 5), widening it past a rejected example
@@ -261,8 +320,9 @@ order, and move down only when the step above cannot settle it:
 At every step: never make a task easier to get agreement (section 5), and record each change with the examples that
 forced it in `<task>/changes.md`, so a later rerun can see why the brief and the points are as they are.
 
-These examples are built in this session, by script. Nobody solves the task from the brief, so section 7's rule
-against starting another agent on the task still applies.
+These examples, the whole solutions included, are built in this session, by script, by a session that knows the
+answer. No other agent or model is started on the task to make them, so section 7's rule against starting another
+agent on the task still applies.
 
 ## 7. Prove every task
 
@@ -282,6 +342,29 @@ in the order of section 6 ("When a test and a verdict disagree"); a changed brie
 back through the brief check (section 4). Keep the report in `<task>/brief_check/`. _(why: on a
 flame task a reader marked four points unfair in a shorter wording ("close round the kettle" let a 1 to 2 cm gap
 through a 9 mm pass mark) before any solver ran)_
+
+**Prove it where it will run.** Tasks are graded in the delivery environment (a fixed Linux container with its own
+Blender build, usually rendering without a GPU), not on the machine that wrote them. No tool here does the
+following yet, so do it by hand and keep what you ran and what it printed in `<task>/check/environment.md`:
+
+- **Set every pass mark from readings taken in that environment.** Grade the start, the reference and every judged
+  example there, and set the marks from those readings. A reading from another machine's Blender is not used.
+  _(why: render noise, the denoiser and the render device differ between machines, and a grain or edge reading
+  moves with them)_
+- **Grade the reference three times.** Every point gives the same verdict each time, and no reading comes nearer
+  its pass mark than three times the spread between the runs. Fix the render seed and sample count in the
+  measurement, not in the scene the solver hands back.
+- **Grade the four cases** and read what comes back: the reference (full score); the untouched start (0); a scene
+  that does what the brief asks but changes something the brief said to keep (the negative item, and only it);
+  and a scene the checker cannot use: a missing file, a file that does not open, a render that fails or runs out of
+  time. The last must come back as a clear error and a score of 0, never a pass, a hang or a partial score.
+- **Save, close, open again.** Open the reference, save it under a new name, close Blender, open the saved file and
+  grade it: the same score, and the main objects can still be selected and edited.
+- **Replay the thread.** Starting from `start.blend`, run the thread's own step scripts in order, in that
+  environment. The scene they produce scores full. That run, with the film's recording between the start step and
+  the reference step (`tools/trajectory.py`), is the task's record of being solved: the steps as they happened,
+  with the person's directions in it. Never tidy it, reorder it or add a step to it. If the steps do not replay
+  there, say so in `environment.md` and tell the person: the task has no record until they do.
 
 Judge difficulty yourself, with the person: would a strong agent given only the brief and the start solve it in a
 few minutes? It would when the brief points at one thing, or the issues share one obvious cause. Then extend the
