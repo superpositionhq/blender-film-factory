@@ -98,7 +98,8 @@ value has come, rounded down to a level.
 
 **An item with several parts.** A check that needs more than one reading has `parts` in place of `measure` and
 `expect`: `"parts": [{"measure": {..}, "expect": {..}}, ..]`. Each part is measured and compared alone. A positive
-item passes when every part passes, and its credit is the average of its parts' credit; a negative item's error has
+item passes when every part passes. Until then its credit is the average over the parts the start scene did not
+already meet (a part the start meets earns nothing by staying met, and counts as zero if the result breaks it); a negative item's error has
 happened when any part says so. It is one item with one weight. `grade.json` lists each part's reading under
 `parts`.
 

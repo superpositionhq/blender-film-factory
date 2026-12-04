@@ -68,7 +68,9 @@ def score(task, probe, start_values, ref_values, answers=None):
                     one = dict(value=None, hit=None, passed=None, threshold=None, problem='probe error: ' + probe['errors'][s['id']])
                 else:
                     one = verdict.score_item(s, probe['values'].get(s['id']), start_values.get(s['id']), ref_values.get(s['id']))
-                subs.append(dict(id=s['id'], **one))
+                # a part the untouched start already meets has nothing to earn: it is a condition, not progress
+                held, _, _ = verdict.compare(start_values.get(s['id']), s['expect'], start_values.get(s['id']), ref_values.get(s['id']))
+                subs.append(dict(id=s['id'], start_met=held is True, **one))
             scored[iid] = verdict.fold(i, subs)
             continue
         if iid in probe['errors']:

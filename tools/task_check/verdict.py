@@ -191,7 +191,15 @@ def fold(item, subs):
                     problem=problem, parts=subs)
     if item['weight'] > 0:
         passed = all(s.get('passed') for s in subs)
-        hit = 1.0 if passed else (0.0 if item['weight'] >= MAIN else round(sum(h or 0.0 for h in hits) / len(hits), 4))
+        if passed:
+            hit = 1.0
+        elif item['weight'] >= MAIN:
+            hit = 0.0
+        else:
+            # credit comes only from the parts the start did not already meet; a part it did meet earns nothing by
+            # staying met, and counts as a zero if the result has broken it
+            pool = [0.0 if s.get('start_met') else (s['hit'] or 0.0) for s in subs if not (s.get('start_met') and s.get('passed'))]
+            hit = round(sum(pool) / len(pool), 4) if pool else 0.0
         if not passed:
             hit = min(hit, 0.9999)
     else:
