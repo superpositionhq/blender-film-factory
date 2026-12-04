@@ -274,8 +274,8 @@ change)_ Kind 3: take out what the person never asked for and put back what they
 instruction is never made more exact by describing the reference.** The reference is one result the person accepted,
 not the only one they would accept. Ask the person, as an open question, what good and bad look like to them (question 5
 above), and add only what they say, in their words. Where they add nothing, leave the word as it is, tied where it
-helps to the real thing a viewer knows ("sways as a curtain in a light draught does"). How far the word stretches
-beyond that is found later, from the person's verdicts on examples (section 6), and is written into the points, where the fairness read (section 7) makes
+helps to the real thing a viewer knows ("sways as a curtain in a light draught does"). What the word means is
+settled here, in the instruction, and nowhere later: the examples of section 6 never decide what is wanted. The fairness read (section 7) makes
 sure an artist acting in good faith on the plain word still passes. _(why: asked about one loose word for a movement, a
 session offered the person four sentences to confirm, each a description of how the reference moves. Confirmed,
 they would have turned the instruction into a description of one solution)_ A reader always finds some loose word, so do not
@@ -291,8 +291,13 @@ the shot's clip for anything that moves, and stills from two other angles. It ha
 It lists every sentence of the instruction the reference does not satisfy, and every word of the instruction that describes the
 reference badly ("thin" for shapes that are full and touch their neighbours).
 
-Each finding is a wording change under step 4 of section 6's order: say what the reference shows, in a viewer's
-terms, never by copying a detail of the reference the person did not ask for. The changed instruction goes back through
+**The reference is what is good.** The person accepted it, and nothing later reopens that. So the instruction may
+not ask for more than the reference shows, or for something different from it. Every finding is settled with the
+person now, before anything is built: either the words change to what the reference shows, said in the person's
+terms ("orange or yellow" where they said "orange and yellow" and the reference has no yellow), or that part of the
+ask is taken out. Never leave a finding standing with a note that the examples will settle it. A finding that
+turns out not to be a mismatch (the person's words fit what the reference shows) is closed, and their words stay.
+Never copy a detail of the reference the person did not ask for. The changed instruction goes back through
 the instruction check and to the person. If the reference fails something the person did ask for, the reference is wrong,
 not the instruction: section 3. Keep the report in `<task>/instruction_check/`. _(why: one instruction described a shape with a word the accepted
 reference contradicts. The instruction check compares the instruction with the start only, so it passed. Eight solver runs then
@@ -465,6 +470,13 @@ solver result the person approved scored 0, because a point looked for a part as
 solver had built it as one piece; and the faults the person rejected in other solvers' results were faults no
 example had shown, so no point caught them)_ So the person judges a spread of examples first, and the points are written from
 their verdicts: phases A and B before any point exists, phase D against the first draft, phase E as the last check.
+
+**What the examples are for.** They do not ask the person again what they want. The reference is what is good, and
+the instruction, already approved, says what was asked. The examples exist to get the checks right: to find the
+other results that are as good as the reference, so that the checks pass them too, and the results that are not,
+so that the checks fail them. When you show the person an example, the question is "is this as good as the
+finished version, for what you asked?", and their answer changes the checks. It changes the instruction only when
+it shows the instruction says something the reference does not show, and then under the reference read (section 4).
 
 **How an example is made and shown.** Build it by script from the reference (or the start), save it as
 `<task>/examples/<name>.blend`, and add one line to `<task>/examples/examples.jsonl`:
