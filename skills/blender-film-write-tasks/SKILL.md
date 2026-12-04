@@ -588,7 +588,23 @@ which solutions are right, phase B says where each quality stops being right. Sp
 qualities. Shape: count, length, width, bend, spacing, gap to what it touches. Motion: speed, amount, whether the
 parts move together or each on its own, where on the object the movement is, and its kind (flicker, sway, shimmer,
 slide). Colour and finish: hue, share of a second colour, grain, edge softness. For each quality build examples
-too little and too much, going on until the person rejects them, out to absurd. Start the list from
+too little and too much, in a few steps each way, out to absurd.
+
+**Keep what the person has to judge small.** Fifty clips each needing a yes, a no and a reason is too much to ask
+and gets careless answers. Two rules cut it:
+
+- **An example that only puts back a fault the person already named is not shown.** They complained that the thing
+  was still, or one colour, or stopped short; an example that is still, one colour or stops short is a "no" by
+  their own direction. Record it as rejected with `"words": "the fault of <direction>"` and the check it fails.
+- **The rest are shown as ladders, one per quality, with one question each.** Put the steps of one quality side by
+  side in order, from too little to too much, with the accepted base in its place among them, playing together.
+  Where both bases were pushed on the same quality, put the two rows on one screen. Ask: "Which of these would you
+  accept?" A reply such as "3 to 5" settles the whole ladder: every step named is accepted, the others rejected for
+  that quality's check. Number the ladders so they can answer "1: 2 to 4, 2: all but the last, 3: only the middle".
+  No reason is asked for: the ladder is already about one thing.
+
+Ladders in an order that puts the checks with the highest weight first, so that if the person stops early the
+most important pass marks are set. Start the list from
 `checks.md`: every check there has one or more qualities, and each is pushed. Add every quality a viewer would name that no measuring code of the task reads yet; a rejected
 example that the task's code cannot tell from an accepted one means the code for that check is rewritten (phase C),
 and only if that fails is it a `cannot_measure` line (section 8). _(why: on one task a movement was sped up to four times, the person accepted that, and nothing
