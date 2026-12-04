@@ -82,6 +82,7 @@ changes. A film session edits nothing here.
 | a reviewer's scores and decision | `tools/review.py` ([docs/review.md](docs/review.md)) |
 | a released film, its history and its trajectory as one dataset archive | `tools/pack.py` |
 | workflow rows | `tools/workflow-row.py` |
+| a page of questions with clips for the person; their answers in a file | `tools/ask-page.py` |
 | film format and validator | [docs/film-format.md](docs/film-format.md), `tools/validate-film.py` |
 | task checks: prove a task on its start and reference scenes, score another scene, the reviewer's card | `tools/task-check.py`, `tools/task_check/`, `tools/blender/task_probe.py` ([docs/task-check.md](docs/task-check.md)) |
 

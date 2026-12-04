@@ -239,6 +239,28 @@ have to learn any of it to answer. Every question put to them, here and anywhere
   settled: tell them so in one or two lines, say where the file is if they want to read it, and go on. If there is
   nothing to ask, ask nothing.
 
+**Questions with clips go on a page, made the same way in every agent.** Whenever the person has to look at clips
+or pictures to answer (which solutions they accept, where a ladder stops looking right), write the questions to a
+file and serve them with
+
+```
+python3 <BFF_ROOT>/blender-film-factory/tools/ask-page.py <task>/ask/<name>/questions.json
+```
+
+It prints an address on this machine. Open it in the agent's own browser pane if it has one, and give the person the
+address in any case. Each answer is saved to `answers.json` beside the questions the moment it is given; read that
+file. The page has the rules above built in, and these besides:
+
+- **Nothing on the page that the person does not need.** No "copy your answers", no "submit", no export, no
+  settings, no progress they have to manage. They click an answer and it is saved.
+- **Never ask them to carry anything back to the chat.** Not a code, not a pasted block, not a file. Tell them in
+  the chat only that the page is ready and, once the file shows it, that you have their answers and what you took
+  them to mean.
+- **One kind of control per question**: yes or no, a ladder, or a choice between named options. The tool has those
+  three and no others; if a question does not fit one of them, it is not yet one decision.
+- **Do not write your own page.** A page made fresh by each session differs every time, picks up buttons nobody
+  needs, and works in one agent and not the other. If the tool lacks something, say so.
+
 _(why: a person was sent five questions headed "Scope", "What must stay", "Grounds for rejection", "Five phrases"
 and "Meeting the kettle". Each was a fair thing to settle, and none could be answered without knowing what the
 session was building or what it would do with the answer)_
