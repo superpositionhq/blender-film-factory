@@ -8,7 +8,7 @@
                                                              score another scene: <dir>/grade.json and, once every
                                                              judge item is answered, <dir>/reward.json {"reward": 0..1}
   python tools/task-check.py threads <film>                  the film's task threads from workflow.jsonl: directions,
-                                                             steps, plan, whether the person closed them
+                                                             steps, outcomes, whether the person closed them
   python tools/task-check.py moved <film> [--thread <name>] [--before <step> --after <step>] [--out <dir>] [--width 320]
                                                              for each direction a person gave: which measurements read
                                                              differently before and after the work (MOVED.md)
@@ -99,7 +99,7 @@ def threads(film):
         print(f"\n{o['target']}  [{p.get('phase')}]  {state}")
         print(f"  start step {p.get('start_step')}; {len(steps)} step(s) acted on it: {steps}")
         print(f"  ask:  {p.get('ask')}")
-        print(f"  plan: {p.get('plan')}")
+        print(f"  outcomes: {p.get('outcomes') or p.get('plan')}")
         for i in ids:
             d = by_id.get(i) or {}
             print(f"  {i} ({d.get('target')}): {(d.get('params') or {}).get('direction') or d.get('reason')}")

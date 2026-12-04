@@ -232,11 +232,12 @@ what they change there is what a model alone got wrong)_
   as usual, then append a `task.open` row: `--target <thread slug>`,
   `--param directions=["<row id>", ...]` `--param phase=<layout|look|motion_light|final>`
   `--param start_step=<the last step done>` `--param ask="<what is wanted, as a viewer would see it>"`
-  `--param plan="<what will be different in the picture or the motion when it is done, point by point, and how each
-  point could be measured>"`. A thread opens only on the person's direction, never on your own idea and never after
+  `--param outcomes="<what will be different in the picture or the motion when it is done, point by point, as a
+  viewer would see it>"`. A thread opens only on the person's direction, never on your own idea and never after
   the fact.
-- **Plan before the fix.** Write the plan before any step of the fix runs, so the check cannot lean on names, places
-  or timings the fix will invent.
+- **Outcomes before the fix.** Write the ask and the outcomes before any step of the fix runs, so they say what the
+  person wanted and not what the fix happened to do. Do not plan how to measure them: that is decided when the
+  tasks are written, from the person's verdicts on examples (blender-film-write-tasks).
 - **Work.** Every step on the thread carries `--direction <row id>` as usual.
 - **Ask for the verdict.** When the points are done, show the pictures and ask: better, the same, or worse? Record
   the answer as a `user.direction` row like any other. "Not yet" keeps the thread open: more directions, more steps.

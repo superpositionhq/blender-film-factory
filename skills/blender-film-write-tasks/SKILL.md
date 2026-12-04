@@ -49,9 +49,12 @@ materials), `motion_light` (animation and lighting), `final` (render, colour, th
 ## 2. Threads are opened while the film is made
 
 The session opens and closes threads as the work happens (blender-film-session, "Review stops and task threads"): a
-`task.open` row holds the start step, the ask in a viewer's words and the plan for checking it, written **before**
-any fix exists; a `task.close` row holds the reference step and the verdict. _(why: a check planned after the fix
-leans on the names, places and timings the fix happened to invent, and fails every other good solution)_
+`task.open` row holds the start step, the ask in a viewer's words and the outcomes the person wants, point by point,
+written **before** any fix exists; a `task.close` row holds the reference step and the verdict. It holds no plan for
+measuring: how each outcome is measured is decided later, from the person's verdicts on examples (section 6).
+_(why: written before the fix, the ask and the outcomes say what the person wanted, not what the fix happened to do;
+they become the brief, they fix the thread's span, and an outcome nobody could measure shows up before any work is
+spent on it)_
 
 When you write tasks, list the film's threads first:
 
@@ -103,6 +106,11 @@ If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
 `items` in `task.json`: the format, every probe and every field are in
 [docs/task-check.md](../../docs/task-check.md). Read it before writing an item.
 
+**Order of work (rule).** Write no item until the person has judged the examples of kinds 1 and 2 in section 6.
+Then write the items from those verdicts under this section's rules, prove them (section 7), and only then build the
+examples of kind 3 against them. _(why: items written first are shaped by the reference before anyone has seen
+another way of building it; the examples would then only adjust them)_
+
 **One required measured point per outcome the thread settled, at least 3.** Go through the brief ask by ask and give
 each its own item. Weights: +10 for what decides whether the task is done (at least two), +7 for what a good answer
 also has, +3 for finish. Negative items (-3, -7, -10) name an error that would spoil the result, above all changing
@@ -131,7 +139,7 @@ Rules every item meets:
 
 - **It fails on the start for the reason the brief gives, and passes on the reference.** The checker proves this.
 - **Thresholds come from the two snapshots** (`calibrate`, `start_plus`, `start_times`, or a `gradient` from start to
-  reference), or from a number the brief states. Never from a number that only happens to fit the reference.
+  reference), from the person's verdicts on examples (section 6), or from a number the brief states. Never from a number that only happens to fit the reference.
 - **A different good solution passes too** (the second-solution rule). An item picks objects by a name the start
   already has or the brief gives, or by what they are (`"new": true`, a type, a place). Never by a name, a material
   name, a modifier or a keyframe count that only the reference has. Measure what the viewer gets (the cup stands on
@@ -151,8 +159,8 @@ solutions built another way and pass poor ones whose faults no example showed. _
 solver result the person approved scored 0, because a point found the burner's ports as separate pieces and that
 solver had built the burner as one piece; and the faults the person rejected in other solvers' results (grainy
 flames, tips fixed in place while the rest moved, snake-like sway, flicker far too fast) were faults no example had
-shown, so no point caught them)_ So before the points are fixed, the person judges a spread of examples, and the
-points are set from their verdicts.
+shown, so no point caught them)_ So the person judges a spread of examples first, and the points are written from
+their verdicts: kinds 1 and 2 before any point exists, kind 3 against the first draft.
 
 **How an example is made and shown.** Build it by script from the reference (or the start), save it as
 `<task>/examples/<name>.blend`, and add one line to `<task>/examples/examples.jsonl`:
