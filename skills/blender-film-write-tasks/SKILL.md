@@ -1,6 +1,6 @@
 ---
 name: blender-film-write-tasks
-description: 'How a blender-film-factory session writes the tasks a film ships with: what a task is (a thread of the film''s real history that a person directed and that took several steps or rounds to settle, never a single fix), task threads opened and closed while the film is made, picking the start and the reference step, the two scene snapshots, the brief written as what a viewer sees, the scoring points composed from the checker''s probes (measured, never a picture judge asked about taste), proving every task with tools/task-check.py, the list of threads that could not be written and why, and what must never reach the solver. Use when the person asks for tasks, at the end of a film session after the release, and when a task comes back from review.'
+description: 'How a blender-film-factory session writes the tasks a film ships with: what a task is (a thread of the film''s real history that a person directed and that took several steps or rounds to settle, never a single fix), task threads opened and closed while the film is made, picking the start and the reference step, the two scene snapshots, the brief written as what a viewer sees, the scoring points composed from the checker''s probes (measured, never a picture judge asked about taste) and set from the person''s verdicts on examples built other ways, pushed past both ends of each quality and aimed at the draft points, proving every task with tools/task-check.py, the list of threads that could not be written and why, and what must never reach the solver. Use when the person asks for tasks, at the end of a film session after the release, and when a task comes back from review.'
 ---
 
 # Writing a film's tasks
@@ -26,7 +26,7 @@ tools only.
 4. **ended in a verdict**: the person said the result was right. The step they accepted is the reference. A fix the
    person called no better is not a reference: extend the thread to the round they accepted, or drop it;
 5. **can be checked**: every outcome can be measured by the checker's probes (section 5). A thread nothing can
-   measure is not a task: it goes on the skipped list (section 7).
+   measure is not a task: it goes on the skipped list (section 8).
 
 **Never a single fix.** One step, one setting, one object moved: a strong agent does that in a minute, and it tells
 nobody anything. Merge, don't split: a direction that took three rounds is one task from before the first attempt to
@@ -144,7 +144,58 @@ Rules every item meets:
 exactly what the brief asks, move the reference, or drop the task. Never widen a threshold, make a required point
 optional or remove an ask so that the check passes.
 
-## 6. Prove every task
+## 6. Examples the person judges, before the points are fixed
+
+Points written from the start and the reference alone learn how that one reference was built. They then fail good
+solutions built another way and pass poor ones whose faults no example showed. _(why: on a flame task the only
+solver result the person approved scored 0, because a point found the burner's ports as separate pieces and that
+solver had built the burner as one piece; and the faults the person rejected in other solvers' results (grainy
+flames, tips fixed in place while the rest moved, snake-like sway, flicker far too fast) were faults no example had
+shown, so no point caught them)_ So before the points are fixed, the person judges a spread of examples, and the
+points are set from their verdicts.
+
+**How an example is made and shown.** Build it by script from the reference (or the start), save it as
+`<task>/examples/<name>.blend`, and add one line to `<task>/examples/examples.jsonl`:
+`{"name", "outcome", "quality", "end": "low | high | method | aimed", "how": "<one sentence>"}`. Show the person
+the shot's clip for anything that moves (a still never shows motion), in shuffled order, with no scores and no name
+that hints at the answer. Record their yes or no and their words beside the line. The person judges; the session
+never answers for them.
+
+Build all three kinds:
+
+1. **Other ways to build it.** For each outcome, list the ways a capable artist could build it, and build examples
+   by each, good and poor. For a flickering flame: an animated shader clock, a noise texture, geometry that sways,
+   swapping between shapes, keyframes or drivers. Include the parts the brief lets the solver change, built
+   differently from the reference (a burner made as one piece, not separate ports). Every outcome needs at least
+   one example the person accepts that was built by a method the reference did not use. _(why: one-setting edits
+   of the reference are all built the reference's way, so they can never show a fault native to another method, or
+   a good result a point cannot read)_
+2. **Each quality pushed past both ends.** Split each outcome into its separate qualities. Shape: count, length,
+   width, bend, spacing, gap to what it touches. Motion: speed, amount, whether the parts move together or each on
+   its own, where on the object the movement is, and its kind (flicker, sway, shimmer, slide). Colour and finish:
+   hue, share of a second colour, grain, edge softness. For each quality build examples too little and too much,
+   going on until the person rejects them, out to absurd. Start the list from `task-check.py moved` (the
+   measurements the thread changed), then add every quality a viewer would name that no field reads; a rejected
+   example that no field can tell from an accepted one is a `cannot_measure` line (section 8). _(why: on the flame
+   task the flicker was sped up to four times, the person accepted that, and nothing went further, so no point knew
+   where too fast begins)_
+3. **Examples aimed at the draft points.** Once the points are drafted and `check` says VALID, build examples meant
+   to pass every point while looking wrong, and examples meant to look right while failing a point. Score each with
+   `task-check.py grade`, then show it to the person like the rest, without its score. A wrong-looking example
+   that passes means a point is missing. A right-looking example that fails means a point reads how something was
+   built instead of what the viewer sees: rewrite it to read the picture or the result (the spacing of the flames,
+   not the burner's pieces). Repeat until a round turns up nothing new. _(why: kinds 1 and 2 come before the points
+   exist; this kind looks for the points' own blind spots)_
+
+**Setting points from the verdicts.** Every point must pass every example the person accepted and fail every example
+they rejected for the outcome it scores. Its threshold sits between the closest accepted and the closest rejected
+example on that quality; setting it there is not easing the task (section 5), widening it past a rejected example
+is. A rejection that no point explains is a missing point, or a `cannot_measure` line.
+
+These examples are built in this session, by script. Nobody solves the task from the brief, so section 7's rule
+against starting another agent on the task still applies.
+
+## 7. Prove every task
 
 ```
 python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py check <BFF_ROOT>/tasks/<slug>/<task name>
@@ -160,7 +211,7 @@ few minutes? It would when the brief points at one thing, or the issues share on
 thread to an earlier attempt, merge it with its neighbours, or drop it. Do not start another agent on the task to
 find out.
 
-## 7. The skipped list
+## 8. The skipped list
 
 Every closed thread that did not become a task is one line in `<BFF_ROOT>/tasks/<slug>/skipped.jsonl`:
 
@@ -172,14 +223,14 @@ _(why: `cannot_measure` lines are how the checker grows. Each one names a measur
 it does, the thread is written)_ Never drop a thread silently, and never bend a thread into a task by checking
 something easier than what the person asked.
 
-## 8. What must never reach the solver
+## 9. What must never reach the solver
 
 The solver gets `tools/task-check.py split <task> --out <dir>`: `task.json` without its items, and `start.blend`.
-The scoring points, `reference.blend`, `check/`, `CARD.md` and the film's repo never reach it. So the brief holds
+The scoring points, `reference.blend`, `check/`, `examples/`, `CARD.md` and the film's repo never reach it. So the brief holds
 nothing of the scoring points, and `start.blend` holds nothing of the answer: no hidden finished copy of an object,
 no text, name or custom property that spells out what to do. Open the start's object list and check.
 
-## 9. When a task comes back from review
+## 10. When a task comes back from review
 
 A reviewer reads `CARD.md` and answers four questions: does each point follow from the brief; would another good
 solution earn every point; is anything counted twice or scored from something the brief never says; does each error
