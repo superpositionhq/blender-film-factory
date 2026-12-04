@@ -660,8 +660,8 @@ exist; this phase looks for the points' own blind spots)_
 
 **Phase E. Grade the kept-out base, once, unchanged**, when there is one. It must pass every point. If it fails,
 the points have learned the other bases: section 11 says what to change. When no base was kept out, this phase is
-skipped and phase F does its job: there, add one run by the strongest agent available beside the buyer's model, so
-that at least one result the person may well accept, made by an agent that has seen nothing, is graded.
+skipped and phase F does its job: the run of F1, by the model this session runs on, is the result made by an agent
+that has seen nothing.
 
 _(why phases A and E: on one task ten of the person's 36 judged examples were accepted, and all ten were the
 reference with one thing changed. Six sets of points were written from them by three different writers. Each
@@ -704,17 +704,41 @@ The examples of phases A to E, the whole solutions included, are built in this s
 that knows the answer. No other agent or model is started on the task to make them. Phase F is the only place
 another agent works on the task.
 
-**Phase F. Solver runs, at the end, to test the finished task.** After phase E, or after phase D when no base was kept out. Run
-fresh agents on the Harbor task (section 7), in the form the buyer takes (run both forms when both are delivered),
-each in the task's own solver image with nothing but `instruction.md` and the start scene. Which agent: when the delivery standard names
-the model a task is accepted on, run that model, in the harness and at the effort the standard names, set
-explicitly (a model's default effort is often lower than the one a standard scores at). Otherwise use the agent the
-session itself runs on. Run three, the number the delivery standard counts, keep all three whatever they score, and
-report their mean. The session that wrote the task does not solve it and does not help the solver: it starts the
-runs, then reads what came back. Where the session cannot reach that model (no key on this machine), say so and
-leave phase F to whoever can; the task is not finished until it has been run. A solver sees no check, no example, no reference and nothing of
-this session. Grade each result, then show the person the clips in shuffled order with the reference among them
-unmarked, without scores, and record their verdicts like any example (`"end": "solver"`).
+**Phase F. Solver runs, at the end, to test the finished task.** After phase E, or after phase D when no base was
+kept out. Two stages, in this order. A solver sees no check, no example, no reference and nothing of this session.
+The session that wrote the task does not solve it and does not help the solver: it starts the run, then reads what
+came back.
+
+**F1. One isolated run by the model this session runs on, to see whether the task is fair.** This is done in the
+session, before any other model is tried, and it needs no key the session does not have.
+
+- Start one fresh agent on the task, in the form the buyer takes: in the Harbor task's own solver image when it can
+  be built here, otherwise in a new empty folder outside the film root that holds only the solver's half
+  (`instruction.md` and the start scene). Give it the instruction and nothing else. Do not answer its questions
+  about the task.
+- When it has finished, **read its whole record**, step by step, before looking at its score:
+  - did it open or list anything outside its own folder? Then the run does not count: fix the isolation and run
+    again;
+  - where did it hesitate, guess or go back? Each such place is a sentence of the instruction to look at;
+  - what did it believe it had been asked for? Write that down in a few lines and compare it with the checks.
+- Grade the result, show the person its clip with the film's own among it, unmarked, and read each failed check
+  with the table below.
+- A check that failed although the solver did what the instruction says, or a sentence the solver could not have
+  understood as the person meant it, is corrected now, and F1 is run again with a new agent. Go on to F2 when a run
+  brings nothing to correct.
+
+_(why this model first: it is the one whoever writes the task has, so every task can have this run; it is strong
+enough that what it gets wrong is more often the task's fault than its own; and reading its record costs nothing
+but shows what a solver takes the words to mean)_
+
+**F2. The runs the delivery standard counts.** When the standard names the model a task is accepted on, run that
+model on the Harbor task, in the harness and at the effort the standard names, set explicitly (a model's default
+effort is often lower than the one a standard scores at). Run three, the number the standard counts, keep all three
+whatever they score, and report their mean. Where the session cannot reach that model (no key on this machine), say
+so and leave F2 to whoever can; the task is not finished until it has been run. Where the people who own the
+factory also want other models compared, those runs are done beside these, the same way. Grade each result, then
+show the person the clips in shuffled order with the reference among them unmarked, without scores, and record
+their verdicts like any example (`"end": "solver"`).
 
 For every point a solver failed, read the solver's own record of the run before the table below and write one
 line: did it fail because the work is hard, because the instruction did not say what the point wanted, or because
@@ -815,7 +839,8 @@ Keep what you ran and what it printed in `<task>/check/environment.md`.
 Judge difficulty yourself, with the person: would a strong agent given only the instruction and the start solve it in a
 few minutes? It would when the instruction points at one thing, or the issues share one obvious cause. Then extend the
 span to an earlier attempt, merge it with its neighbours, or drop it. Do not start another agent on the task to
-find out at this point: the solver runs of phase F come last, on the finished task.
+find out at this point: the solver runs of phase F come last, on the finished task, beginning with one run by
+this session's own model.
 
 ## 8. The skipped list
 
