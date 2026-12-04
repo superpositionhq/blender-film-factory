@@ -234,14 +234,36 @@ second. _(why: the film saves the scene after every step. Work done in order lea
 direction's work and just after it, and those two scenes can later become the start and the end of a task with
 nothing built by hand. Work done back and forth leaves no such pair)_
 
-Nothing about tasks is decided while the film is made: no task is declared, no instruction is drafted, and the
-person is asked nothing extra. Which stretches of the film become tasks is decided after the release
+**One step, one direction.** A step script changes only what its direction is about. Never fix two directions
+in one step, and never tidy something else while you are there. A step must also run without the steps of other
+directions: find what it changes by name in the scene as it stands, and do not rely on a helper, a value or an
+object that another direction's step made. _(why: a task that joins every round of work on one subject is started
+from the film rebuilt without that subject's steps. That only works when each of those steps touched that subject
+alone and no other step needs them)_
+
+**Settle what a direction covers when it is given.** If a direction could mean more than one object or more than
+one shot ("the burner": one or both? "the flame": the close shot, or every shot it is in?), ask in one line before
+the first step and record the answer in the direction's row. _(why: the fix needs the answer anyway, and the person
+has the picture in front of them now. Asked weeks later by whoever writes the task, it is a guess about what they
+meant)_
+
+**Leave alone what the person has accepted.** Once the person has said something is right, do not change it again
+on your own in a later stage. If a later stage has to change it (the lighting stage thins an effect so it reads),
+say so, show the result, and ask for their verdict on it again. _(why: an accepted result is where a task ends; a
+change made afterwards without a verdict leaves nobody knowing which version they accepted)_
+
+Nothing about tasks is decided while the film is made: no task is declared, no instruction is drafted, and no
+task-writing question is put to the person. Which stretches of the film become tasks is decided after the release
 (blender-film-write-tasks), from the record.
 
-**Ask for the verdict** at the end of each round of directions: show the pictures and ask, for each direction,
-whether it is right now. Record the answer as a `user.direction` row in the person's words, naming what is right and
-what is not yet. _(why: a task ends at a result the person accepted; a verdict that names each direction says which
-results those are)_
+**Ask for the verdict** at the end of each round of directions: show the pictures (a clip for anything that
+moves) and go through the directions one by one: is this right now, or not yet? Record the answer as a
+`user.direction` row in the person's words, with every direction of the round named as right or not yet; a
+direction the person does not mention is asked about, not assumed. In the same breath ask one more thing:
+is there anything here that must stay exactly as it is? Record what they say as a direction too. _(why: a task ends at a result the person accepted; a verdict that names each direction says which
+results those are. On one film a verdict listed five things as good and left out the rest, and a run of four steps
+could not be used as a task because nobody could say whether its result had been accepted. What must stay is asked
+because a task has to say what the solver may not touch, and only the person knows)_
 
 After the release, write the tasks (blender-film-write-tasks) unless the brief says not to.
 
