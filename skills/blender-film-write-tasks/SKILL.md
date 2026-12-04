@@ -1,6 +1,6 @@
 ---
 name: blender-film-write-tasks
-description: 'How a blender-film-factory session writes the tasks a film ships with: what a task is (a thread of the film''s real history that a person directed and that took several steps or rounds to settle, never a single fix), task threads opened and closed while the film is made, picking the start and the reference step, the two scene snapshots, the instruction written as what a viewer sees and checked by a fresh reader before anything else is built, the scoring points composed from the checker''s probes (measured, never a picture judge asked about taste) and set from the person''s verdicts on examples built other ways, pushed past both ends of each quality and aimed at the draft points, in ordered phases (whole solutions built another way first, then each quality pushed past both ends round every accepted one, then the points, then examples aimed at them, then one accepted solution kept out as the final check), the instruction read against the reference, what to change when a step fails (the points, the wording, the span or the ask) and when to stop, proving every task with tools/task-check.py and in the delivery environment, the list of threads that could not be written and why, and what must never reach the solver. Use when the person asks for tasks, at the end of a film session after the release, and when a task comes back from review.'
+description: 'How a blender-film-factory session writes the tasks a film ships with: what a task is (a thread of the film''s real history that a person directed and that took several steps or rounds to settle, never a single fix), task threads opened and closed while the film is made, picking the start and the reference step, the two scene snapshots, the instruction written as what a viewer sees and checked by a fresh reader before anything else is built, the scoring points composed from the checker''s probes (measured, never a picture judge asked about taste) and set from the person''s verdicts on examples built other ways, pushed past both ends of each quality and aimed at the draft points, in a fixed order (the instruction, then the checks in words, then what each check measures, then the pass marks from the person''s verdicts on whole solutions built another way and on each quality pushed past both ends, then examples aimed at the points, one accepted solution kept out as a check, and last of all solver agents run on the finished task to refine it), the instruction read against the reference, what to change when a step fails (the points, the wording, the span or the ask) and when to stop, proving every task with tools/task-check.py and in the delivery environment, the list of threads that could not be written and why, and what must never reach the solver. Use when the person asks for tasks, at the end of a film session after the release, and when a task comes back from review.'
 ---
 
 # Writing a film's tasks
@@ -224,11 +224,21 @@ built what the word said, and the person rejected all eight, six of them for exa
 `items` in `task.json`: the format, every probe and every field are in
 [docs/task-check.md](../../docs/task-check.md). Read it before writing an item.
 
-**Order of work (rule).** A point is written in two stages. First the checks in words, straight after the
-instruction is approved. Then, only after the person has judged the examples of phases A and B in section 6, each
-check's measurement and pass mark, proved (section 7) before the examples of phase D are built against them.
-_(why: measurements written first are shaped by the reference before anyone has seen another way of building it;
-and a measurement with no sentence written first gets a sentence fitted to it afterwards, which nothing checks)_
+**Order of work (rule).** Every task is written in this order, and no stage starts before the one above it is
+settled:
+
+1. **The instruction** (section 4), approved by the person.
+2. **The checks in words**: what is scored, one plain sentence each, written from the instruction and approved by
+   the person. No measurement and no number.
+3. **The mechanics**: for each check, what is measured. No pass mark yet.
+4. **The pass marks**: from the person's verdicts on examples (section 6, phases A to E).
+5. **Solver runs**: only now are other agents run on the finished task, and what they hand back, with the person's
+   verdicts on it, is used to refine the task (section 6, phase F).
+
+_(why this order: a person can check a sentence and cannot check a field name and a threshold, so the sentences
+come first and everything after is tied to them; a measurement chosen from a check's words reads what was asked,
+where one chosen from what differs between the start and the reference reads how the reference was built; and a pass
+mark set before anyone has seen another way of building it fits the reference alone)_
 
 ### The checks in words, before any measurement
 
@@ -255,9 +265,28 @@ The person approves the list. _(why: a person can read "the lamp is seen to swin
 the shot" and say whether that is what they asked for; they cannot read a field name and a threshold. A missing or
 wrong check costs a sentence to fix here and a round of examples to fix later)_
 
-Phases A and B (section 6) then show how far each check stretches. In phase C each check on the list gets a
-measurement and a pass mark, and its line in `checks.md` becomes the item's `description`. Three things can happen
-to the list after the verdicts:
+### The mechanics: what each check measures
+
+Once the person has approved `checks.md`, add to each line how it will be read: which probe, which field, on what
+(a selector that finds things by what they are, never a name the solver would have to use), from which camera and
+over which frames. Choose it from the check's words: "comes to rest by the end of the shot" is the object's
+movement over the last frames of that shot. Use `task-check.py moved` to see which fields exist and read
+differently on the start and the reference, but take a field only because it reads what the sentence says, never
+only because it moved. Then, for each check:
+
+- read it on `start.blend` and `reference.blend`: the two readings must differ, and the direction must be the one
+  the sentence says;
+- say in one line why a result built another way would still be read fairly by it (it reads the picture or the
+  result, not the pieces);
+- where no field reads what the sentence says, write the measurement that is missing in a `cannot_measure` line
+  (section 8), or measure the rendered picture instead of the geometry.
+
+No pass mark is written at this stage. _(why: the pass mark is the one part that needs the person's verdicts on
+other solutions; what to measure follows from the sentence and can be settled, and looked over by the person, before
+any example is built)_
+
+Phases A and B (section 6) then show how far each check stretches. In phase C each check gets its pass mark, and
+its line in `checks.md` becomes the item's `description`. Three things can happen to the list after the verdicts:
 
 - the person rejects an example for a reason one of the checks covers: that verdict places the check's pass mark;
 - the person rejects an example for a reason no check covers: that is not a new point. Either the instruction is
@@ -372,8 +401,8 @@ went further, so no point knew where too fast begins)_
   _(why: one-setting edits of the reference are all built the reference's way, so they never show a fault native to
   another method)_
 
-**Phase C. Give each check its measurement and pass mark**, from the verdicts of phases A and B (section 5, and
-"Setting points" below). First run
+**Phase C. Give each check its pass mark**, from the verdicts of phases A and B (section 5, and
+"Setting points" below), and test the mechanics chosen earlier against those verdicts. First run
 
 ```
 python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py separate <BFF_ROOT>/tasks/<slug>/<task name>
@@ -382,12 +411,13 @@ python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py separate <BFF_ROOT>/
 It reads every measurement on every example the person judged, on the start and on the reference, and writes
 `examples/SEPARATE.md`: the measurements under which the accepted examples, from at least two bases, read one way and
 rejected examples read another (the candidates), and for each rejected example the candidates that catch it. It
-never reads the kept-out base. For each line of `checks.md`, pick from the candidates the one that reads what that
-check's words say; a candidate is where to look, not proof. A check with no candidate, and a rejected example no
-candidate catches, each need a new measurement or a `cannot_measure` line. Never write a measurement of your own
-when a candidate already reads the check, and never pick a candidate that reads an object only one base has.
-_(why: writers left to choose wrote their own measurements, with pass marks that sat just above their own
-examples)_ Then prove the points with `check` (section 7). **A pass mark needs accepted examples from at least two bases on its accepted
+never reads the kept-out base. For each line of `checks.md`, look for its chosen measurement among the candidates. When it is
+there, its pass mark goes between the accepted and the rejected examples. When it is not there, the mechanics were
+wrong for that check: take the candidate that reads what the check's words say (a candidate is where to look, not
+proof), or write a new measurement, or a `cannot_measure` line. A rejected example no candidate catches needs the
+same. Never keep a measurement of your own when a candidate reads the check better, and never pick a candidate that
+reads an object only one base has. _(why: writers left to choose wrote their own measurements, with pass marks that
+sat just above their own examples)_ Then prove the points with `check` (section 7). **A pass mark needs accepted examples from at least two bases on its accepted
 side.** A mark whose accepted side is one base is not set: build the examples that are missing, or leave the point
 out.
 
@@ -440,9 +470,36 @@ At every step: never make a task easier to get agreement (section 5), and record
 forced it in `<task>/changes.md`, so a later rerun can see why the instruction and the points are as they are. Which failure leads to which
 change, how many tries each gets and when to stop are in section 11.
 
-These examples, the whole solutions included, are built in this session, by script, by a session that knows the
-answer. No other agent or model is started on the task to make them, so section 7's rule against starting another
-agent on the task still applies.
+The examples of phases A to E, the whole solutions included, are built in this session, by script, by a session
+that knows the answer. No other agent or model is started on the task to make them. Phase F is the only place
+another agent works on the task.
+
+**Phase F. Solver runs, at the end, to test the finished task.** Only after the kept-out base has passed. Run
+fresh agents on the task, each in its own empty folder with nothing but the solver's half
+(`task-check.py split`, section 9): the instruction and `start.blend`. Use the agent the session itself runs on;
+run three, the number the delivery standard counts. A solver sees no check, no example, no reference and nothing of
+this session. Grade each result, then show the person the clips in shuffled order with the reference among them
+unmarked, without scores, and record their verdicts like any example (`"end": "solver"`).
+
+Read each result against the person's verdict:
+
+| The person | The points | It means | Change |
+|---|---|---|---|
+| accepts | pass | the task is fair to that way of doing it | nothing |
+| rejects | fail, on a check that covers their reason | the task is hard there, which is allowed | nothing |
+| accepts | fail | a point fits the bases and not this solution | the points (the order below); add the result as a base and push from it |
+| rejects | pass | a fault no example showed | a missing point, if the instruction asks for that outcome; if it does not, the person changes the ask or nothing scores it |
+| rejects, and several solvers made the same mistake while doing what the instruction says | either | the wording sends them the wrong way | the reference read again, then the wording |
+
+After a change to the points, grade every solver result again. After a change to the instruction, the earlier runs
+no longer count: run three new ones. Stop when a round of runs brings no row that needs a change. Record each
+round in `<task>/changes.md`.
+
+Never change a sound task because solvers score well, and never tighten a pass mark or add a check to bring scores
+down. A task that solvers find easy is reported as easy; making it harder means a different span or a harder ask
+(section 11), which is the person's decision. _(why: a buyer's standard rejects checks added to lower scores and
+counts a grader's fault as a rerun, never as a low score. And the examples of phases A to E are all built by a
+session that knows the answer; only an agent that does not shows whether the instruction is enough to work from)_
 
 ## 7. Prove every task
 
@@ -489,7 +546,7 @@ following yet, so do it by hand and keep what you ran and what it printed in `<t
 Judge difficulty yourself, with the person: would a strong agent given only the instruction and the start solve it in a
 few minutes? It would when the instruction points at one thing, or the issues share one obvious cause. Then extend the
 thread to an earlier attempt, merge it with its neighbours, or drop it. Do not start another agent on the task to
-find out.
+find out at this point: the solver runs of phase F come last, on the finished task.
 
 ## 8. The skipped list
 
@@ -538,9 +595,9 @@ to stop. Every change is written to `<task>/changes.md` with what forced it.
 | fairness read (section 7): a point is unfair | an artist doing what the instruction says could fail | measurement or pass mark first; wording only if the pass mark is right by the verdicts | goes back through the instruction check |
 | phase E: the kept-out base fails a point | the points learned the other bases | measurement or pass mark only. Never the wording: the person accepted this base under the instruction as it is | build and have judged a new base to keep out; 2 kept-out bases fail in a row: skip, `points_do_not_generalise` |
 | delivery environment (section 7): a reading or a verdict differs there | the measurement depends on the machine | measurement (fix seed, samples, device), then set the marks again from readings taken there | the reference cannot score full there three times running: the task does not ship |
-| after delivery: a solver's result the person accepts fails | a good solution built a way no base covered | points (steps 1 to 3); add the result as a base and push from it | never the wording |
-| after delivery: a solver's result the person rejects passes | a fault no example showed | a missing point if the instruction asks for that outcome; else the person changes the ask (step 5) | |
-| after delivery: most solvers fail the same point while doing what the instruction says | the wording sends them the wrong way | run the reference read again, then wording | |
+| phase F, or after delivery: a solver's result the person accepts fails | a good solution built a way no base covered | points (steps 1 to 3); add the result as a base and push from it | never the wording |
+| phase F, or after delivery: a solver's result the person rejects passes | a fault no example showed | a missing point if the instruction asks for that outcome; else the person changes the ask (step 5) | |
+| phase F, or after delivery: most solvers fail the same point while doing what the instruction says | the wording sends them the wrong way | run the reference read again, then wording | |
 
 **When the wording changes.** Only for these: a leak (a method, a value, a check); a sentence the reference does
 not satisfy; a word under which an artist acting in good faith fails a point whose pass mark the verdicts support.
