@@ -787,12 +787,14 @@ session, before any other model is tried, and it needs no key the session does n
   |---|---|
   | hard | nothing. A hard task is what is wanted |
   | wrong check | that check's measuring code, or its pass mark, so that this result passes it. Regrade every clip the person has judged: none of their verdicts may flip |
+  | wrong check, and no code you can write reads the sentence fairly | take the check out and record it as `cannot_measure` (section 8); the sentence stays in the instruction, unscored |
   | unclear | the wording of that one sentence, so that it says what the person meant and nothing more. No new sentence and no new ask. It goes through a fresh reader |
   | broken | fix the environment or the grader |
   | the person rejects the result for a reason no check covers | written in `changes.md`; nothing changes (the instruction is frozen) |
   | the solver's result passes everything and the person rejects it for a reason a check covers | that check has a blind spot: its measuring code |
 
-  Never add a check, change a weight or touch how the score is made up. Never tighten a pass mark because the
+  So only two things about the task can change here: the instruction's wording and the checks (their measuring
+  code, their pass marks, or taking one out). Never add a check, change a weight or touch how the score is made up. Never tighten a pass mark because the
   solver scored well.
 - After any change, run F1 again with a new agent: the old run was made against the old task. Go on to F2 when a
   run brings nothing to change. Keep every run and its `fairness.md`.
