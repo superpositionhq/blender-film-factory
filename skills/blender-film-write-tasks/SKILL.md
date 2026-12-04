@@ -1,11 +1,11 @@
 ---
 name: blender-film-write-tasks
-description: 'How a blender-film-factory session writes the tasks a film ships with: what a task is (a thread of the film''s real history that a person directed and that took several steps or rounds to settle, never a single fix), task threads opened and closed while the film is made, picking the start and the reference step, the two scene snapshots, the brief written as what a viewer sees and checked by a fresh reader before anything else is built, the scoring points composed from the checker''s probes (measured, never a picture judge asked about taste) and set from the person''s verdicts on examples built other ways, pushed past both ends of each quality and aimed at the draft points, in ordered phases (whole solutions built another way first, then each quality pushed past both ends round every accepted one, then the points, then examples aimed at them, then one accepted solution kept out as the final check), the brief read against the reference, what to change when a step fails (the points, the wording, the span or the ask) and when to stop, proving every task with tools/task-check.py and in the delivery environment, the list of threads that could not be written and why, and what must never reach the solver. Use when the person asks for tasks, at the end of a film session after the release, and when a task comes back from review.'
+description: 'How a blender-film-factory session writes the tasks a film ships with: what a task is (a thread of the film''s real history that a person directed and that took several steps or rounds to settle, never a single fix), task threads opened and closed while the film is made, picking the start and the reference step, the two scene snapshots, the instruction written as what a viewer sees and checked by a fresh reader before anything else is built, the scoring points composed from the checker''s probes (measured, never a picture judge asked about taste) and set from the person''s verdicts on examples built other ways, pushed past both ends of each quality and aimed at the draft points, in ordered phases (whole solutions built another way first, then each quality pushed past both ends round every accepted one, then the points, then examples aimed at them, then one accepted solution kept out as the final check), the instruction read against the reference, what to change when a step fails (the points, the wording, the span or the ask) and when to stop, proving every task with tools/task-check.py and in the delivery environment, the list of threads that could not be written and why, and what must never reach the solver. Use when the person asks for tasks, at the end of a film session after the release, and when a task comes back from review.'
 ---
 
 # Writing a film's tasks
 
-A task gives another agent one stretch of this film's real work to do again: a saved scene to start from, a brief,
+A task gives another agent one stretch of this film's real work to do again: a saved scene to start from, an instruction,
 and nothing else. A checker then scores what that agent hands back. Tasks are written from how the film was really
 made, never invented at the end.
 
@@ -50,10 +50,10 @@ materials), `motion_light` (animation and lighting), `final` (render, colour, th
 
 The session opens and closes threads as the work happens (blender-film-session, "Review stops and task threads"): a
 `task.open` row holds the start step, the ask in a viewer's words, the outcomes the person wants, point by point,
-and the solver's brief (section 4), all written **before** any fix exists; a `task.close` row holds the reference step and the verdict. It holds no plan for
+and the solver's instruction (section 4), all written **before** any fix exists; a `task.close` row holds the reference step and the verdict. It holds no plan for
 measuring: how each outcome is measured is decided later, from the person's verdicts on examples (section 6).
 _(why: written before the fix, the ask and the outcomes say what the person wanted, not what the fix happened to do;
-they become the brief, they fix the thread's span, and an outcome nobody could measure shows up before any work is
+they become the instruction, they fix the thread's span, and an outcome nobody could measure shows up before any work is
 spent on it)_
 
 When you write tasks, list the film's threads first:
@@ -79,30 +79,30 @@ textures packed inside. `<task name>` is `<slug>-<kind>-<what>` in lower case an
 If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
 
 - **Open the start and confirm the issue is there**: render the start step's picture and look. If the start already
-  shows what the brief asks for, the start is too late.
+  shows what the instruction asks for, the start is too late.
 - **The start comes before the first attempt**, so the solver faces everything the thread settled.
-- **The reference does everything the brief asks.** An ask the reference does not meet is taken out of the brief, or
+- **The reference does everything the instruction asks.** An ask the reference does not meet is taken out of the instruction, or
   the reference moves to a later step that meets it.
-- **The start and the reference differ only in what the brief asks.** Compare the two scenes object by object. When
+- **The start and the reference differ only in what the instruction asks.** Compare the two scenes object by object. When
   other work was done between the two steps (the thread's steps were interleaved with another subject's), a solver
   cannot be asked to redo it and a point cannot tell it from the thread's own work. Then build the start: the
   reference with only the thread's own objects put back as they were at the start step, by a script kept in
   `<task>/start_build/` so it replays. Say so in `task.json` (`"start_built": true` in `seed`). _(why: a flame task cut from
-  step 81 to step 152 swept in the kettle's finish, the room, the lighting and the steam, none of which the brief
+  step 81 to step 152 swept in the kettle's finish, the room, the lighting and the steam, none of which the instruction
   asked for)_
 
-## 4. The brief
+## 4. The instruction
 
 `instruction` in `task.json`. The reader is a capable 3D artist who has never seen the film and gets only
 `start.blend` and these words.
 
-**The brief is drafted when the thread opens** (section 2), before any fix, example or check exists, from everything
+**The instruction is drafted when the thread opens** (section 2), before any fix, example or check exists, from everything
 the session knows then: the scene, the film, the conversation. When the tasks are written, start from that draft and
-change it only in the order of section 6 ("When a test and a verdict disagree"). _(why: whoever writes a brief after
+change it only in the order of section 6 ("When a test and a verdict disagree"). _(why: whoever writes an instruction after
 the fix has seen the answer, and fills in details from it that the person never asked for: a rewrite of a flame
-brief by an agent that had seen the reference added "the tips reach a quarter of the way to the seam" and "the
-flames flicker independently")_ A thread recorded without a brief, or a film made before threads were recorded, has
-its brief reconstructed by someone who knows the answer: the person must approve it before any example is built.
+instruction by an agent that had seen the reference added "the tips reach a quarter of the way to the seam" and "the
+flames flicker independently")_ A thread recorded without an instruction, or a film made before threads were recorded, has
+its instruction reconstructed by someone who knows the answer: the person must approve it before any example is built.
 
 - **Only what a viewer sees.** What is wrong or missing in the picture or the motion, item by item, then what is
   wanted. No cause, no place to look, no setting, modifier, node or value, unless the person's direction itself
@@ -113,26 +113,26 @@ its brief reconstructed by someone who knows the answer: the person must approve
   what they are (section 5).
 - **Say what must stay as it is** when the thread kept it on purpose (the camera, the set, the timing).
 - **Never describe the fix or any step of the thread.** Never say how many changes are needed.
-- **Never shape the brief to the checks (rule).** The brief never says how to build something, never mentions what
+- **Never shape the instruction to the checks (rule).** The instruction never says how to build something, never mentions what
   can or cannot be checked, and never forbids a method because a check cannot read it. When a sound way of doing what
-  the brief asks cannot be measured, change the measurement (read the rendered picture instead of the geometry) or
-  put the outcome on the skipped list as `cannot_measure`. _(why: a flame task's brief said to build the flame from
+  the instruction asks cannot be measured, change the measurement (read the rendered picture instead of the geometry) or
+  put the outcome on the skipped list as `cannot_measure`. _(why: a flame task's instruction said to build the flame from
   surfaces because "a flame made as a volume cannot be checked": a limit of the checks passed off as part of the
   task. It forbade a sound method, told the solver about the checks, and kept the examples step from ever trying a
   volume)_
 - Close with the bar the film was held to: everything is made in the scene, no placeholder shapes left visible, the
   file still opens and renders.
 
-### Check the brief before anything else is built
+### Check the instruction before anything else is built
 
-Rules alone have not kept briefs clean: whoever writes a brief cannot see their own leaks and loose words. So when
-the brief is drafted, and again after every change to it, a fresh reader checks it:
-a subagent that has never seen the thread, the reference or any check, given only the brief, the thread's `ask` and
+Rules alone have not kept instructions clean: whoever writes an instruction cannot see their own leaks and loose words. So when
+the instruction is drafted, and again after every change to it, a fresh reader checks it:
+a subagent that has never seen the thread, the reference or any check, given only the instruction, the thread's `ask` and
 `outcomes` from its `task.open` row, and a rendered picture of the start. It lists:
 
-1. every method, setting, tool, object type or value the brief names that the person did not;
+1. every method, setting, tool, object type or value the instruction names that the person did not;
 2. anything about checks, tests, measuring or scoring, or any limit on how the work may be done;
-3. every outcome the person asked for that the brief leaves out, and everything in the brief the person never asked
+3. every outcome the person asked for that the instruction leaves out, and everything in the instruction the person never asked
    for;
 4. every word two capable artists would read differently ("close", "a few", "briskly"), with the range each might
    take;
@@ -142,28 +142,33 @@ Tell the reader that the list of what must stay as it is, and the closing delive
 where it is saved), are part of the ask and not findings. _(why: a reader not told so flagged them every time, and
 three readers returned 43, 36 and 63 findings)_
 
-Rewrite the brief in a viewer's terms and give the new text to a new reader, until a reader finds nothing of kinds
-1, 2 and 5 (three readers at most; if the third still does, ask the person). Kinds 3 and 4: fix a word when two
+Rewrite the instruction in a viewer's terms and give the new text to a new reader, until a reader finds nothing of kinds
+1, 2 and 5. There is no fixed number of readers: go on for as long as each reader's findings of those kinds are new
+and the list is getting shorter. Stop and take it to the person only when rewording has stopped working: a reader
+flags a sentence that was already reworded for the same reason, or a fix for one finding causes another. Show the
+person the sentence, each wording tried and what each reader said about it. _(why: a count of readers is arbitrary;
+a finding that survives its own rewording means the trouble is in what is being asked, which only the person can
+change)_ Kinds 3 and 4: fix a word when two
 artists' readings would differ in something a viewer would notice (a 2 cm or an 8 cm climb), and leave it when every
 reading would look right; never add an ask the person did not make. A reader always finds some loose word, so do not
-wait for a reader that finds nothing at all. _(why: the first reader of a flame brief returned 43 findings, most of
-them words every reading of which would look right)_ Keep each reader's report in `<task>/brief_check/`. The person approves the brief: when the thread
+wait for a reader that finds nothing at all. _(why: the first reader of a flame instruction returned 43 findings, most of
+them words every reading of which would look right)_ Keep each reader's report in `<task>/instruction_check/`. The person approves the instruction: when the thread
 opens, and after every change made under section 6's order.
 
-### Read the brief against the reference
+### Read the instruction against the reference
 
-The brief is drafted before the fix exists, so it can describe a result the accepted reference does not show. Once
-the thread has closed, and before any example is built, a second fresh reader gets only the brief and the reference:
+The instruction is drafted before the fix exists, so it can describe a result the accepted reference does not show. Once
+the thread has closed, and before any example is built, a second fresh reader gets only the instruction and the reference:
 the shot's clip for anything that moves, and stills from two other angles. It has not seen the thread or the start.
-It lists every sentence of the brief the reference does not satisfy, and every word of the brief that describes the
+It lists every sentence of the instruction the reference does not satisfy, and every word of the instruction that describes the
 reference badly ("slim" for flames that are full and touch near the burner).
 
 Each finding is a wording change under step 4 of section 6's order: say what the reference shows, in a viewer's
-terms, never by copying a detail of the reference the person did not ask for. The changed brief goes back through
-the brief check and to the person. If the reference fails something the person did ask for, the reference is wrong,
-not the brief: section 3. Keep the report in `<task>/brief_check/`. _(why: a flame brief said each flame "is slim,
+terms, never by copying a detail of the reference the person did not ask for. The changed instruction goes back through
+the instruction check and to the person. If the reference fails something the person did ask for, the reference is wrong,
+not the instruction: section 3. Keep the report in `<task>/instruction_check/`. _(why: a flame instruction said each flame "is slim,
 not so broad that it merges with its neighbours", while the accepted reference has full tongues that crowd together
-near the burner. The brief check compares the brief with the start only, so it passed. Eight solver runs then built
+near the burner. The instruction check compares the instruction with the start only, so it passed. Eight solver runs then built
 thin separate tubes, and the person rejected all eight, six of them for thin flames or gaps between them)_
 
 ## 5. Scoring points
@@ -176,10 +181,10 @@ Then write the items from those verdicts under this section's rules, prove them 
 examples of phase D against them. _(why: items written first are shaped by the reference before anyone has seen
 another way of building it; the examples would then only adjust them)_
 
-**One required measured point per outcome the thread settled, at least 3.** Go through the brief ask by ask and give
+**One required measured point per outcome the thread settled, at least 3.** Go through the instruction ask by ask and give
 each its own item. Weights: +10 for what decides whether the task is done (at least two), +7 for what a good answer
 also has, +3 for finish. Negative items (-3, -7, -10) name an error that would spoil the result, above all changing
-what the brief said to keep.
+what the instruction said to keep.
 
 **Measure; never ask a picture judge about taste (rule).** A point about how something looks is scored by a
 measurement of the scene or of the rendered frame, with its threshold taken from this film's own start and reference.
@@ -190,7 +195,7 @@ together, add up to no more than a fifth of the positive weight; the checker rej
 that only such a question could score is not scored: if it was one of the thread's three, the
 thread goes on the skipped list.
 
-| the brief asks that | measure with |
+| the instruction asks that | measure with |
 |---|---|
 | something stands, sits or rests where it should; nothing floats or passes through | `object` (`gap_below`), `contact` |
 | something is in the shot, at a size, away from the edge, not hidden | `framing`, `picture` (`area_share`, `edge_margin`, `visible_share`) |
@@ -202,16 +207,16 @@ thread goes on the skipped list.
 
 Rules every item meets:
 
-- **It fails on the start for the reason the brief gives, and passes on the reference.** The checker proves this.
+- **It fails on the start for the reason the instruction gives, and passes on the reference.** The checker proves this.
 - **Thresholds come from the two snapshots** (`calibrate`, `start_plus`, `start_times`, or a `gradient` from start to
-  reference), from the person's verdicts on examples (section 6), or from a number the brief states. Never from a number that only happens to fit the reference.
+  reference), from the person's verdicts on examples (section 6), or from a number the instruction states. Never from a number that only happens to fit the reference.
 - **A different good solution passes too** (the second-solution rule). An item picks objects by a name the start
-  already has or the brief gives, or by what they are (`"new": true`, a type, a place). Never by a name, a material
+  already has or the instruction gives, or by what they are (`"new": true`, a type, a place). Never by a name, a material
   name, a modifier or a keyframe count that only the reference has. Measure what the viewer gets (the cup stands on
   the table), not how the film got it (a constraint named `Stick`).
 - **One point per outcome.** Never score the same thing twice.
-- **Nothing the brief does not ask.** A point the brief never mentions is a hidden preference.
-- **What must stay** is a negative item with `"op": "changed"` on what the brief said to keep.
+- **Nothing the instruction does not ask.** A point the instruction never mentions is a hidden preference.
+- **What must stay** is a negative item with `"op": "changed"` on what the instruction said to keep.
 - **A rendered picture alone never passes a task.** Every outcome scored from the shot's picture also has a point
   that reads the scene: the thing exists as real geometry or a real volume in the scene, where the picture shows
   it, seen from at least one other angle than the shot's camera, and it is not a picture on a flat board, an object
@@ -223,7 +228,7 @@ Rules every item meets:
   line. No point reads which was used.
 
 **Never make a task easier.** If the reference fails an item, the item or the task is wrong: fix the item so it asks
-exactly what the brief asks, move the reference, or drop the task. Never widen a threshold, make a required point
+exactly what the instruction asks, move the reference, or drop the task. Never widen a threshold, make a required point
 optional or remove an ask so that the check passes.
 
 ## 6. Examples the person judges, before the points are fixed
@@ -248,12 +253,12 @@ Work in this order (rule). Each phase needs the one before it.
 **Phase A. Whole solutions built another way.** Before any change is made to the reference, find out which other
 solutions the person accepts.
 
-- **Build at least three whole solutions from `start.blend`**, each doing everything the brief asks, each by a
+- **Build at least three whole solutions from `start.blend`**, each doing everything the instruction asks, each by a
   different method from the reference and from each other (for a flame: one mesh per port, a volume, curves with a
-  profile), and each differing from the reference in what the brief leaves open (how many, how full, how far).
+  profile), and each differing from the reference in what the instruction leaves open (how many, how full, how far).
   List the ways a capable artist could build each outcome first, and spread the solutions across them. Include the
-  parts the brief lets the solver change, built differently (a burner made as one piece, not separate ports).
-  Build them from the brief and the start, not by editing the reference, and with different code from the
+  parts the instruction lets the solver change, built differently (a burner made as one piece, not separate ports).
+  Build them from the instruction and the start, not by editing the reference, and with different code from the
   reference's: its own helpers, its own materials. Render them with the scene's own render settings.
 - **The person judges each**, with the reference's clip shown among them unmarked. Each solution they accept is a
   **base**. Build more until the person has accepted at least two besides the reference, so there are three bases.
@@ -324,16 +329,16 @@ order, and move down only when the step above cannot settle it:
 1. **The measurement.** The point reads the wrong thing (how something was built instead of what the viewer sees) or
    has a bug: fix the code. Nothing the solver sees changes.
 2. **The pass mark.** Move it between the closest accepted and the closest rejected example on its quality.
-3. **A missing point.** A rejection no point explains gets a new point, only if the brief already asks for that
+3. **A missing point.** A rejection no point explains gets a new point, only if the instruction already asks for that
    outcome, stated or implied. Otherwise it would be a hidden preference: go to step 5.
-4. **The brief's wording.** Change a word only where an artist doing in good faith what the brief says could fail a
+4. **The instruction's wording.** Change a word only where an artist doing in good faith what the instruction says could fail a
    point ("close" becomes "almost touching"), or to remove a leak. Never add an ask here. The change goes through a
    fresh reader (section 4) and to the person, and the affected examples are graded again.
-5. **The ask itself.** The verdicts show the person wants something the brief never asked for. Only the person can
-   change the ask; it reopens the thread: the new outcome goes into the brief, then a point is written for it.
+5. **The ask itself.** The verdicts show the person wants something the instruction never asked for. Only the person can
+   change the ask; it reopens the thread: the new outcome goes into the instruction, then a point is written for it.
 
 At every step: never make a task easier to get agreement (section 5), and record each change with the examples that
-forced it in `<task>/changes.md`, so a later rerun can see why the brief and the points are as they are. Which failure leads to which
+forced it in `<task>/changes.md`, so a later rerun can see why the instruction and the points are as they are. Which failure leads to which
 change, how many tries each gets and when to stop are in section 11.
 
 These examples, the whole solutions included, are built in this session, by script, by a session that knows the
@@ -348,14 +353,14 @@ python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py check <BFF_ROOT>/tas
 
 measures both snapshots and writes `check/result.json` and `CARD.md`. Only **VALID** tasks ship: the untouched start
 scores 0, the reference scores everything, every name passes the second-solution rule. Read every problem line, fix
-the task, run it again. Then open `CARD.md` and read it as the reviewer will: one page, the brief, each point in a
+the task, run it again. Then open `CARD.md` and read it as the reviewer will: one page, the instruction, each point in a
 sentence, what it read on the start and on the reference.
 
 **Fairness read, once the points are fixed.** A fresh reader (a subagent that has not seen the reference or the
-checks' code) gets the brief and each point as one plain sentence with its pass mark, and marks each point STATED,
-IMPLIED or UNFAIR: unfair when an artist doing in good faith what the brief says could fail it. Settle an unfair point
-in the order of section 6 ("When a test and a verdict disagree"); a changed brief never describes the check, and goes
-back through the brief check (section 4). Keep the report in `<task>/brief_check/`. _(why: on a
+checks' code) gets the instruction and each point as one plain sentence with its pass mark, and marks each point STATED,
+IMPLIED or UNFAIR: unfair when an artist doing in good faith what the instruction says could fail it. Settle an unfair point
+in the order of section 6 ("When a test and a verdict disagree"); a changed instruction never describes the check, and goes
+back through the instruction check (section 4). Keep the report in `<task>/instruction_check/`. _(why: on a
 flame task a reader marked four points unfair in a shorter wording ("close round the kettle" let a 1 to 2 cm gap
 through a 9 mm pass mark) before any solver ran)_
 
@@ -371,7 +376,7 @@ following yet, so do it by hand and keep what you ran and what it printed in `<t
   its pass mark than three times the spread between the runs. Fix the render seed and sample count in the
   measurement, not in the scene the solver hands back.
 - **Grade the four cases** and read what comes back: the reference (full score); the untouched start (0); a scene
-  that does what the brief asks but changes something the brief said to keep (the negative item, and only it);
+  that does what the instruction asks but changes something the instruction said to keep (the negative item, and only it);
   and a scene the checker cannot use: a missing file, a file that does not open, a render that fails or runs out of
   time. The last must come back as a clear error and a score of 0, never a pass, a hang or a partial score.
 - **Save, close, open again.** Open the reference, save it under a new name, close Blender, open the saved file and
@@ -382,8 +387,8 @@ following yet, so do it by hand and keep what you ran and what it printed in `<t
   with the person's directions in it. Never tidy it, reorder it or add a step to it. If the steps do not replay
   there, say so in `environment.md` and tell the person: the task has no record until they do.
 
-Judge difficulty yourself, with the person: would a strong agent given only the brief and the start solve it in a
-few minutes? It would when the brief points at one thing, or the issues share one obvious cause. Then extend the
+Judge difficulty yourself, with the person: would a strong agent given only the instruction and the start solve it in a
+few minutes? It would when the instruction points at one thing, or the issues share one obvious cause. Then extend the
 thread to an earlier attempt, merge it with its neighbours, or drop it. Do not start another agent on the task to
 find out.
 
@@ -392,7 +397,7 @@ find out.
 Every closed thread that did not become a task is one line in `<BFF_ROOT>/tasks/<slug>/skipped.jsonl`:
 
 ```
-{"thread": "<slug>", "directions": ["<row id>", ...], "ask": "<what the person wanted, in a viewer's words>", "reason": "too_short | no_verdict | cannot_measure | start_already_right | reference_does_not_meet_it | no_second_solution | points_do_not_generalise | brief_not_settled", "detail": "<one sentence: for cannot_measure, exactly what would have to be measured and why no probe reads it>"}
+{"thread": "<slug>", "directions": ["<row id>", ...], "ask": "<what the person wanted, in a viewer's words>", "reason": "too_short | no_verdict | cannot_measure | start_already_right | reference_does_not_meet_it | no_second_solution | points_do_not_generalise | instruction_not_settled", "detail": "<one sentence: for cannot_measure, exactly what would have to be measured and why no probe reads it>"}
 ```
 
 _(why: `cannot_measure` lines are how the checker grows. Each one names a measurement that does not exist yet; when
@@ -402,46 +407,46 @@ something easier than what the person asked.
 ## 9. What must never reach the solver
 
 The solver gets `tools/task-check.py split <task> --out <dir>`: `task.json` without its items, and `start.blend`.
-The scoring points, `reference.blend`, `check/`, `examples/`, `brief_check/`, `CARD.md` and the film's repo never reach it. So the brief holds
+The scoring points, `reference.blend`, `check/`, `examples/`, `instruction_check/`, `CARD.md` and the film's repo never reach it. So the instruction holds
 nothing of the scoring points, and `start.blend` holds nothing of the answer: no hidden finished copy of an object,
 no text, name or custom property that spells out what to do. Open the start's object list and check.
 
 ## 10. When a task comes back from review
 
-A reviewer reads `CARD.md` and answers four questions: does each point follow from the brief; would another good
-solution earn every point; is anything counted twice or scored from something the brief never says; does each error
+A reviewer reads `CARD.md` and answers four questions: does each point follow from the instruction; would another good
+solution earn every point; is anything counted twice or scored from something the instruction never says; does each error
 item name something that would really spoil the result. Fix what they name under section 5's rules, run the check
 again, and say in one line what changed. A task that cannot be fixed without easing it is dropped and goes on the
 skipped list.
 
 ## 11. When a step fails: what to change
 
-Four things can change: the points (measurement, pass mark, a missing point), the brief's wording, the thread's
+Four things can change: the points (measurement, pass mark, a missing point), the instruction's wording, the thread's
 span, and the ask itself. The order between them is section 6's ("When a test and a verdict disagree"): points
 first, wording next, the ask last. This section says which failure leads where, how many tries each gets, and when
 to stop. Every change is written to `<task>/changes.md` with what forced it.
 
 | where it fails | what it means | change | tries, then |
 |---|---|---|---|
-| brief check (section 4): a reader finds a method, a check or a claim the start contradicts | the wording leaks or is wrong | wording | 3 readers, then the person; still not settled: skip, `brief_not_settled` |
-| reference read (section 4): the reference fails a sentence of the brief | the person asked for it: the reference is wrong. They did not: the wording is | reference wrong: span (move the reference to the step that meets it). Otherwise wording | once each; no step meets it: skip, `reference_does_not_meet_it` |
-| the start already shows what the brief asks | the start is too late | span: an earlier start | no earlier step lacks it: skip, `start_already_right` |
-| the start and the reference differ in things the brief does not ask | other work is inside the span | span: build the start (section 3) | the thread's objects cannot be separated: skip |
-| phase A: the person rejects the whole solutions built another way | read their reasons. They name something the brief does not say: the ask is incomplete. They name something the brief says: the builds are poor | incomplete ask: the person changes the ask (step 5), then the wording. Poor builds: build again | 2 rounds, 6 builds; then tell the person and offer the span changes below; else skip, `no_second_solution` |
+| instruction check (section 4): a reader finds a method, a check or a claim the start contradicts | the wording leaks or is wrong | wording | no fixed count; a finding that comes back after its own rewording goes to the person; the person cannot settle it either: skip, `instruction_not_settled` |
+| reference read (section 4): the reference fails a sentence of the instruction | the person asked for it: the reference is wrong. They did not: the wording is | reference wrong: span (move the reference to the step that meets it). Otherwise wording | once each; no step meets it: skip, `reference_does_not_meet_it` |
+| the start already shows what the instruction asks | the start is too late | span: an earlier start | no earlier step lacks it: skip, `start_already_right` |
+| the start and the reference differ in things the instruction does not ask | other work is inside the span | span: build the start (section 3) | the thread's objects cannot be separated: skip |
+| phase A: the person rejects the whole solutions built another way | read their reasons. They name something the instruction does not say: the ask is incomplete. They name something the instruction says: the builds are poor | incomplete ask: the person changes the ask (step 5), then the wording. Poor builds: build again | 2 rounds, 6 builds; then tell the person and offer the span changes below; else skip, `no_second_solution` |
 | phase B: an accepted and a rejected example read the same on every field | nothing measures what the person saw | a new measurement, or a `cannot_measure` line for that quality | the quality is one of the thread's three outcomes and no probe can be written: skip, `cannot_measure` |
 | phases C and D: a point and a verdict disagree | section 6's order | measurement, pass mark, missing point, wording, ask: in that order | phase D: 3 rounds; still turning up new disagreements: tell the person, skip, `points_do_not_generalise` |
-| fairness read (section 7): a point is unfair | an artist doing what the brief says could fail | measurement or pass mark first; wording only if the pass mark is right by the verdicts | goes back through the brief check |
-| phase E: the kept-out base fails a point | the points learned the other bases | measurement or pass mark only. Never the wording: the person accepted this base under the brief as it is | build and have judged a new base to keep out; 2 kept-out bases fail in a row: skip, `points_do_not_generalise` |
+| fairness read (section 7): a point is unfair | an artist doing what the instruction says could fail | measurement or pass mark first; wording only if the pass mark is right by the verdicts | goes back through the instruction check |
+| phase E: the kept-out base fails a point | the points learned the other bases | measurement or pass mark only. Never the wording: the person accepted this base under the instruction as it is | build and have judged a new base to keep out; 2 kept-out bases fail in a row: skip, `points_do_not_generalise` |
 | delivery environment (section 7): a reading or a verdict differs there | the measurement depends on the machine | measurement (fix seed, samples, device), then set the marks again from readings taken there | the reference cannot score full there three times running: the task does not ship |
 | after delivery: a solver's result the person accepts fails | a good solution built a way no base covered | points (steps 1 to 3); add the result as a base and push from it | never the wording |
-| after delivery: a solver's result the person rejects passes | a fault no example showed | a missing point if the brief asks for that outcome; else the person changes the ask (step 5) | |
-| after delivery: most solvers fail the same point while doing what the brief says | the wording sends them the wrong way | run the reference read again, then wording | |
+| after delivery: a solver's result the person rejects passes | a fault no example showed | a missing point if the instruction asks for that outcome; else the person changes the ask (step 5) | |
+| after delivery: most solvers fail the same point while doing what the instruction says | the wording sends them the wrong way | run the reference read again, then wording | |
 
 **When the wording changes.** Only for these: a leak (a method, a value, a check); a sentence the reference does
 not satisfy; a word under which an artist acting in good faith fails a point whose pass mark the verdicts support.
 Never because solvers fail, never to make a point pass, never to add an ask. Every change goes through a fresh
 reader and to the person. The person's verdicts stay valid after a wording change: they judged whether the result
-belongs in the film, not whether it met the brief. The points are graded again on every example.
+belongs in the film, not whether it met the instruction. The points are graded again on every example.
 
 **When the points change.** Whenever a point disagrees with a verdict of the person. This is always tried first,
 and it is the only change allowed after the kept-out base has failed.
@@ -456,12 +461,12 @@ from section 3.
 - no second solution can be built because the thread rests on one narrow trick: merge it into the wider thread
   it belongs to, where it is one outcome among several;
 - one outcome cannot be measured and at least three others can: the person may take that outcome out of the ask.
-  The brief stops asking for it, the reference still shows it, and it gets a `cannot_measure` line. With fewer than
+  The instruction stops asking for it, the reference still shows it, and it gets a `cannot_measure` line. With fewer than
   three left, the thread is skipped.
 
 **When the ask changes.** Only the person changes it, and only when their verdicts show they want something the
-brief never asked for. It reopens the thread.
+instruction never asked for. It reopens the thread.
 
 **The last resort is the skipped list** (section 8), with the reason from the table. A task that reaches a limit
-above is not shipped with a weaker check, a wider pass mark or a narrower brief written to fit the points. Tell
+above is not shipped with a weaker check, a wider pass mark or a narrower instruction written to fit the points. Tell
 the person which limit was reached and what was tried.
