@@ -90,6 +90,19 @@ If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
   `<task>/start_build/` so it replays. Say so in `task.json` (`"start_built": true` in `seed`). _(why: a flame task cut from
   step 81 to step 152 swept in the kettle's finish, the room, the lighting and the steam, none of which the instruction
   asked for)_
+- **A difference the instruction does not ask for goes to the person.** After the compare, list every object that
+  differs between `start.blend` and `reference.blend` and mark each as asked for or not. Do this before the person
+  approves the instruction, so the question comes with it. For each difference the instruction does not ask for, there
+  are two ways to make the scenes and the instruction agree, and the person picks one:
+  1. the instruction asks for it too (the person's direction covered it, or the result would look wrong without it);
+  2. the start is rebuilt with that object already as the reference has it, so the solver is not asked to do it.
+
+  Ask one question per difference: what differs, what the person's own words said, the two ways, which one the
+  session would pick and why in terms of what a viewer sees. Never pick silently, and never leave the difference in
+  place. Keep the list and the answers in `<task>/start_build/differences.md`. _(why: a person said "the burner", the
+  film's session gave both burners a cap, and the built start put both back while the instruction asked for the right
+  one only. The session asked whether to ask for both or to keep the left one as accepted, and the person could answer
+  at once)_
 
 ## 4. The instruction
 
@@ -430,6 +443,7 @@ to stop. Every change is written to `<task>/changes.md` with what forced it.
 
 | where it fails | what it means | change | tries, then |
 |---|---|---|---|
+| start and reference differ in something the instruction does not ask for (section 3) | the instruction or the start is too narrow | the person picks: the instruction asks for it, or the start is rebuilt with it done | none; it is one question |
 | instruction check (section 4): a reader finds a method, a check or a claim the start contradicts | the wording leaks or is wrong | wording | no fixed count; a finding that comes back after its own rewording goes to the person; the person cannot settle it either: skip, `instruction_not_settled` |
 | reference read (section 4): the reference fails a sentence of the instruction | the person asked for it: the reference is wrong. They did not: the wording is | reference wrong: span (move the reference to the step that meets it). Otherwise wording | once each; no step meets it: skip, `reference_does_not_meet_it` |
 | the start already shows what the instruction asks | the start is too late | span: an earlier start | no earlier step lacks it: skip, `start_already_right` |
