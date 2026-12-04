@@ -277,9 +277,9 @@ sentence, what it read on the start and on the reference.
 
 **Fairness read, once the points are fixed.** A fresh reader (a subagent that has not seen the reference or the
 checks' code) gets the brief and each point as one plain sentence with its pass mark, and marks each point STATED,
-IMPLIED or UNFAIR: unfair when an artist doing in good faith what the brief says could fail it. Fix an unfair point by
-saying the outcome in the brief in a viewer's terms (never by describing the check), or by changing the point; a
-changed brief goes back through the brief check (section 4). Keep the report in `<task>/brief_check/`. _(why: on a
+IMPLIED or UNFAIR: unfair when an artist doing in good faith what the brief says could fail it. Settle an unfair point
+in the order of section 6 ("When a test and a verdict disagree"); a changed brief never describes the check, and goes
+back through the brief check (section 4). Keep the report in `<task>/brief_check/`. _(why: on a
 flame task a reader marked four points unfair in a shorter wording ("close round the kettle" let a 1 to 2 cm gap
 through a 9 mm pass mark) before any solver ran)_
 
