@@ -62,10 +62,11 @@ def command(agent, prompt, work, model, forbidden):
         deny = [f'{tool}(/{p}/**)' for p in forbidden for tool in ('Read', 'Edit', 'Write', 'Glob', 'Grep')]
         settings = json.dumps({'permissions': {'deny': deny}})
         cmd = ['claude', '-p', prompt, '--output-format', 'stream-json', '--verbose', '--permission-mode', 'bypassPermissions',
-               '--settings', settings, '--strict-mcp-config', '--no-chrome', '--no-session-persistence']
+               '--settings', settings, '--strict-mcp-config', '--no-chrome', '--no-session-persistence',
+               '--setting-sources', 'project', '--disable-slash-commands']   # none of the person's own skills, hooks or connectors
         return cmd + (['--model', model] if model else [])
     if agent == 'codex':
-        cmd = ['codex', 'exec', '--skip-git-repo-check', '--json', '--ephemeral', '-C', str(work),
+        cmd = ['codex', 'exec', '--skip-git-repo-check', '--json', '--ephemeral', '--ignore-user-config', '-C', str(work),
                '--dangerously-bypass-approvals-and-sandbox']
         return cmd + (['-m', model] if model else []) + [prompt]
     raise SystemExit(f'unknown agent {agent!r}: claude or codex')
