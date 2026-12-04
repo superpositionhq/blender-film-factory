@@ -49,8 +49,8 @@ materials), `motion_light` (animation and lighting), `final` (render, colour, th
 ## 2. Threads are opened while the film is made
 
 The session opens and closes threads as the work happens (blender-film-session, "Review stops and task threads"): a
-`task.open` row holds the start step, the ask in a viewer's words and the outcomes the person wants, point by point,
-written **before** any fix exists; a `task.close` row holds the reference step and the verdict. It holds no plan for
+`task.open` row holds the start step, the ask in a viewer's words, the outcomes the person wants, point by point,
+and the solver's brief (section 4), all written **before** any fix exists; a `task.close` row holds the reference step and the verdict. It holds no plan for
 measuring: how each outcome is measured is decided later, from the person's verdicts on examples (section 6).
 _(why: written before the fix, the ask and the outcomes say what the person wanted, not what the fix happened to do;
 they become the brief, they fix the thread's span, and an outcome nobody could measure shows up before any work is
@@ -89,6 +89,14 @@ If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
 `instruction` in `task.json`. The reader is a capable 3D artist who has never seen the film and gets only
 `start.blend` and these words.
 
+**The brief is drafted when the thread opens** (section 2), before any fix, example or check exists, from everything
+the session knows then: the scene, the film, the conversation. When the tasks are written, start from that draft and
+change it only in the order of section 6 ("When a test and a verdict disagree"). _(why: whoever writes a brief after
+the fix has seen the answer, and fills in details from it that the person never asked for: a rewrite of a flame
+brief by an agent that had seen the reference added "the tips reach a quarter of the way to the seam" and "the
+flames flicker independently")_ A thread recorded without a brief, or a film made before threads were recorded, has
+its brief reconstructed by someone who knows the answer: the person must approve it before any example is built.
+
 - **Only what a viewer sees.** What is wrong or missing in the picture or the motion, item by item, then what is
   wanted. No cause, no place to look, no setting, modifier, node or value, unless the person's direction itself
   named a number ("the shot should last four seconds").
@@ -110,8 +118,8 @@ If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
 
 ### Check the brief before anything else is built
 
-Rules alone have not kept briefs clean: whoever writes the brief knows the reference and the checks, and cannot see
-their own leaks. So as soon as the brief is written, before any example or scoring point, a fresh reader checks it:
+Rules alone have not kept briefs clean: whoever writes a brief cannot see their own leaks and loose words. So when
+the brief is drafted, and again after every change to it, a fresh reader checks it:
 a subagent that has never seen the thread, the reference or any check, given only the brief, the thread's `ask` and
 `outcomes` from its `task.open` row, and a rendered picture of the start. It lists:
 
@@ -123,13 +131,17 @@ a subagent that has never seen the thread, the reference or any check, given onl
    take;
 5. every statement about the start that the picture contradicts.
 
+Tell the reader that the list of what must stay as it is, and the closing delivery lines (the file opens and renders,
+where it is saved), are part of the ask and not findings. _(why: a reader not told so flagged them every time, and
+three readers returned 43, 36 and 63 findings)_
+
 Rewrite the brief in a viewer's terms and give the new text to a new reader, until a reader finds nothing of kinds
 1, 2 and 5 (three readers at most; if the third still does, ask the person). Kinds 3 and 4: fix a word when two
 artists' readings would differ in something a viewer would notice (a 2 cm or an 8 cm climb), and leave it when every
 reading would look right; never add an ask the person did not make. A reader always finds some loose word, so do not
 wait for a reader that finds nothing at all. _(why: the first reader of a flame brief returned 43 findings, most of
-them words every reading of which would look right)_ Keep each reader's report in `<task>/brief_check/`. The person sees the final brief at the next
-review and may change it; a changed brief is checked again.
+them words every reading of which would look right)_ Keep each reader's report in `<task>/brief_check/`. The person approves the brief: when the thread
+opens, and after every change made under section 6's order.
 
 ## 5. Scoring points
 
@@ -229,6 +241,25 @@ Build all three kinds:
 they rejected for the outcome it scores. Its threshold sits between the closest accepted and the closest rejected
 example on that quality; setting it there is not easing the task (section 5), widening it past a rejected example
 is. A rejection that no point explains is a missing point, or a `cannot_measure` line.
+
+### When a test and a verdict disagree: what to change, in order
+
+When a point and a verdict disagree, or the fairness read (section 7) marks a point unfair, change things in this
+order, and move down only when the step above cannot settle it:
+
+1. **The measurement.** The point reads the wrong thing (how something was built instead of what the viewer sees) or
+   has a bug: fix the code. Nothing the solver sees changes.
+2. **The pass mark.** Move it between the closest accepted and the closest rejected example on its quality.
+3. **A missing point.** A rejection no point explains gets a new point, only if the brief already asks for that
+   outcome, stated or implied. Otherwise it would be a hidden preference: go to step 5.
+4. **The brief's wording.** Change a word only where an artist doing in good faith what the brief says could fail a
+   point ("close" becomes "almost touching"), or to remove a leak. Never add an ask here. The change goes through a
+   fresh reader (section 4) and to the person, and the affected examples are graded again.
+5. **The ask itself.** The verdicts show the person wants something the brief never asked for. Only the person can
+   change the ask; it reopens the thread: the new outcome goes into the brief, then a point is written for it.
+
+At every step: never make a task easier to get agreement (section 5), and record each change with the examples that
+forced it in `<task>/changes.md`, so a later rerun can see why the brief and the points are as they are.
 
 These examples are built in this session, by script. Nobody solves the task from the brief, so section 7's rule
 against starting another agent on the task still applies.

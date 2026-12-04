@@ -100,6 +100,8 @@ def threads(film):
         print(f"  start step {p.get('start_step')}; {len(steps)} step(s) acted on it: {steps}")
         print(f"  ask:  {p.get('ask')}")
         print(f"  outcomes: {p.get('outcomes') or p.get('plan')}")
+        if p.get('instruction'):
+            print(f"  brief: {p.get('instruction')}")
         for i in ids:
             d = by_id.get(i) or {}
             print(f"  {i} ({d.get('target')}): {(d.get('params') or {}).get('direction') or d.get('reason')}")

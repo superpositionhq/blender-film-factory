@@ -233,11 +233,14 @@ what they change there is what a model alone got wrong)_
   `--param directions=["<row id>", ...]` `--param phase=<layout|look|motion_light|final>`
   `--param start_step=<the last step done>` `--param ask="<what is wanted, as a viewer would see it>"`
   `--param outcomes="<what will be different in the picture or the motion when it is done, point by point, as a
-  viewer would see it>"`. A thread opens only on the person's direction, never on your own idea and never after
-  the fact.
-- **Outcomes before the fix.** Write the ask and the outcomes before any step of the fix runs, so they say what the
-  person wanted and not what the fix happened to do. Do not plan how to measure them: that is decided when the
-  tasks are written, from the person's verdicts on examples (blender-film-write-tasks).
+  viewer would see it>"` `--param instruction="<the solver's brief>"`. A thread opens only on the person's
+  direction, never on your own idea and never after the fact.
+- **Outcomes and brief before the fix.** Write the ask, the outcomes and the solver's brief before any step of the fix
+  runs, from everything you know (the scene, the film, the conversation), under blender-film-write-tasks section 4.
+  Nobody knows the answer yet, so nothing of it can leak into them. Have a fresh subagent check the brief
+  (section 4, "Check the brief"), then show the person the outcomes and the brief in a few lines and record any change
+  they make. Do not plan how to measure the outcomes: that is decided when the tasks are written, from the person's
+  verdicts on examples.
 - **Work.** Every step on the thread carries `--direction <row id>` as usual.
 - **Ask for the verdict.** When the points are done, show the pictures and ask: better, the same, or worse? Record
   the answer as a `user.direction` row like any other. "Not yet" keeps the thread open: more directions, more steps.
