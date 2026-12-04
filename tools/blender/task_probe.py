@@ -715,6 +715,76 @@ def p_picture(q):
     return rows
 
 
+def p_change(q):
+    """How the rendered picture changes from one frame to the next, in numbers: for anything that moves without its
+    object moving (a flame, water, a screen, a flashing light). Reads consecutive frames of the span, at most
+    "max_frames" of them (default 16) taken from its middle. With "select" only the part of the picture the subject
+    covers in any of those frames is read. Luminance is 0..1 in display space."""
+    import numpy as np
+    if not pic_dir:
+        raise ValueError('change needs a pictures folder')
+    width = int(q.get('width', 320))
+    fr = frames_of(q)
+    if len(fr) < 3:
+        raise ValueError('change needs at least 3 frames ("frames": {"from": a, "to": b})')
+    n = min(len(fr), int(q.get('max_frames', 16)))
+    lo = (len(fr) - n) // 2
+    fr = fr[lo:lo + n]
+    subject = set()
+    for o in pick(q['select']) if 'select' in q else []:
+        subject.update(family(o))
+    if 'select' in q and not subject:
+        return []
+    lums, region = [], None
+    for f in fr:
+        cam = camera_of(q, f)
+        key = (f, cam.name, width, int(q.get('samples', 32)))
+        still = STILLS.get(key)
+        if not still:
+            still = os.path.join(pic_dir, f'change_{q["id"]}_{f}.png')
+            render_still(still, f, cam, width, samples=key[3])
+            STILLS[key] = still
+        rgb = read_picture(still)[..., :3]
+        lums.append(0.2126 * rgb[..., 0] + 0.7152 * rgb[..., 1] + 0.0722 * rgb[..., 2])
+        if subject and f in (fr[0], fr[len(fr) // 2], fr[-1]):
+            mpath = os.path.join(pic_dir, f'change_{q["id"]}_{f}_mask.png')
+            render_mask(mpath, f, cam, width, subject)
+            m = read_picture(mpath)
+            on = (m[..., 0] > 0.5) & (m[..., 3] > 0.5)
+            region = on if region is None else (region | on)
+    row = dict(frame_from=fr[0], frame_to=fr[-1], samples=len(fr))
+    if subject:
+        row['in_frame'] = bool(region.any())
+        if not region.any():
+            return [row]
+    L = np.stack(lums)
+    if region is not None:
+        L = L[:, region]
+    else:
+        L = L.reshape(len(fr), -1)
+    mean = L.mean(axis=1)                                        # the brightness of the whole region, frame by frame
+    d1 = np.abs(L[1:] - L[:-1])
+    d2 = np.abs(L[2:] - L[:-2])
+    per_pair = d1.mean(axis=1)
+    local = np.abs((L[1:] - mean[1:, None]) - (L[:-1] - mean[:-1, None])).mean(axis=1)
+    whole = np.abs(mean[1:] - mean[:-1])
+    pix = d1.mean(axis=0)                                        # how much each pixel changes on average
+    c = float(per_pair.mean())
+    half = len(per_pair) // 2
+    row.update(
+        change=r5(c),                                            # mean change of a pixel between neighbouring frames
+        change_largest=r5(per_pair.max()), change_smallest=r5(per_pair.min()),
+        change_unevenness=r5(per_pair.std() / c) if c > 1e-6 else 0.0,
+        change_local=r5(local.mean()),                           # change left once the region's overall brightness is taken out
+        change_whole=r5(whole.mean()),                           # the region getting brighter and darker as one
+        whole_share=r5(whole.mean() / c) if c > 1e-6 else 0.0,
+        changed_share=r5((pix > 0.02).mean()),                   # share of the region that changes visibly
+        two_frame_ratio=r5(d2.mean() / d1.mean()) if c > 1e-6 else None,   # near 1: every frame is new; near 2: slow, smooth
+        late_to_early=r5(per_pair[half:].mean() / per_pair[:half].mean()) if half and per_pair[:half].mean() > 1e-6 else None,
+        brightness_range=r5(mean.max() - mean.min()), still=bool(c < 0.0015))
+    return [row]
+
+
 def edge_fields(lum, mask):
     """How many pixels the picture takes to go from the subject to what is behind it, read across its outline (the
     sharp mask gives the outline), whatever makes the edge soft. At each outline pixel the tone is followed up to a
@@ -827,7 +897,7 @@ def p_lighting(q):
 
 
 PROBES = dict(lighting=p_lighting, object=p_object, material=p_material, light=p_light, world=p_world, render=p_render, shots=p_shots,
-              framing=p_framing, motion=p_motion, contact=p_contact, file=p_file, screen=p_screen, picture=p_picture)
+              framing=p_framing, motion=p_motion, contact=p_contact, file=p_file, screen=p_screen, picture=p_picture, change=p_change)
 STILLS = {}
 
 

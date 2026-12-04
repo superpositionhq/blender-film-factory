@@ -87,9 +87,9 @@ If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
   other work was done between the two steps (the thread's steps were interleaved with another subject's), a solver
   cannot be asked to redo it and a point cannot tell it from the thread's own work. Then build the start: the
   reference with only the thread's own objects put back as they were at the start step, by a script kept in
-  `<task>/start_build/` so it replays. Say so in `task.json` (`"start_built": true` in `seed`). _(why: a flame task cut from
-  step 81 to step 152 swept in the kettle's finish, the room, the lighting and the steam, none of which the instruction
-  asked for)_
+  `<task>/start_build/` so it replays. Say so in `task.json` (`"start_built": true` in `seed`). _(why: a task about one
+  object, cut between two steps seventy apart, swept in another object's finish, the room, the lighting and an effect,
+  none of which the instruction asked for)_
 - **A difference the instruction does not ask for goes to the person.** After the compare, list every object that
   differs between `start.blend` and `reference.blend` and mark each as asked for or not. Do this before the person
   approves the instruction, so the question comes with it. For each difference the instruction does not ask for, there
@@ -99,10 +99,9 @@ If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
 
   Ask one question per difference: what differs, what the person's own words said, the two ways, which one the
   session would pick and why in terms of what a viewer sees. Never pick silently, and never leave the difference in
-  place. Keep the list and the answers in `<task>/start_build/differences.md`. _(why: a person said "the burner", the
-  film's session gave both burners a cap, and the built start put both back while the instruction asked for the right
-  one only. The session asked whether to ask for both or to keep the left one as accepted, and the person could answer
-  at once)_
+  place. Keep the list and the answers in `<task>/start_build/differences.md`. _(why: a person named one of two matching
+  fittings, the film's session changed both, and the built start put both back while the instruction asked for one. The
+  session asked whether to ask for both or to keep the second as accepted, and the person could answer at once)_
 
 ## 4. The instruction
 
@@ -112,9 +111,9 @@ If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
 **The instruction is drafted when the thread opens** (section 2), before any fix, example or check exists, from everything
 the session knows then: the scene, the film, the conversation. When the tasks are written, start from that draft and
 change it only in the order of section 6 ("When a test and a verdict disagree"). _(why: whoever writes an instruction after
-the fix has seen the answer, and fills in details from it that the person never asked for: a rewrite of a flame
-instruction by an agent that had seen the reference added "the tips reach a quarter of the way to the seam" and "the
-flames flicker independently")_ A thread recorded without an instruction, or a film made before threads were recorded, has
+the fix has seen the answer, and fills in details from it that the person never asked for: a rewrite of an
+instruction by an agent that had seen the reference added a distance and a kind of movement, both read off the
+reference)_ A thread recorded without an instruction, or a film made before threads were recorded, has
 its instruction reconstructed by someone who knows the answer: the person must approve it before any example is built.
 
 - **Only what a viewer sees.** What is wrong or missing in the picture or the motion, item by item, then what is
@@ -129,8 +128,8 @@ its instruction reconstructed by someone who knows the answer: the person must a
 - **Never shape the instruction to the checks (rule).** The instruction never says how to build something, never mentions what
   can or cannot be checked, and never forbids a method because a check cannot read it. When a sound way of doing what
   the instruction asks cannot be measured, change the measurement (read the rendered picture instead of the geometry) or
-  put the outcome on the skipped list as `cannot_measure`. _(why: a flame task's instruction said to build the flame from
-  surfaces because "a flame made as a volume cannot be checked": a limit of the checks passed off as part of the
+  put the outcome on the skipped list as `cannot_measure`. _(why: one task's instruction said to build an effect from
+  surfaces because one made as a volume "cannot be checked": a limit of the checks passed off as part of the
   task. It forbade a sound method, told the solver about the checks, and kept the examples step from ever trying a
   volume)_
 - Close with the bar the film was held to: everything is made in the scene, no placeholder shapes left visible, the
@@ -140,19 +139,18 @@ its instruction reconstructed by someone who knows the answer: the person must a
 
 Instructions written by the session alone have come out wrong in one way above all: the session fills a gap with a
 detail of its own (a quality word, a quantity, a scope) and the detail reads as if the person had asked for it.
-_(why: on a flame task the session wrote "each flame is slim" and "right burner only"; the person had said neither,
-the reference showed full flames on a hob with two changed burners, and eight solver runs were rejected for thin
-flames)_ So the two jobs are kept apart.
+_(why: on one task the session wrote a quality word and a scope the person had never said; the reference showed the
+opposite of both, and eight solver runs that followed the instruction were rejected for it)_ So the two jobs are kept apart.
 
 **Only the person can supply these. Ask for each one that the recorded directions do not already answer, when the
 thread opens:**
 
 1. what is wrong and what is wanted, in their words (the `user.direction` rows);
-2. the scope: which objects and which shots the ask covers ("the burner": one or both? the close shot only, or every
-   shot the flame is seen in?);
+2. the scope: which objects and which shots the ask covers ("the lamp": one or both? the close shot only, or every
+   shot it is seen in?);
 3. what must stay as it is;
 4. what would make them reject a result that did everything on the list;
-5. nothing more about a loose word ("flickers", "soft", "close"). Do not ask the person to choose between readings of
+5. nothing more about a loose word ("sways", "soft", "close"). Do not ask the person to choose between readings of
    it, and do not offer them sentences that describe the reference for them to confirm.
 
 **The session does these itself:** puts the person's words into a viewer's terms, names the start's objects, cameras
@@ -170,8 +168,8 @@ Rules alone have not kept instructions clean: whoever writes an instruction cann
 the instruction is drafted, and again after every change to it, a fresh reader checks it:
 a subagent that has never seen the thread, the reference or any check, given only the instruction, the thread's `ask` and
 `outcomes` from its `task.open` row, and the start as rendered: a still, plus the shot's clip whenever the instruction
-says anything about movement. _(why: readers of a flame instruction were given three stills of the start and could not
-check "the flame does not move")_ It lists:
+says anything about movement. _(why: readers of an instruction about movement were given three stills of the start and could not
+check a sentence saying the start does not move)_ It lists:
 
 1. every method, setting, tool, object type or value the instruction names that the person did not;
 2. anything about checks, tests, measuring or scoring, or any limit on how the work may be done;
@@ -194,13 +192,12 @@ a finding that survives its own rewording means the trouble is in what is being 
 change)_ Kind 3: take out what the person never asked for and put back what they did. Kind 4, a loose word: **the
 instruction is never made more exact by describing the reference.** The reference is one result the person accepted,
 not the only one they would accept. Leave the word as the person said it, and where it helps, tie it to the real
-thing a viewer knows ("flickers as a lit gas burner does"). How far the word stretches is found later, from the
+thing a viewer knows ("sways as a curtain in a light draught does"). How far the word stretches is found later, from the
 person's verdicts on examples (section 6), and is written into the points, where the fairness read (section 7) makes
-sure an artist acting in good faith on the plain word still passes. _(why: asked about "the flame flickers", a
-session offered the person four sentences to confirm, each a description of how the reference moves: every flame on
-its own, the whole tongue moving, length and brightness wavering, quick and small. Confirmed, they would have
-turned the instruction into a description of one solution)_ A reader always finds some loose word, so do not
-wait for a reader that finds nothing at all. _(why: the first reader of a flame instruction returned 43 findings, most of
+sure an artist acting in good faith on the plain word still passes. _(why: asked about one loose word for a movement, a
+session offered the person four sentences to confirm, each a description of how the reference moves. Confirmed,
+they would have turned the instruction into a description of one solution)_ A reader always finds some loose word, so do not
+wait for a reader that finds nothing at all. _(why: the first reader of one instruction returned 43 findings, most of
 them words every reading of which would look right)_ Keep each reader's report in `<task>/instruction_check/`. The person approves the instruction: when the thread
 opens, and after every change made under section 6's order.
 
@@ -210,25 +207,61 @@ The instruction is drafted before the fix exists, so it can describe a result th
 the thread has closed, and before any example is built, a second fresh reader gets only the instruction and the reference:
 the shot's clip for anything that moves, and stills from two other angles. It has not seen the thread or the start.
 It lists every sentence of the instruction the reference does not satisfy, and every word of the instruction that describes the
-reference badly ("slim" for flames that are full and touch near the burner).
+reference badly ("thin" for shapes that are full and touch their neighbours).
 
 Each finding is a wording change under step 4 of section 6's order: say what the reference shows, in a viewer's
 terms, never by copying a detail of the reference the person did not ask for. The changed instruction goes back through
 the instruction check and to the person. If the reference fails something the person did ask for, the reference is wrong,
-not the instruction: section 3. Keep the report in `<task>/instruction_check/`. _(why: a flame instruction said each flame "is slim,
-not so broad that it merges with its neighbours", while the accepted reference has full tongues that crowd together
-near the burner. The instruction check compares the instruction with the start only, so it passed. Eight solver runs then built
-thin separate tubes, and the person rejected all eight, six of them for thin flames or gaps between them)_
+not the instruction: section 3. Keep the report in `<task>/instruction_check/`. _(why: one instruction described a shape with a word the accepted
+reference contradicts. The instruction check compares the instruction with the start only, so it passed. Eight solver runs then
+built what the word said, and the person rejected all eight, six of them for exactly that)_
 
 ## 5. Scoring points
 
 `items` in `task.json`: the format, every probe and every field are in
 [docs/task-check.md](../../docs/task-check.md). Read it before writing an item.
 
-**Order of work (rule).** Write no item until the person has judged the examples of phases A and B in section 6.
-Then write the items from those verdicts under this section's rules, prove them (section 7), and only then build the
-examples of phase D against them. _(why: items written first are shaped by the reference before anyone has seen
-another way of building it; the examples would then only adjust them)_
+**Order of work (rule).** A point is written in two stages. First the checks in words, straight after the
+instruction is approved. Then, only after the person has judged the examples of phases A and B in section 6, each
+check's measurement and pass mark, proved (section 7) before the examples of phase D are built against them.
+_(why: measurements written first are shaped by the reference before anyone has seen another way of building it;
+and a measurement with no sentence written first gets a sentence fitted to it afterwards, which nothing checks)_
+
+### The checks in words, before any measurement
+
+Once the person has approved the instruction, write `<task>/checks.md`: the list of what will be checked, in a
+viewer's words. One line per check:
+
+- what a reviewer would look at, and in which shot;
+- what counts as passing and what counts as failing, in words, with no number, no measurement and no object the
+  solver would have to name;
+- the sentence of the instruction it comes from;
+- its weight (+10, +7, +3, or a negative for an error that would spoil the result).
+
+Write it from the instruction alone. Do not open the reference to write it. Then check the list three ways before
+anything is built:
+
+1. **Complete.** Every sentence of the instruction under "what is wanted" and every line of its keep list has at
+   least one check.
+2. **Nothing extra.** Every check comes from a sentence of the instruction. A check with no sentence is taken out.
+3. **Fair and tight.** A fresh reader gets only the instruction and the list, and answers two questions per check:
+   could a result that plainly does what the instruction says fail this? could a result that plainly does not do it
+   pass this? Either answer "yes" is a rewrite of the check.
+
+The person approves the list. _(why: a person can read "the lamp is seen to swing, and comes to rest by the end of
+the shot" and say whether that is what they asked for; they cannot read a field name and a threshold. A missing or
+wrong check costs a sentence to fix here and a round of examples to fix later)_
+
+Phases A and B (section 6) then show how far each check stretches. In phase C each check on the list gets a
+measurement and a pass mark, and its line in `checks.md` becomes the item's `description`. Three things can happen
+to the list after the verdicts:
+
+- the person rejects an example for a reason one of the checks covers: that verdict places the check's pass mark;
+- the person rejects an example for a reason no check covers: that is not a new point. Either the instruction is
+  missing something the person wants (only the person changes the ask, section 11) or the reason is a preference the
+  instruction does not state, and then nothing may score it;
+- no measurement can tell the accepted examples from the rejected ones for a check: a new measurement, or a
+  `cannot_measure` line (section 8).
 
 **One required measured point per outcome the thread settled, at least 3.** Go through the instruction ask by ask and give
 each its own item. Weights: +10 for what decides whether the task is done (at least two), +7 for what a good answer
@@ -283,18 +316,18 @@ optional or remove an ask so that the check passes.
 ## 6. Examples the person judges, before the points are fixed
 
 Points written from the start and the reference alone learn how that one reference was built. They then fail good
-solutions built another way and pass poor ones whose faults no example showed. _(why: on a flame task the only
-solver result the person approved scored 0, because a point found the burner's ports as separate pieces and that
-solver had built the burner as one piece; and the faults the person rejected in other solvers' results (grainy
-flames, tips fixed in place while the rest moved, snake-like sway, flicker far too fast) were faults no example had
-shown, so no point caught them)_ So the person judges a spread of examples first, and the points are written from
+solutions built another way and pass poor ones whose faults no example showed. _(why: on one task the only
+solver result the person approved scored 0, because a point looked for a part as separate pieces and that
+solver had built it as one piece; and the faults the person rejected in other solvers' results were faults no
+example had shown, so no point caught them)_ So the person judges a spread of examples first, and the points are written from
 their verdicts: phases A and B before any point exists, phase D against the first draft, phase E as the last check.
 
 **How an example is made and shown.** Build it by script from the reference (or the start), save it as
 `<task>/examples/<name>.blend`, and add one line to `<task>/examples/examples.jsonl`:
-`{"name", "outcome", "quality", "base": "<reference or a base's name>", "end": "base | low | high | method_fault | aimed", "how": "<one sentence>"}`. Show the person
+`{"name", "outcome", "quality", "base": "<reference or a base's name>", "end": "base | low | high | method_fault | aimed", "how": "<one sentence>", "verdict": "yes | no", "words": "<what the person said>"}`
+(`verdict` and `words` are added when the person has judged it). Show the person
 the shot's clip for anything that moves (a still never shows motion), in shuffled order, with no scores and no name
-that hints at the answer. Record their yes or no and their words beside the line. The person judges; the session
+that hints at the answer. Record their yes or no and their words in the line (`verdict`, `words`). The person judges; the session
 never answers for them.
 
 Work in this order (rule). Each phase needs the one before it.
@@ -303,10 +336,10 @@ Work in this order (rule). Each phase needs the one before it.
 solutions the person accepts.
 
 - **Build at least three whole solutions from `start.blend`**, each doing everything the instruction asks, each by a
-  different method from the reference and from each other (for a flame: one mesh per port, a volume, curves with a
+  different method from the reference and from each other (for a soft effect: separate meshes, a volume, curves with a
   profile), and each differing from the reference in what the instruction leaves open (how many, how full, how far).
   List the ways a capable artist could build each outcome first, and spread the solutions across them. Include the
-  parts the instruction lets the solver change, built differently (a burner made as one piece, not separate ports).
+  parts the instruction lets the solver change, built differently (a fitting made as one piece, not several).
   Build them from the instruction and the start, not by editing the reference, and with different code from the
   reference's: its own helpers, its own materials. Render them with the scene's own render settings.
 - **The person judges each**, with the reference's clip shown among them unmarked. Each solution they accept is a
@@ -323,21 +356,35 @@ qualities. Shape: count, length, width, bend, spacing, gap to what it touches. M
 parts move together or each on its own, where on the object the movement is, and its kind (flicker, sway, shimmer,
 slide). Colour and finish: hue, share of a second colour, grain, edge softness. For each quality build examples
 too little and too much, going on until the person rejects them, out to absurd. Start the list from
-`task-check.py moved` (the measurements the thread changed), then add every quality a viewer would name that no
-field reads; a rejected example that no field can tell from an accepted one is a `cannot_measure` line
-(section 8). _(why: on the flame task the flicker was sped up to four times, the person accepted that, and nothing
+`checks.md`: every check there has one or more qualities, and each is pushed. `task-check.py moved` shows which
+measurements exist for them; add every quality a viewer would name that no field reads; a rejected example that no field can tell from an accepted one is a `cannot_measure` line
+(section 8). _(why: on one task a movement was sped up to four times, the person accepted that, and nothing
 went further, so no point knew where too fast begins)_
 
 - **Push from every base that is not kept out, not from the reference alone.** Each quality needs accepted and
-  rejected examples made from at least two bases. Where the bases already differ on a quality (one has 12 flames,
+  rejected examples made from at least two bases. Where the bases already differ on a quality (one has 12 parts,
   one has 30), that difference is part of the spread.
 - **Add the faults each method brings.** A volume goes grainy or blocky, separate meshes show hard edges, a shader
   clock makes every part move together. Build each method's own typical faults from the base that uses it.
   _(why: one-setting edits of the reference are all built the reference's way, so they never show a fault native to
   another method)_
 
-**Phase C. Write the points** from the verdicts of phases A and B (section 5, and "Setting points" below), and prove
-them with `check` (section 7). **A pass mark needs accepted examples from at least two bases on its accepted
+**Phase C. Give each check its measurement and pass mark**, from the verdicts of phases A and B (section 5, and
+"Setting points" below). First run
+
+```
+python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py separate <BFF_ROOT>/tasks/<slug>/<task name>
+```
+
+It reads every measurement on every example the person judged, on the start and on the reference, and writes
+`examples/SEPARATE.md`: the measurements under which the accepted examples, from at least two bases, read one way and
+rejected examples read another (the candidates), and for each rejected example the candidates that catch it. It
+never reads the kept-out base. For each line of `checks.md`, pick from the candidates the one that reads what that
+check's words say; a candidate is where to look, not proof. A check with no candidate, and a rejected example no
+candidate catches, each need a new measurement or a `cannot_measure` line. Never write a measurement of your own
+when a candidate already reads the check, and never pick a candidate that reads an object only one base has.
+_(why: writers left to choose wrote their own measurements, with pass marks that sat just above their own
+examples)_ Then prove the points with `check` (section 7). **A pass mark needs accepted examples from at least two bases on its accepted
 side.** A mark whose accepted side is one base is not set: build the examples that are missing, or leave the point
 out.
 
@@ -345,7 +392,7 @@ out.
 examples meant to look right while failing a point. Score each with `task-check.py grade`, then show it to the
 person like the rest, without its score. A wrong-looking example that passes means a point is missing. A
 right-looking example that fails means a point reads how something was built instead of what the viewer sees:
-rewrite it to read the picture or the result (the spacing of the flames, not the burner's pieces). Repeat until a
+rewrite it to read the picture or the result (the spacing a viewer sees, not the pieces it was built from). Repeat until a
 round turns up nothing new, three rounds at most (section 11). _(why: phases A and B come before the points
 exist; this phase looks for the points' own blind spots)_
 
@@ -353,12 +400,12 @@ exist; this phase looks for the points' own blind spots)_
 learned the other bases: section 11 says what to change. A task ships only after a kept-out base passed on its
 first grading.
 
-_(why phases A and E: on a flame task ten of the person's 36 judged examples were accepted, and all ten were the
+_(why phases A and E: on one task ten of the person's 36 judged examples were accepted, and all ten were the
 reference with one thing changed. Six sets of points were written from them by three different writers. Each
-agreed with the person on every example it was written from, and each failed the one solver-built flame the person
+agreed with the person on every example it was written from, and each failed the one solver-built result the person
 had approved. Two of them had a grain point whose pass mark sat just above the writer's own examples: every real
-solver's flame was grainier than every example the writer had let pass, because the writer's examples all came
-from its own flame kit. An agreement count over held-out rejects said nothing: nine of ten were rejects, and
+solver's result was grainier than every example the writer had let pass, because the writer's examples all came
+from its own kit. An agreement count over held-out rejects said nothing: nine of ten were rejects, and
 rejecting everything scores nine of ten)_
 
 **Agreement is counted on accepted examples.** When reporting how well the points match the person, give the
@@ -409,8 +456,8 @@ sentence, what it read on the start and on the reference.
 checks' code) gets the instruction and each point as one plain sentence with its pass mark, and marks each point STATED,
 IMPLIED or UNFAIR: unfair when an artist doing in good faith what the instruction says could fail it. Settle an unfair point
 in the order of section 6 ("When a test and a verdict disagree"); a changed instruction never describes the check, and goes
-back through the instruction check (section 4). Keep the report in `<task>/instruction_check/`. _(why: on a
-flame task a reader marked four points unfair in a shorter wording ("close round the kettle" let a 1 to 2 cm gap
+back through the instruction check (section 4). Keep the report in `<task>/instruction_check/`. _(why: on one
+task a reader marked four points unfair in a shorter wording ("close round" an object let a 1 to 2 cm gap
 through a 9 mm pass mark) before any solver ran)_
 
 **Prove it where it will run.** Tasks are graded in the delivery environment (a fixed Linux container with its own

@@ -12,6 +12,10 @@
   python tools/task-check.py moved <film> [--thread <name>] [--before <step> --after <step>] [--out <dir>] [--width 320]
                                                              for each direction a person gave: which measurements read
                                                              differently before and after the work (MOVED.md)
+  python tools/task-check.py separate <task> [--width 320] [--fresh]
+                                                             every measurement read on every example the person judged
+                                                             (examples/examples.jsonl), the start and the reference:
+                                                             which ones tell accepted from rejected (SEPARATE.md)
   python tools/task-check.py cover <film> [<notes.json>] [--step <n> | --scene <file>] [--out <dir>] [--width 320]
                                                              a reviewer's notes against the checker: each note's field
                                                              read on what was flagged beside the rest of the film
@@ -36,7 +40,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import card, check, cover, moved, tasks
+from . import card, check, cover, moved, separate, tasks
 
 
 def opt(args, name):
@@ -130,6 +134,8 @@ def main(argv=None):
     if cmd == 'moved':
         return moved.run(args[1], out=opt(args, '--out'), thread=opt(args, '--thread'), before=opt(args, '--before'),
                          after=opt(args, '--after'), width=int(opt(args, '--width') or 320), fresh='--fresh' in args)
+    if cmd == 'separate':
+        return separate.run(args[1], width=int(opt(args, '--width') or 320), fresh='--fresh' in args)
     if cmd == 'snapshot':
         snapshot(args[1], args[2], opt(args, '--start'), opt(args, '--reference'))
         return 0

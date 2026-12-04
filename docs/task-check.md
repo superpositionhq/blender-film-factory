@@ -131,6 +131,7 @@ All lengths in metres, angles in degrees. Each returns rows; `frame` or `frames`
 | `file` | | `objects`, `meshes`, `lights`, `cameras`, `materials`, `tris`, `libraries`, `images_unpacked`, `images_missing`, `images_outside`, `default_named_objects`, `meshes_without_material` |
 | `screen` | `camera`, `width` | `luminance` (mean brightness of the rendered frame, 0 to 1), `dark_share`, `bright_share`. The only pixel statistic; use it calibrated or against the start |
 | `picture` | `select` (the subject), `camera`, `width` | The rendered frame in numbers. Whole frame: `luminance`, `luminance_low`, `luminance_high`, `luminance_range`, `clipped_share`, `crushed_share`, `saturation`, `coloured_share`, `colourfulness`, `hue_groups`, `hue`. With `select` (the subject, found by rendering a mask of it): `in_frame`, `area_share`, `visible_share`, `centre_x`, `centre_y`, `box`, `headroom`, `footroom`, `edge_margin`, `touches_edge`, `centre_offset`, `thirds_offset`, `silhouette_fill`, `subject_luminance`, `surround_luminance`, `background_luminance`, `separation`, `subject_saturation`, `surround_saturation`, `hue_distance`, `subject_clipped_share`, `subject_crushed_share`, `highlights_on_subject`, `edge_width` (how wide the picture takes to go from the subject to what is behind it across its outline, as a share of the frame's width, whatever makes the edge soft; the middle value over the stretches of outline with enough contrast to judge, and never under about a pixel and a half of the render), `edge_judged` (the share of the outline that was judged). Positions are shares of the frame, x from the left, y from the top |
+| `change` | `select` (optional: the part of the picture to read), `camera`, `frames` (a span), `width`, `max_frames` (default 16) | How the rendered picture changes between neighbouring frames, for anything that moves without its object moving (a flame, water, a screen). Reads consecutive frames from the middle of the span. `change` (mean change of a pixel's brightness, 0 to 1), `change_largest`, `change_smallest`, `change_unevenness`, `change_local` (change left once the region's overall brightness is taken out), `change_whole` (the region getting brighter and darker as one), `whole_share`, `changed_share` (share of the region that changes visibly), `two_frame_ratio` (change over two frames against one: near 1 every frame is new, near 2 the change is slow and smooth), `late_to_early` (second half of the frames against the first: dying down or growing), `brightness_range`, `still` |
 | `lighting` | `camera` | Where the light in the frame comes from, by geometry: 144 rays from the camera find the surfaces seen, and every shadow-casting light that reaches each one unblocked is counted. `key_light` (the one that gives most over the frame), `key_share` (its share of what the shadow-casting lights give), `key_reach` (share of the seen surfaces it reaches), `key_spread_deg` (the widest angle between the directions it arrives from at any two of them: 0 for a sun, wide for a lamp close to what it lights), `points` |
 
 A `camera` is a name, `{"shot": k}`, or left out for the camera the timeline shows at that frame.
@@ -163,6 +164,21 @@ A field that moved is a candidate, never proof. A new field is tried the same wa
 again, and it must move for the direction it was written for; then run it on other films to see what else it moves
 for. A number counts as moved when it differs by more than 0.004 and by more than 2 % (a picture read at 320 pixels
 is not steadier than that). `contact` is left out (every pair of objects is too many) and `screen` is inside `picture`.
+
+## Which measurements separate the verdicts
+
+```
+python tools/task-check.py separate <task> [--width 320] [--fresh]
+```
+
+Reads `<task>/examples/examples.jsonl`. Every example with a `verdict` (`"yes"` or `"no"`) and a `.blend` beside the
+list is measured with the same sweep `moved` uses, as are `start.blend` (rejected) and `reference.blend` (accepted).
+For each measurement it gives the range over the accepted examples and the rejected examples that read outside it.
+A measurement is a **candidate** for a scoring point when every accepted example has it, they come from at least two
+bases, and at least one rejected example reads outside their range. The base named in `examples/kept_out.json` is
+never read. It writes `examples/SEPARATE.md` (the candidates, then each rejected example with the candidates that
+catch it; a rejected example with none is something no measurement reads yet) and `examples/separate.json`.
+Measurements of an object that only one way of building it has are listed as not candidates.
 
 ## Can the checker see what a reviewer saw
 

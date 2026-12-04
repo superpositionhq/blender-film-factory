@@ -2,7 +2,7 @@
 
 For every direction in a film's workflow.jsonl that steps carry, and every closed task thread, the scene saved just
 before the work and the scene saved after it are measured with every probe that needs no task (objects, materials,
-lights, world, render, shots, the file, and per shot: framing, motion and the rendered picture, whole and per
+lights, world, render, shots, the file, and per shot: framing, motion, the change from frame to frame and the rendered picture, whole and per
 object). A field that reads differently in the two scenes is listed. A direction where nothing moved names a
 measurement that does not exist yet.
 
@@ -34,6 +34,7 @@ def queries(width):
         {'id': 'file', 'probe': 'file'},
         {'id': 'framing', 'probe': 'framing', 'select': solid, 'sweep': MOMENTS},
         {'id': 'motion', 'probe': 'motion', 'sweep': ['span']},
+        {'id': 'change', 'probe': 'change', 'width': width, 'sweep': ['span']},
         {'id': 'lighting', 'probe': 'lighting', 'sweep': MOMENTS},
         {'id': 'picture', 'probe': 'picture', 'width': width, 'reuse': True, 'sweep': MOMENTS},
         {'id': 'subject', 'probe': 'picture', 'width': width, 'reuse': True, 'sweep': MOMENTS, 'each': True},
