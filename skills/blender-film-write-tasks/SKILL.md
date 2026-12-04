@@ -152,7 +152,8 @@ thread opens:**
    shot the flame is seen in?);
 3. what must stay as it is;
 4. what would make them reject a result that did everything on the list;
-5. the meaning of a word, only when two readings would look different to a viewer.
+5. nothing more about a loose word ("flickers", "soft", "close"). Do not ask the person to choose between readings of
+   it, and do not offer them sentences that describe the reference for them to confirm.
 
 **The session does these itself:** puts the person's words into a viewer's terms, names the start's objects, cameras
 and shots, drafts the keep list from the scene, adds the closing delivery lines, runs the readers and rewords leaks.
@@ -190,9 +191,15 @@ and the list is getting shorter. Stop and take it to the person only when reword
 flags a sentence that was already reworded for the same reason, or a fix for one finding causes another. Show the
 person the sentence, each wording tried and what each reader said about it. _(why: a count of readers is arbitrary;
 a finding that survives its own rewording means the trouble is in what is being asked, which only the person can
-change)_ Kinds 3 and 4: fix a word when two
-artists' readings would differ in something a viewer would notice (a 2 cm or an 8 cm climb), and leave it when every
-reading would look right; never add an ask the person did not make. A reader always finds some loose word, so do not
+change)_ Kind 3: take out what the person never asked for and put back what they did. Kind 4, a loose word: **the
+instruction is never made more exact by describing the reference.** The reference is one result the person accepted,
+not the only one they would accept. Leave the word as the person said it, and where it helps, tie it to the real
+thing a viewer knows ("flickers as a lit gas burner does"). How far the word stretches is found later, from the
+person's verdicts on examples (section 6), and is written into the points, where the fairness read (section 7) makes
+sure an artist acting in good faith on the plain word still passes. _(why: asked about "the flame flickers", a
+session offered the person four sentences to confirm, each a description of how the reference moves: every flame on
+its own, the whole tongue moving, length and brightness wavering, quick and small. Confirmed, they would have
+turned the instruction into a description of one solution)_ A reader always finds some loose word, so do not
 wait for a reader that finds nothing at all. _(why: the first reader of a flame instruction returned 43 findings, most of
 them words every reading of which would look right)_ Keep each reader's report in `<task>/instruction_check/`. The person approves the instruction: when the thread
 opens, and after every change made under section 6's order.
