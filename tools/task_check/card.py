@@ -99,6 +99,8 @@ def mark(side, weight):
     if hit is None:
         return side.get('problem') or 'not measured'
     if weight > 0:
+        if side.get('passed') is False and hit > 0:
+            return f'not met, part credit {hit:g}'
         return 'met' if hit >= 1 else 'not met' if hit <= 0 else f'level {hit:g}'
     return 'ERROR happened' if hit >= 1 else 'no error' if hit <= 0 else f'error level {hit:g}'
 

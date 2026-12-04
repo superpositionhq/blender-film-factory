@@ -12,6 +12,8 @@
   python tools/task-check.py moved <film> [--thread <name>] [--before <step> --after <step>] [--out <dir>] [--width 320]
                                                              for each direction a person gave: which measurements read
                                                              differently before and after the work (MOVED.md)
+  python tools/task-check.py leftovers <task>                what start.blend stores that nothing in its scene uses
+                                                             (a finished material or animation left in the file)
   python tools/task-check.py separate <task> [--width 320] [--fresh] [--shared]
                                                              every measurement read on every example the person judged
                                                              (examples/examples.jsonl), the start and the reference:
@@ -40,7 +42,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import card, check, cover, moved, separate, tasks
+from . import card, check, cover, leftovers, moved, separate, tasks
 
 
 def opt(args, name):
@@ -134,6 +136,8 @@ def main(argv=None):
     if cmd == 'moved':
         return moved.run(args[1], out=opt(args, '--out'), thread=opt(args, '--thread'), before=opt(args, '--before'),
                          after=opt(args, '--after'), width=int(opt(args, '--width') or 320), fresh='--fresh' in args)
+    if cmd == 'leftovers':
+        return leftovers.run(args[1])
     if cmd == 'separate':
         return separate.run(args[1], width=int(opt(args, '--width') or 320), fresh='--fresh' in args, shared='--shared' in args)
     if cmd == 'snapshot':

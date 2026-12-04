@@ -144,6 +144,37 @@ def level(value, expect, start, ref):
     return max(l for l in LEVELS if l <= share + 1e-9), None
 
 
+def partial(value, expect, thr, start):
+    """Part credit for a positive item that did not pass, by distance from its pass mark: 0 at the start's
+    reading, 1 at the pass mark, rounded down to a level (so at most 0.75). The scale is the distance from the
+    start's reading to the pass mark. Past the far end of a `between`, credit falls by the same scale. 0 when
+    there is no number to measure the distance with, or when `"partial": false`."""
+    if expect.get('partial') is False or not is_num(value) or not is_num(start):
+        return 0.0
+    op = expect.get('op')
+    if op == 'between' and isinstance(thr, list) and all(is_num(x) for x in thr):
+        lo, hi = thr
+        near = lo if start < lo else hi if start > hi else None
+        if near is None:
+            return 0.0
+        far = hi if near == lo else lo
+        scale = abs(near - start)
+        if scale < 1e-9:
+            return 0.0
+        if (value - near) * (far - near) > 0:                 # went past the far end
+            share = 1.0 - abs(value - far) / scale
+        else:
+            share = (value - start) / (near - start)
+    elif op in ('>=', '>', '<=', '<') and is_num(thr):
+        if math.isclose(thr, start, abs_tol=1e-9):
+            return 0.0
+        share = (value - start) / (thr - start)
+    else:
+        return 0.0
+    share = max(0.0, min(1.0, share))
+    return min(0.75, max(l for l in LEVELS if l <= share + 1e-9))
+
+
 def score_item(item, value, start=None, ref=None, answer=None):
     """One item on one scene: {'value', 'hit' (0..1 or None), 'threshold', 'problem'}.
     hit is how far a positive item is met, or how far a negative item's error happened."""
@@ -161,7 +192,10 @@ def score_item(item, value, start=None, ref=None, answer=None):
         hit, problem = level(value, expect, start, ref)
         return dict(value=value, hit=hit, threshold=None, problem=problem)
     holds, thr, problem = compare(value, expect, start, ref)
-    return dict(value=value, hit=None if holds is None else (1.0 if holds else 0.0), threshold=thr, problem=problem)
+    if holds is None:
+        return dict(value=value, hit=None, passed=None, threshold=thr, problem=problem)
+    hit = 1.0 if holds else (partial(value, expect, thr, start) if item['weight'] > 0 else 0.0)
+    return dict(value=value, hit=hit, passed=bool(holds), threshold=thr, problem=problem)
 
 
 def reward(items, scored):
