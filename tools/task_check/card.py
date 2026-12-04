@@ -129,7 +129,7 @@ def render(task, result=None):
     L += [
           '## How it is scored', '',
           f'Reward = points earned, minus points lost to errors, divided by {pos} (never below 0). '
-          'Solved = every required point met and no required error.', '']
+          'Solved = a score of 0.9 or more.', '']
     for i in task['items']:
         r = by.get(i['id'])
         sign = f"+{i['weight']}" if i['weight'] > 0 else str(i['weight'])

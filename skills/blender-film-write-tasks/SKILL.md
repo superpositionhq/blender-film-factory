@@ -433,6 +433,12 @@ its line in `checks.md` becomes the item's `description`. Three things can happe
 each its own item. Negative items name an error that would spoil the result, above all changing
 what the instruction said to keep.
 
+**How a task is scored is the same for every task, and is not decided in the session.** The score is the weight
+earned by the checks that pass, plus part credit for those that nearly pass, less the weight of any error, over
+all the positive weight. A task is solved at a score of 0.9 or more. The weights follow the table below. A session
+writes the checks, their measuring code and their pass marks, and nothing else about scoring; the person is never
+asked about any of it.
+
 **Weights are set by rule, never by asking the person.** They follow from the shape of what the person said, so
 that every task is weighted the same way and a score means the same thing from one task to the next:
 
@@ -467,8 +473,8 @@ Rules every item meets:
   that does not pass still earns part credit by how close its reading is to the pass mark: nothing at the start's
   reading, three quarters just short of the pass mark, in steps of a quarter. The checker works this out; no bands
   are written by hand and none come from the person. A yes-or-no check earns all or nothing. Each graded scene
-  therefore reports, per check, the reading, pass or fail and the credit, and for the task whether it is solved
-  (every required check passes) and its score from 0 to 1. _(why: the person's verdicts say where right begins;
+  therefore reports, per check, the reading, pass or fail and the credit, and for the task its score from 0 to 1 and whether it is solved
+  (a score of 0.9 or more). _(why: the person's verdicts say where right begins;
   how far a wrong answer is from right is a matter of distance, and does not need their opinion)_ Do not use
   `calibrate` or a `gradient` to the reference: both tie the scale to one solution.
 - **A different good solution passes too** (the second-solution rule). An item picks objects by a name the start

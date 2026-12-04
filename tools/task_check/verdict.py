@@ -198,25 +198,23 @@ def score_item(item, value, start=None, ref=None, answer=None):
     return dict(value=value, hit=hit, passed=bool(holds), threshold=thr, problem=problem)
 
 
-def reward(items, scored):
+PASS_THRESHOLD = 0.9
+
+
+def reward(items, scored, threshold=PASS_THRESHOLD):
     """max(0, (earned positive weight + negative weight that was hit) / all positive weight), 0..1.
     An item that could not be measured counts as not met (positive) or not happened (negative).
-    Returns (reward, solved, pending): solved = every required positive item fully met and no required negative
-    item hit; pending = ids of judge items nobody has answered yet."""
+    Returns (reward, solved, pending): solved = the reward is at or above the pass threshold (0.9 unless the task
+    sets "pass_threshold"); pending = ids of judge items nobody has answered yet."""
     pos = sum(i['weight'] for i in items if i['weight'] > 0)
-    total, solved, pending = 0.0, True, []
+    total, pending = 0.0, []
     for i in items:
         s = scored[i['id']]
         if s['problem'] == 'not judged':
             pending.append(i['id'])
-        hit = s['hit'] or 0.0
-        total += hit * i['weight']
-        if i.get('required', True):
-            if i['weight'] > 0 and hit < 1.0:
-                solved = False
-            if i['weight'] < 0 and hit > 0.0:
-                solved = False
-    return (round(max(0.0, total / pos), 4) if pos else 0.0), solved and not pending, pending
+        total += (s['hit'] or 0.0) * i['weight']
+    value = round(max(0.0, total / pos), 4) if pos else 0.0
+    return value, value >= threshold - 1e-9 and not pending, pending
 
 
 def validity(items, start_scored, ref_scored):

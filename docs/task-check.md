@@ -77,7 +77,7 @@ instruction describes what is seen and what is wanted, as a reviewer would; it n
 | `criterion_necessity` | `Explicit` (the instruction says it) or `Implicit` (it must follow from it) |
 | `type` | `binary` (0 or 1) or `gradient` (0, 0.25, 0.5, 0.75, 1) |
 | `weight` | `10` decides the task, `7` important, `3` finish; `-3`, `-7`, `-10` an error of that size |
-| `required` | default true: counts towards "solved" |
+| `required` | kept for older task files; no longer used: a task is solved by its score |
 
 A task has at least two `+10` items, at least three required positive items that are measured, and at least one
 negative item; the negative weights add up to less than half the positive ones.
@@ -205,7 +205,7 @@ worse than everything called right. Exit code 0 when every note is seen, 3 when 
 ## Reward and verdict
 
 `reward = max(0, (weight earned by positive items + weight lost to negative items) / all positive weight)`, from 0
-to 1. **Solved**: every required positive item fully met and no required negative item tripped.
+to 1. **Solved**: the reward is 0.9 or more (`"pass_threshold"` in `task.json` sets another mark).
 
 **Pass or fail, and part credit.** A measured positive item passes or not against its pass mark. One that does not
 pass earns part credit by distance: 0 at the start's reading, rising to 0.75 just short of the pass mark, rounded

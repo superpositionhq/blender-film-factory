@@ -89,8 +89,9 @@ def check(task, answers=None):
     s_sc = score(task, start, start['values'], ref['values'], answers.get('start'))
     r_sc = score(task, ref, start['values'], ref['values'], answers.get('reference'))
     errors += verdict.validity(task['items'], s_sc, r_sc)
-    s_reward, _, s_pending = verdict.reward(task['items'], s_sc)
-    r_reward, r_solved, r_pending = verdict.reward(task['items'], r_sc)
+    threshold = float(task.get('pass_threshold', verdict.PASS_THRESHOLD))
+    s_reward, _, s_pending = verdict.reward(task['items'], s_sc, threshold)
+    r_reward, r_solved, r_pending = verdict.reward(task['items'], r_sc, threshold)
     judged = not (s_pending or r_pending)
     if judged and s_reward != 0.0:
         errors.append(f'the untouched start scores {s_reward}, not 0')
@@ -194,7 +195,7 @@ def grade(task, blend, out_dir, answers=None):
     cand = measure(blend, task, out_dir / 'candidate', base['start_objects'])
     answers, reasons = judge.ask(task, out_dir / 'candidate', cand['shots'], answers)
     sc = score(task, cand, base['start_values'], base['reference_values'], answers)
-    reward, solved, pending = verdict.reward(task['items'], sc)
+    reward, solved, pending = verdict.reward(task['items'], sc, float(task.get('pass_threshold', verdict.PASS_THRESHOLD)))
     detail = dict(schema='film-task-grade/1', task=task['name'], reward=reward, solved=solved, pending_judge=pending,
                   items=[dict(id=i['id'], weight=i['weight'], **sc[i['id']]) for i in task['items']], shots=cand['shots'],
                   judge_reasons=reasons)

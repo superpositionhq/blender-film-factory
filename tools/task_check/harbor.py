@@ -159,7 +159,8 @@ def rubric(task, mode, limit):
     return dict(task_id=task['name'] + '-' + mode, format='harbor', answer=mode,
                 score_formula=('0 when a gate fails; else ' if gates else '') +
                 'max(0, (weight earned by positive items + weight lost to penalties) / all positive weight)',
-                solved='every required positive item passes and no required penalty is tripped',
+                pass_threshold=float(task.get('pass_threshold', 0.9)),
+                solved='the score is at or above the pass threshold',
                 gates=gates, items=items)
 
 
