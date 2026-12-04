@@ -542,9 +542,13 @@ solutions the person accepts.
   Build them from the instruction and the start, not by editing the reference, and with different code from the
   reference's: its own helpers, its own materials. Render them with the scene's own render settings.
 - **The person judges each**, with the reference's clip shown among them unmarked. Each solution they accept is a
-  **base**. Build more until the person has accepted at least two besides the reference, so there are three bases.
-- **Keep one accepted base out.** Name it in `<task>/examples/kept_out.json` when it is accepted. Neither it nor
-  any example made from it is used to write a point or set a pass mark. It comes back in phase E.
+  **base**. **One accepted base besides the reference is enough to go on.** It is the one the pass marks need: a
+  mark set between the reference and a result built another way does not fit the reference alone. Do not build
+  further rounds only to collect more.
+- **A second accepted base, when the first round happens to give one, is kept out.** Name it in
+  `<task>/examples/kept_out.json`. Neither it nor any example made from it is used to write a point or set a pass
+  mark, and it comes back in phase E. With only one accepted base there is nothing to keep out: that base is used
+  for the pass marks, phase E is skipped, and the unseen test of the checks is the solver runs of phase F.
 
 _(why first: three clips cost the person a few minutes, and they decide whether the rest is worth building. A
 task with one acceptable solution is found here, before thirty examples are made round it)_
@@ -597,9 +601,10 @@ rewrite it to read the picture or the result (the spacing a viewer sees, not the
 round turns up nothing new, three rounds at most (section 11). _(why: phases A and B come before the points
 exist; this phase looks for the points' own blind spots)_
 
-**Phase E. Grade the kept-out base, once, unchanged.** It must pass every point. If it fails, the points have
-learned the other bases: section 11 says what to change. A task ships only after a kept-out base passed on its
-first grading.
+**Phase E. Grade the kept-out base, once, unchanged**, when there is one. It must pass every point. If it fails,
+the points have learned the other bases: section 11 says what to change. When no base was kept out, this phase is
+skipped and phase F does its job: there, add one run by the strongest agent available beside the buyer's model, so
+that at least one result the person may well accept, made by an agent that has seen nothing, is graded.
 
 _(why phases A and E: on one task ten of the person's 36 judged examples were accepted, and all ten were the
 reference with one thing changed. Six sets of points were written from them by three different writers. Each
@@ -642,7 +647,7 @@ The examples of phases A to E, the whole solutions included, are built in this s
 that knows the answer. No other agent or model is started on the task to make them. Phase F is the only place
 another agent works on the task.
 
-**Phase F. Solver runs, at the end, to test the finished task.** Only after the kept-out base has passed. Run
+**Phase F. Solver runs, at the end, to test the finished task.** After phase E, or after phase D when no base was kept out. Run
 fresh agents on the Harbor task (section 7), in the form the buyer takes (run both forms when both are delivered),
 each in the task's own solver image with nothing but `instruction.md` and the start scene. Which agent: when the delivery standard names
 the model a task is accepted on, run that model, in the harness and at the effort the standard names, set
