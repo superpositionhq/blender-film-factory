@@ -734,13 +734,25 @@ came back.
 **F1. One isolated run by the model this session runs on, to see whether the task is fair.** This is done in the
 session, before any other model is tried, and it needs no key the session does not have.
 
-- Start one fresh agent on the task, in the form the buyer takes: in the Harbor task's own solver image when it can
-  be built here, otherwise in a new empty folder outside the film root that holds only the solver's half
-  (`instruction.md` and the start scene). Give it the instruction and nothing else. Do not answer its questions
-  about the task.
+- **Do not start the solver yourself, and do not write its prompt.** You know the answer, and a prompt written by
+  someone who knows the answer leaks it in ways nobody sees. Run
+
+  ```
+  python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py solve <BFF_ROOT>/tasks/<slug>/<task name>
+  ```
+
+  It starts the agent's own command line, headless, in a new empty folder outside the film root that holds only the
+  start scene, and gives it the instruction word for word with the lines on how to hand the answer in. It needs no
+  Docker and no key beyond the agent's sign-in. It takes the agent you are (`--agent claude` or `codex` to name
+  one) and `--answer script` for the script form. It keeps, in `<task>/solver_runs/<time>-<agent>/`: the prompt as
+  given, the agent's whole record, its answer, the answer's score, and `outside.json`.
+- **On this machine the solver could reach the reference, the checks and the film, because it runs as the same
+  user.** The folder it is given does not hold them, and where the agent supports it reading them is denied, but
+  nothing makes it impossible. `outside.json` lists every place where the record names a path under the film
+  root, the task or the film, and every search of the whole disk. **A run with anything in it does not count**:
+  say so to the person and run again. The run that decides is repeated later in the task's container, where the
+  solver can reach nothing but the instruction and the start scene.
 - When it has finished, **read its whole record**, step by step, before looking at its score:
-  - did it open or list anything outside its own folder? Then the run does not count: fix the isolation and run
-    again;
   - where did it hesitate, guess or go back? Each such place is a sentence of the instruction to look at;
   - what did it believe it had been asked for? Write that down in a few lines and compare it with the checks.
 - Grade the result, show the person its clip with the film's own among it, unmarked, and read each failed check

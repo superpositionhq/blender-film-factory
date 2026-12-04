@@ -1,0 +1,172 @@
+"""One isolated attempt at a task by a fresh agent, to see whether the task is fair.
+
+  python tools/task-check.py solve <task> [--agent claude|codex] [--answer scene|script] [--limit 7200] [--model <name>]
+
+Starts the agent's own command line, headless, in a new empty folder outside the film root that holds only the
+start scene. The agent is given the task's instruction word for word, with the lines that say how to hand the answer
+in; the session that wrote the task writes none of it. Needs no Docker and no key beyond the agent's own sign-in.
+
+Kept in <task>/solver_runs/<time>-<agent>/:
+  prompt.md      exactly what the agent was given
+  record.jsonl   everything the agent did, as its command line reports it
+  outside.json   every place in the record that names a path under the film root, the task or the film, and every
+                 search of the whole disk: the agent could reach those files on this machine, so this is how a run
+                 that looked at them is known. A run with anything here does not count.
+  the answer     scene.blend or solution.py as the agent left it
+  grade/         the answer scored by the task's checks
+  run.json       agent, seconds, exit code, whether the run counts, the reward
+
+This is the early check. The run that decides is made again in the task's container, where the agent cannot reach
+anything but the instruction and the start scene.
+"""
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from . import check, harbor, tasks
+
+SEARCHES = (r'\bfind\s+/(?:\s|$)', r'\bfind\s+~', r'\bfind\s+/Users\b', r'\bfind\s+/home\b', r'\bmdfind\b', r'\blocate\s',
+            r'\bfind\s+[A-Za-z]:\\', r'Get-ChildItem\s+-Path\s+[A-Za-z]:\\\s')
+
+
+def which_agent():
+    import os
+    if os.environ.get('CLAUDECODE') or os.environ.get('CLAUDE_CODE_ENTRYPOINT'):
+        return 'claude'
+    if os.environ.get('CODEX_HOME') or os.environ.get('CODEX_SANDBOX') or os.environ.get('CODEX_MANAGED_BY_NPM'):
+        return 'codex'
+    return 'claude' if shutil.which('claude') else 'codex' if shutil.which('codex') else None
+
+
+def prompt_for(task, mode, work, exe, limit):
+    scene = work / 'scene.blend'
+    if mode == 'scene':
+        tail = (f'The scene is `{scene}`. Blender 5.2 is at `{exe}` and runs without a display (`-b`). Work in any way '
+                f'you like, inside the folder `{work}` only. Save your result to `{scene}`.')
+    else:
+        tail = (f'The scene is `{scene}`. Blender 5.2 is at `{exe}` and runs without a display (`-b`). Work inside the '
+                f'folder `{work}` only. Hand in one Python script, `{work / "solution.py"}`. It will be run as '
+                f'`blender -b scene.blend --python solution.py` on a fresh copy of the scene, and the scene as your '
+                f'script leaves it is what is judged; nothing you save yourself is looked at. The script must finish '
+                f'without an error within 600 seconds, must not read any file other than the scene it runs in, and '
+                f'must leave the same result every time it is run.')
+    return f"{task['instruction'].strip()}\n\n{tail}\n"
+
+
+def command(agent, prompt, work, model, forbidden):
+    if agent == 'claude':
+        deny = [f'{tool}(/{p}/**)' for p in forbidden for tool in ('Read', 'Edit', 'Write', 'Glob', 'Grep')]
+        settings = json.dumps({'permissions': {'deny': deny}})
+        cmd = ['claude', '-p', prompt, '--output-format', 'stream-json', '--verbose', '--permission-mode', 'bypassPermissions',
+               '--settings', settings, '--strict-mcp-config', '--no-chrome', '--no-session-persistence']
+        return cmd + (['--model', model] if model else [])
+    if agent == 'codex':
+        cmd = ['codex', 'exec', '--skip-git-repo-check', '--json', '--ephemeral', '-C', str(work),
+               '--dangerously-bypass-approvals-and-sandbox']
+        return cmd + (['-m', model] if model else []) + [prompt]
+    raise SystemExit(f'unknown agent {agent!r}: claude or codex')
+
+
+def strings(x):
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for v in x.values():
+            yield from strings(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from strings(v)
+
+
+def actions(record):
+    """What the agent itself asked to do: the inputs of its tool calls and the commands it ran (never the prompt it
+    was given or the output that came back, which may name any path)."""
+    for line in record.splitlines():
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        msg = d.get('message') if isinstance(d.get('message'), dict) else None
+        for block in (msg or {}).get('content') or [] if msg and d.get('type') == 'assistant' else []:
+            if isinstance(block, dict) and block.get('type') == 'tool_use':
+                yield block.get('name'), list(strings(block.get('input')))
+        item = d.get('item') if isinstance(d.get('item'), dict) else None                # codex --json
+        if item and item.get('type') in ('command_execution', 'file_change', 'mcp_tool_call', 'web_search'):
+            keys = {k: v for k, v in item.items() if k in ('command', 'changes', 'path', 'arguments', 'query')}
+            yield item.get('type'), list(strings(keys))
+
+
+def outside(record, forbidden, work):
+    found = []
+    for name, texts in actions(record):
+        for t in texts:
+            for p in forbidden:
+                if str(p) in t:
+                    found.append(dict(action=name, why=f'names {p}', text=t[:400]))
+                    break
+            else:
+                if any(re.search(s, t) for s in SEARCHES):
+                    found.append(dict(action=name, why='searches the whole disk', text=t[:400]))
+    return found
+
+
+def run(task_dir, agent=None, answer='scene', limit=7200, model=None):
+    task = tasks.load(task_dir)
+    saved = task['_dir'] / 'check' / 'result.json'
+    if not saved.is_file() or json.loads(saved.read_text(encoding='utf-8')).get('verdict') != 'VALID':
+        raise SystemExit('prove the task first: task-check.py check must say VALID')
+    if answer not in harbor.DELIVER:
+        raise SystemExit('--answer is scene or script')
+    agent = agent or which_agent()
+    if not agent or not shutil.which(agent):
+        raise SystemExit(f'no agent command line found ({agent or "claude or codex"}): name one with --agent')
+    exe = check.bffroot.blender()
+    d = task['_dir']
+    root = d.parent.parent.parent                                   # <BFF_ROOT>
+    film = root / 'films' / d.parent.name
+    forbidden = [p for p in (root, d, film, check.REPO) if str(p) not in ('/', '')]
+    out = d / 'solver_runs' / f"{time.strftime('%Y%m%d-%H%M%S')}-{agent}-{answer}"
+    out.mkdir(parents=True)
+    work = Path(tempfile.mkdtemp(prefix='task-solve-')).resolve()
+    shutil.copy2(d / 'start.blend', work / 'scene.blend')
+    prompt = prompt_for(task, answer, work, exe, limit)
+    (out / 'prompt.md').write_text(prompt, encoding='utf-8')
+    cmd = command(agent, prompt, work, model, forbidden)
+    print(f'{agent} is working in {work} (limit {limit} s); its record goes to {out}', flush=True)
+    t0 = time.time()
+    with open(out / 'record.jsonl', 'w', encoding='utf-8') as rec, open(out / 'stderr.txt', 'w', encoding='utf-8') as err:
+        try:
+            code = subprocess.run(cmd, cwd=str(work), stdout=rec, stderr=err, stdin=subprocess.DEVNULL, timeout=limit).returncode
+            timed_out = False
+        except subprocess.TimeoutExpired:
+            code, timed_out = 124, True
+    seconds = round(time.time() - t0)
+    record = (out / 'record.jsonl').read_text(encoding='utf-8', errors='replace')
+    found = outside(record, [str(p) for p in forbidden], work)
+    (out / 'outside.json').write_text(json.dumps(found, indent=1, ensure_ascii=False), encoding='utf-8')
+    thing = work / ('scene.blend' if answer == 'scene' else 'solution.py')
+    reward, solved, gates = None, None, None
+    if thing.is_file():
+        shutil.copy2(thing, out / thing.name)
+        if answer == 'scene':
+            g = check.grade(task, out / thing.name, out / 'grade')
+        else:
+            g = check.grade_script(task, out / thing.name, out / 'grade')
+            gates = g.get('gates_passed')
+        reward, solved = g['reward'], g['solved']
+    info = dict(agent=agent, model=model, answer=answer, seconds=seconds, exit_code=code, timed_out=timed_out,
+                handed_in=thing.is_file(), counts=not found, outside=len(found), reward=reward, solved=solved,
+                gates_passed=gates, work_folder=str(work))
+    (out / 'run.json').write_text(json.dumps(info, indent=1), encoding='utf-8')
+    print(f"finished in {seconds} s (exit {code}{', timed out' if timed_out else ''}); "
+          + (f"reward {reward}{' SOLVED' if solved else ''}" if thing.is_file() else 'nothing handed in'))
+    if found:
+        print(f'THIS RUN DOES NOT COUNT: the record names {len(found)} place(s) outside the solver\'s folder (outside.json)')
+    else:
+        print('the record names nothing outside the solver\'s folder')
+    print(out)
+    return 0

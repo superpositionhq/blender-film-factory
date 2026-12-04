@@ -180,7 +180,11 @@ def fold(item, subs):
     average of its parts' credit (so two parts right out of three earn something). A negative check's error has
     happened when any part says so."""
     hits = [s['hit'] for s in subs]
-    problem = next((f"{s['id']}: {s['problem']}" for s in subs if s.get('problem')), None)
+    problems = [s for s in subs if s.get('problem')]
+    if problems and all(s['problem'] == 'measured nothing' for s in problems):
+        problem = 'measured nothing'            # as for a single measure: nothing to read is "not met", not a fault
+    else:
+        problem = next((f"{s['id']}: {s['problem']}" for s in problems if s['problem'] != 'measured nothing'), None)
     known = [h for h in hits if h is not None]
     if not known:
         return dict(value=[s['value'] for s in subs], hit=None, passed=None, threshold=[s['threshold'] for s in subs],

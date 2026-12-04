@@ -226,6 +226,13 @@ number at the start, for a yes-or-no item, or with `"partial": false` in `expect
 same on every measured item (numbers within 0.004 or 2 %). A failed gate gives reward 0; `grade.json` carries
 `gates` and `reward_before_gates`. The first run's scene is scored as any scene is.
 
+**An isolated attempt.** `solve <task> [--agent claude|codex] [--answer scene|script] [--limit 7200] [--model m]`
+starts the agent's command line headless in a new empty folder outside the film root, holding only the start scene,
+and gives it the instruction word for word plus the hand-in lines. It writes `<task>/solver_runs/<time>-<agent>-<answer>/`:
+`prompt.md`, `record.jsonl`, the answer, `grade/`, `run.json` and `outside.json` (every action in the record that
+names a path under the film root, the task or the film, or searches the whole disk). The agent runs as the same
+user and could reach those files, so a run with anything in `outside.json` is marked `"counts": false`. No Docker.
+
 **Harbor.** `harbor <task> --out <dir> [--answer scene|script|both] [--solution f.py] [--no-verify]` writes one
 Harbor task per way of answering: `instruction.md`, `task.toml`, `environment/`, `data/input_files/`, `solution/`,
 `tests/` (`test.sh`, `rubric.json`, a copy of this checker, the task and both scenes). The script form's solution

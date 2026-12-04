@@ -68,7 +68,8 @@ def how(item):
     else:
         field += AGG.get(m.get('agg', 'first'), '')
     text = PLAIN[m['probe']].format(select=sel_text(m.get('select')), a=sel_text(m.get('a')), b=sel_text(m.get('b')),
-                                    camera=cam, field=field, at=f' reaching `{m["at"]}`' if 'at' in m else '')
+                                    camera=cam, field=field, at=f' reaching `{m["at"]}`' if 'at' in m else '',
+                                    file=m.get('file', ''))
     text = 'Measures ' + text + frames_text(m) + '. '
     if 'gradient' in e:
         g = e['gradient']

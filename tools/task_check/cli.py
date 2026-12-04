@@ -17,6 +17,10 @@
   python tools/task-check.py moved <film> [--thread <name>] [--before <step> --after <step>] [--out <dir>] [--width 320]
                                                              for each direction a person gave: which measurements read
                                                              differently before and after the work (MOVED.md)
+  python tools/task-check.py solve <task> [--agent claude|codex] [--answer scene|script] [--limit 7200] [--model m]
+                                                             one isolated attempt by a fresh headless agent in an empty
+                                                             folder, given the instruction word for word: its record,
+                                                             what it reached outside its folder, and its score
   python tools/task-check.py harbor <task> --out <dir> [--answer scene|script|both] [--solution f.py] [--no-verify]
                                                              the proved task as Harbor tasks: one folder where the solver
                                                              saves the scene, one where it hands in a bpy script
@@ -54,7 +58,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import card, check, cover, harbor, leftovers, moved, separate, spans, tasks
+from . import card, check, cover, harbor, leftovers, moved, separate, solve, spans, tasks
 
 
 def opt(args, name):
@@ -199,6 +203,9 @@ def main(argv=None):
     if cmd == 'moved':
         return moved.run(args[1], out=opt(args, '--out'), thread=opt(args, '--thread'), before=opt(args, '--before'),
                          after=opt(args, '--after'), width=int(opt(args, '--width') or 320), fresh='--fresh' in args)
+    if cmd == 'solve':
+        return solve.run(args[1], agent=opt(args, '--agent'), answer=opt(args, '--answer') or 'scene',
+                         limit=int(opt(args, '--limit') or 7200), model=opt(args, '--model'))
     if cmd == 'harbor':
         return harbor.run(args[1], opt(args, '--out'), answer=opt(args, '--answer') or 'both', solution=opt(args, '--solution'),
                           verify='--no-verify' not in args)
