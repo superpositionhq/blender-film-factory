@@ -242,6 +242,11 @@ what they change there is what a model alone got wrong)_
   they make. Do not plan how to measure the outcomes: that is decided when the tasks are written, from the person's
   verdicts on examples.
 - **Work.** Every step on the thread carries `--direction <row id>` as usual.
+  Once a thread is open, do its steps one after another and nothing else until the person has given their
+  verdict: no step for another subject in between. When other work cannot wait, say so to the person and note it
+  in the step's reason. _(why: a task starts from the film's saved scene just before the thread and ends at the
+  scene just after it. Other work done in between ends up inside the task, and the start then has to be rebuilt by
+  hand, which is where part of the answer was once left inside a start file)_
 - **Ask for the verdict.** When the points are done, show the pictures and ask: better, the same, or worse? Record
   the answer as a `user.direction` row like any other. "Not yet" keeps the thread open: more directions, more steps.
 - **Close.** When the person says it is right, append `task.close`: `--target <thread slug>`

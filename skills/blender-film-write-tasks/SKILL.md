@@ -90,6 +90,22 @@ If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
   `<task>/start_build/` so it replays. Say so in `task.json` (`"start_built": true` in `seed`). _(why: a task about one
   object, cut between two steps seventy apart, swept in another object's finish, the room, the lighting and an effect,
   none of which the instruction asked for)_
+- **Build a start forwards, and prove it holds nothing of the answer.** A `.blend` file keeps data that nothing in
+  the scene uses, so a start made by taking the finished scene and removing things can keep the finished material,
+  shape or animation inside the file, where a solver who lists the file's contents finds it. In order of preference:
+  1. the start is the film's own saved scene at the start step, unchanged (possible whenever no other work lies
+     between the two steps);
+  2. the start is built forwards: from the saved scene at the start step, run the film's later step scripts in
+     order, leaving out every step that belongs to the thread;
+  3. only when later steps cannot run without the thread's steps: the finished scene with the thread's objects put
+     back, and then every stored block nothing uses removed.
+
+  Whichever way, run `python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py leftovers <task>` straight after
+  building it. It must say START CLEAN. Then check what the build script claims: each object it says it put back
+  reads the same as in the film's saved scene at the start step, and everything else reads the same as in the
+  reference. Do both before the instruction is drafted. _(why: one start was built the third way and never checked.
+  The finished material and its animation were still in the file, two objects the script said it had put back had not
+  been, and eight solver runs were made from that file before anyone looked)_
 - **A difference the instruction does not ask for goes to the person.** After the compare, list every object that
   differs between `start.blend` and `reference.blend` and mark each as asked for or not. Do this before the person
   approves the instruction, so the question comes with it. For each difference the instruction does not ask for, there
@@ -347,8 +363,16 @@ thread goes on the skipped list.
 Rules every item meets:
 
 - **It fails on the start for the reason the instruction gives, and passes on the reference.** The checker proves this.
-- **Thresholds come from the two snapshots** (`calibrate`, `start_plus`, `start_times`, or a `gradient` from start to
-  reference), from the person's verdicts on examples (section 6), or from a number the instruction states. Never from a number that only happens to fit the reference.
+- **Every check is pass or fail, and also gives part credit.** The pass mark is a number in `expect`
+  (`{"op": ">=", "value": 0.4}`, or `between` two numbers), placed with the help of the person's verdicts on
+  examples (section 6) or stated by the instruction. Never a number that only happens to fit the reference. A check
+  that does not pass still earns part credit by how close its reading is to the pass mark: nothing at the start's
+  reading, three quarters just short of the pass mark, in steps of a quarter. The checker works this out; no bands
+  are written by hand and none come from the person. A yes-or-no check earns all or nothing. Each graded scene
+  therefore reports, per check, the reading, pass or fail and the credit, and for the task whether it is solved
+  (every required check passes) and its score from 0 to 1. _(why: the person's verdicts say where right begins;
+  how far a wrong answer is from right is a matter of distance, and does not need their opinion)_ Do not use
+  `calibrate` or a `gradient` to the reference: both tie the scale to one solution.
 - **A different good solution passes too** (the second-solution rule). An item picks objects by a name the start
   already has or the instruction gives, or by what they are (`"new": true`, a type, a place). Never by a name, a material
   name, a modifier or a keyframe count that only the reference has. Measure what the viewer gets (the cup stands on

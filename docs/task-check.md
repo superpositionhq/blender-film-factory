@@ -206,6 +206,15 @@ worse than everything called right. Exit code 0 when every note is seen, 3 when 
 `reward = max(0, (weight earned by positive items + weight lost to negative items) / all positive weight)`, from 0
 to 1. **Solved**: every required positive item fully met and no required negative item tripped.
 
+**Pass or fail, and part credit.** A measured positive item passes or not against its pass mark. One that does not
+pass earns part credit by distance: 0 at the start's reading, rising to 0.75 just short of the pass mark, rounded
+down to a quarter (past the far end of a `between`, credit falls by the same scale). No part credit without a
+number at the start, for a yes-or-no item, or with `"partial": false` in `expect`. `grade.json` gives each item's
+`value`, `passed` and `hit` (the credit).
+
+`leftovers <task>` lists what `start.blend` stores that nothing in its scene uses, and which of those the reference
+also stores (part of the answer left in the file). It exits 2 unless the start is clean.
+
 `check` says **VALID** when the task file is in order, rule 2 holds, the start earns exactly 0, and the reference
 solves the task; **NEEDS JUDGE** when only judge answers are missing; **INVALID** with one line per problem
 otherwise. `grade` writes `grade.json` (every item's value) and, when no judge is waiting, `reward.json`:
