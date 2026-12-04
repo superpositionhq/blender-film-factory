@@ -32,8 +32,9 @@ A span is a task when:
 4. **it can be checked**: at least three checks can be written for it, counting the checks on what must stay
    (section 5). A span nothing can measure goes on the skipped list (section 8).
 
-**Both ends are real saved scenes.** Never cut a subject out of the middle of other work and build a start for
-it by hand when a span with real ends exists.
+**Both ends are scenes the film made.** The reference is always a scene the film saved. The start is a scene the
+film saved, or one built forwards from the film's own step scripts (below). Never a start made by taking the
+finished scene and putting things back.
 
 **Too small, or tangled with a neighbour: widen the span.** When a run of steps is too small alone, or two runs
 cannot be judged apart (one changes how the other looks), move the start earlier or the reference later until the
@@ -41,8 +42,19 @@ span takes in the neighbouring runs. Everything the person directed inside the w
 and the instruction and the checks cover all of it. Widen only as far as needed: a span that takes in ten unrelated
 directions is hard to check and hard to judge.
 
-**The same subject, raised again later, is another span.** A flame fixed at one review and criticised again at the
-next gives two candidate spans, each with its own start. Join them only by widening over everything between them.
+**The same subject, raised again later: join its runs.** A subject fixed at one review and criticised again at
+the next has several runs with other work between them. Each run alone is a candidate, but a late run starts from a
+scene where most of the subject's work is already done, and a task whose reference is close to its start is too
+easy to be worth writing. Prefer the joined task: everything the person directed on that subject, across all its
+runs, from before the first to the accepted last. Its start cannot be a saved scene, so it is built forwards
+(section 3): the film's own step scripts run in order up to the reference step, with every step of the subject's
+runs left out. That gives the scene as it would stand had nothing been done on the subject, and it can hold
+nothing of the answer, because the steps that made the answer never ran. If the film does not build without those
+steps (a later step needs one of them), fall back to the single runs or to a wider span.
+
+**A task whose reference is close to its start is too easy.** Before writing a task, look at the start and the
+reference side by side. If most of what makes the reference right is already in the start, join more of the
+subject's runs or drop the span.
 
 **Spans may overlap; outcomes may not.** Two tasks may share steps. No two tasks check the same outcome.
 
@@ -107,9 +119,15 @@ If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
 - **The start is the film's own saved scene, and it is proved to hold nothing of the answer.** A `.blend` file
   keeps data that nothing in the scene uses, so a start made by taking the finished scene and removing things can
   keep the finished material, shape or animation inside the file, where a solver who lists the file's contents
-  finds it. So the start is the scene the film saved at the start step, unchanged. A start is built by hand only
-  when the person asks for a span the film has no clean ends for, and then forwards: from the saved scene at the
-  start step, running the film's later step scripts in order and leaving out the span's own.
+  finds it. So the start is the scene the film saved at the start step, unchanged, or, for a task that joins
+  several runs of one subject (section 1), a scene built forwards:
+
+  ```
+  python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py snapshot <BFF_ROOT>/films/<slug> <task name> --reference <step> --leave-out <the subject's steps, e.g. 85-88,109-110>
+  ```
+
+  It runs the film's step scripts in order up to the reference step without the steps named, and keeps the two
+  lists in `start_build/`. It stops if the film does not build without them.
 
   Whichever way, run `python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py leftovers <task>` straight after
   making it. It must say START CLEAN (a film's own saved scene can hold unused data too). For a built start, also

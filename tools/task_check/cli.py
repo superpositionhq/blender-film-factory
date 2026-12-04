@@ -28,6 +28,10 @@
   python tools/task-check.py decide <dir> N01=yes N02=no:<comment> ...
                                                              the owner's yes or no on each note of a sheet
                                                              (decisions.json): which new fields stay, which go
+  python tools/task-check.py snapshot <film> <task name> --reference <step> --leave-out 85-88,109-110
+                                                             the same reference, and a start built forwards: the
+                                                             film's step scripts up to the reference step, run in
+                                                             order without the steps left out
   python tools/task-check.py snapshot <film> <task name> --start <step> --reference <step>
                                                              copy the two step checkpoints into
                                                              <root>/tasks/<film slug>/<name>/ (beside films/, never in
@@ -60,12 +64,61 @@ def write_card(task, result):
     (task['_dir'] / 'CARD.md').write_text(card.render(task, result), encoding='utf-8')
 
 
-def snapshot(film, name, start, reference):
+def steps_of(text):
+    """'85-88,109,133-134' -> {85, 86, 87, 88, 109, 133, 134}"""
+    out = set()
+    for part in str(text).split(','):
+        a, _, b = part.strip().partition('-')
+        out.update(range(int(a), int(b or a) + 1))
+    return out
+
+
+def built_start(film, out, reference, leave_out):
+    """start.blend built forwards: the film's step scripts run in order from an empty file up to the reference step,
+    without the steps left out. The film is copied first and only the copy is used."""
+    import re
+    import tempfile
+    exe = check.bffroot.blender()
+    skip = steps_of(leave_out)
+    with tempfile.TemporaryDirectory(prefix='task-start-') as tmp:
+        copy = Path(tmp) / film.name
+        shutil.copytree(film, copy, ignore=shutil.ignore_patterns('.git', '.local', 'out', 'steps', '*.blend', '*.blend1'))
+        kept, left = [], []
+        for line in (film / 'build' / 'order.txt').read_text(encoding='utf-8').splitlines():
+            m = re.match(r'build/(\d+)_', line.strip())
+            if not m or int(m.group(1)) > int(reference):
+                continue
+            (left if int(m.group(1)) in skip else kept).append(line.strip())
+        (copy / 'build' / 'order.txt').write_text('\n'.join(kept) + '\n', encoding='utf-8')
+        raw = Path(tmp) / 'start_raw.blend'
+        r = subprocess.run([exe, '-b', '--factory-startup', '--python-exit-code', '1', '--python',
+                            str(check.REPO / 'tools' / 'blender' / 'replay.py'), '--', str(copy), str(raw)],
+                           capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if r.returncode or not raw.is_file():
+            sys.exit('the film does not build without those steps (a later step needs one of them):\n' + (r.stdout + r.stderr)[-1500:])
+        dest = out / 'start.blend'
+        expr = ('import bpy\n'
+                'try:\n bpy.ops.file.pack_all()\nexcept Exception as e:\n print("pack:", e)\n'
+                f'bpy.ops.wm.save_as_mainfile(filepath={str(dest)!r}, copy=True, compress=True, relative_remap=True)\n')
+        r = subprocess.run([exe, '-b', str(raw), '--python-expr', expr], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if not dest.is_file():
+            sys.exit(f'could not write {dest}:\n' + (r.stdout + r.stderr)[-800:])
+    build = out / 'start_build'
+    build.mkdir(exist_ok=True)
+    (build / 'steps_run.txt').write_text('\n'.join(kept) + '\n', encoding='utf-8')
+    (build / 'steps_left_out.txt').write_text('\n'.join(left) + '\n', encoding='utf-8')
+    print(f'start: built forwards from {len(kept)} step scripts, {len(left)} left out -> {dest}')
+
+
+def snapshot(film, name, start, reference, leave_out=None):
     film = Path(film).resolve()
     exe = check.bffroot.blender()
     out = film.parent.parent / 'tasks' / film.name / name          # <root>/tasks/<slug>/<name>: never inside the film
     out.mkdir(parents=True, exist_ok=True)
-    for label, step in (('start', start), ('reference', reference)):
+    if leave_out:
+        built_start(film, out, reference, leave_out)
+        start = None
+    for label, step in ([] if start is None else [('start', start)]) + [('reference', reference)]:
         hits = sorted((film / '.local' / 'checkpoints').glob(f'{int(step):04d}-*.blend'))
         if not hits:
             sys.exit(f'no checkpoint for step {step} in {film / ".local" / "checkpoints"} (tools/replay.py --keep rebuilds them)')
@@ -146,7 +199,7 @@ def main(argv=None):
     if cmd == 'separate':
         return separate.run(args[1], width=int(opt(args, '--width') or 320), fresh='--fresh' in args, shared='--shared' in args)
     if cmd == 'snapshot':
-        snapshot(args[1], args[2], opt(args, '--start'), opt(args, '--reference'))
+        snapshot(args[1], args[2], opt(args, '--start'), opt(args, '--reference'), opt(args, '--leave-out'))
         return 0
     task = tasks.load(args[1])
     if cmd == 'validate':
