@@ -463,8 +463,11 @@ each its own item. Negative items name an error that would spoil the result, abo
 what the instruction said to keep.
 
 **How a task is scored is the same for every task, and is not decided in the session.** The score is the weight
-earned by the checks that pass, plus part credit for those that nearly pass, less the weight of any error, over
-all the positive weight. A task is solved at a score of 0.9 or more. The weights follow the table below. A session
+earned by the checks that pass, plus part credit for the +7 and +3 checks that nearly pass, less the weight of any
+error, over all the positive weight. A main check (+10) earns all of its weight or none. A task is solved when its
+score is 0.9 or more, every main check passes, and nothing that had to stay was changed (no error of -7).
+_(why the last two: a flame that failed three checks, two of them main ones, scored 0.93 on the weighted sum alone,
+and the person had turned it down)_ The weights follow the table below. A session
 writes the checks, their measuring code and their pass marks, and nothing else about scoring; the person is never
 asked about any of it.
 
@@ -478,6 +481,14 @@ that every task is weighted the same way and a score means the same thing from o
 | +3 | a qualifier on something already checked (how tight, at what angle, how even), and anything on a secondary object |
 | -7 | something the instruction said to keep was changed |
 | -3 | a lesser fault the fix tends to bring with it |
+
+**One sentence of the instruction is one check.** Do not split a sentence so that one half becomes its own check.
+"Mostly blue, with some parts reddish" is one check with two parts (how much is blue, how much is reddish), and it
+takes that sentence's weight. This matters most when the start already meets half of a sentence: split, that half
+could only be scored as a small penalty, and a result that got the other half badly wrong would lose almost
+nothing. _(why: "mostly blue" was split off, the start's pale flame already passed it, so it became a 3-point
+penalty, and an all-orange flame scored 0.93)_ A check that still cannot be a positive one, because the start
+passes the whole of its sentence, becomes a penalty of the same size as its row in the table (a +7 becomes -7).
 
 When two checks could both be the main thing of one direction, the one a viewer would notice first at a glance
 takes +10 and the other +7. Write beside each check in `checks.md` which row of this table it falls under. _(why:
@@ -496,7 +507,7 @@ span goes on the skipped list.
 Rules every item meets:
 
 - **It fails on the start for the reason the instruction gives, and passes on the reference.** The checker proves this.
-- **Every check is pass or fail, and also gives part credit.** The pass mark is a number in `expect`
+- **Every check is pass or fail, and the +7 and +3 checks also give part credit.** The pass mark is a number in `expect`
   (`{"op": ">=", "value": 0.4}`, or `between` two numbers), placed with the help of the person's verdicts on
   examples (section 6) or stated by the instruction. Never a number that only happens to fit the reference. A check
   that does not pass still earns part credit by how close its reading is to the pass mark: nothing at the start's

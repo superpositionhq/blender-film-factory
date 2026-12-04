@@ -154,7 +154,7 @@ def rubric(task, mode, limit):
             reading=m.get('field') if len(subs) == 1 else [s['measure'].get('field') for s in subs],
             pass_mark={k: v for k, v in e.items()} if len(subs) == 1 else [s['expect'] for s in subs],
             parts=len(subs),
-            part_credit=('none: it passes or it does not' if i['weight'] < 0 or e.get('op') in ('true', 'false', 'changed', 'unchanged', 'in', 'contains', '==', '!=') or e.get('partial') is False
+            part_credit=('none: it passes or it does not' if i['weight'] < 0 or i['weight'] >= 10 or e.get('op') in ('true', 'false', 'changed', 'unchanged', 'in', 'contains', '==', '!=') or e.get('partial') is False
                          else 'by distance: 0 at the start scene\'s reading, rising in quarters to 0.75 just short of the pass mark')))
     gates = [] if mode == 'scene' else [
         dict(id='G1', requirement=f'/app/out/solution.py exists and runs on a fresh copy of the start scene without an error within {limit} s'),
@@ -163,7 +163,7 @@ def rubric(task, mode, limit):
                 score_formula=('0 when a gate fails; else ' if gates else '') +
                 'max(0, (weight earned by positive items + weight lost to penalties) / all positive weight)',
                 pass_threshold=float(task.get('pass_threshold', 0.9)),
-                solved='the score is at or above the pass threshold',
+                solved='the score is at or above the pass threshold, every item of weight 10 passes, and no penalty of -7 or worse is tripped',
                 gates=gates, items=items)
 
 

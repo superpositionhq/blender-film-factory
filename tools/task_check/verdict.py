@@ -191,7 +191,7 @@ def fold(item, subs):
                     problem=problem, parts=subs)
     if item['weight'] > 0:
         passed = all(s.get('passed') for s in subs)
-        hit = 1.0 if passed else round(sum(h or 0.0 for h in hits) / len(hits), 4)
+        hit = 1.0 if passed else (0.0 if item['weight'] >= MAIN else round(sum(h or 0.0 for h in hits) / len(hits), 4))
         if not passed:
             hit = min(hit, 0.9999)
     else:
@@ -220,27 +220,34 @@ def score_item(item, value, start=None, ref=None, answer=None):
     holds, thr, problem = compare(value, expect, start, ref)
     if holds is None:
         return dict(value=value, hit=None, passed=None, threshold=thr, problem=problem)
-    hit = 1.0 if holds else (partial(value, expect, thr, start) if item['weight'] > 0 else 0.0)
+    # part credit by distance, except on a main check (+10): the thing a direction asked for is done or it is not
+    hit = 1.0 if holds else (partial(value, expect, thr, start) if 0 < item['weight'] < MAIN else 0.0)
     return dict(value=value, hit=hit, passed=bool(holds), threshold=thr, problem=problem)
 
 
 PASS_THRESHOLD = 0.9
+MAIN = 10          # the weight of a main check: no part credit, and it must pass for a task to be solved
+KEEP = -7          # an error of this size or worse (something that had to stay was changed) rules out "solved"
 
 
 def reward(items, scored, threshold=PASS_THRESHOLD):
     """max(0, (earned positive weight + negative weight that was hit) / all positive weight), 0..1.
     An item that could not be measured counts as not met (positive) or not happened (negative).
-    Returns (reward, solved, pending): solved = the reward is at or above the pass threshold (0.9 unless the task
-    sets "pass_threshold"); pending = ids of judge items nobody has answered yet."""
+    Returns (reward, solved, pending). solved = the reward is at or above the pass threshold (0.9 unless the task
+    sets "pass_threshold"), every main check (+10) passes, and no error of -7 or worse has happened.
+    pending = ids of judge items nobody has answered yet."""
     pos = sum(i['weight'] for i in items if i['weight'] > 0)
-    total, pending = 0.0, []
+    total, pending, blocked = 0.0, [], False
     for i in items:
         s = scored[i['id']]
         if s['problem'] == 'not judged':
             pending.append(i['id'])
-        total += (s['hit'] or 0.0) * i['weight']
+        hit = s['hit'] or 0.0
+        total += hit * i['weight']
+        if (i['weight'] >= MAIN and hit < 1.0) or (i['weight'] <= KEEP and hit > 0.0):
+            blocked = True
     value = round(max(0.0, total / pos), 4) if pos else 0.0
-    return value, value >= threshold - 1e-9 and not pending, pending
+    return value, value >= threshold - 1e-9 and not blocked and not pending, pending
 
 
 def validity(items, start_scored, ref_scored):
