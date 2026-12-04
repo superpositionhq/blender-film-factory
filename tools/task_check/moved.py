@@ -106,12 +106,14 @@ def measure(film, step, out, width, fresh=False):
     return measure_scene(hits[0], out / 'steps' / f'{step:04d}', width, film, fresh)
 
 
-def measure_scene(blend, work, width, cwd, fresh=False, keep=False, extra=None, task_dir=None, shared=True):
+def measure_scene(blend, work, width, cwd, fresh=False, keep=False, extra=None, task_dir=None, shared=True, exclude=None):
     """The rows of every sweep query for one saved scene (kept in <work>/probe.json). The scene is only read."""
     saved = work / 'probe.json'
     spec = {'queries': (queries(width) if shared else []) + list(extra or [])}
     if task_dir:
         spec['task_dir'] = str(task_dir)
+    if exclude is not None:                                   # the start's object names: what "new" is measured against
+        spec['exclude'] = exclude
     text = json.dumps(spec, indent=1)
     asked = work / 'queries.json'
     if saved.is_file() and not fresh and asked.is_file() and asked.read_text(encoding='utf-8') == text:

@@ -149,12 +149,20 @@ def run(task, width=320, fresh=False, limit=60, shared=False):
     for q in extra:
         q['version'] = stamp[q['file'].split('/')[1]]
     print(f"  {len(own)} measurement(s) of the task's own" + (' and the shared readings' if shared or not extra else ''), flush=True)
+    # the start is measured first: its object names are what "new since the start" means for every other scene,
+    # exactly as `check` and `grade` pass them
+    rows.sort(key=lambda r: r['name'] != 'start')
+    start_objects = None
     for r in rows:
         if not r['blend'].is_file():
             raise SystemExit(f"{r['blend']} is missing")
         print(f"  measuring {r['name']}", flush=True)
-        flats[r['name']] = moved.flatten(moved.measure_scene(r['blend'], work / r['name'], width, task, fresh,
-                                                               extra=extra, task_dir=task, shared=shared or not extra))
+        probe = moved.measure_scene(r['blend'], work / r['name'], width, task, fresh, extra=extra, task_dir=task,
+                                    shared=shared or not extra,
+                                    exclude='self' if r['name'] == 'start' else start_objects)
+        if r['name'] == 'start':
+            start_objects = probe['objects']
+        flats[r['name']] = moved.flatten(probe)
     fields = table(rows, flats)
     listing = [dict(name=r['name'], accepted=r['accepted'], base=r['base'], quality=r['quality']) for r in rows]
     out = task / 'examples'
