@@ -345,7 +345,7 @@ viewer's words. One line per check:
 - what counts as passing and what counts as failing, in words, with no number, no measurement and no object the
   solver would have to name;
 - the sentence of the instruction it comes from;
-- its weight (+10, +7, +3, or a negative for an error that would spoil the result).
+- its weight, from the table of weights below, and which row it falls under.
 
 Write it from the instruction alone. Do not open the reference to write it. Then check the list three ways before
 anything is built:
@@ -359,7 +359,7 @@ anything is built:
 
 Settle the list with the person by direct questions ("How to ask the person"), never by handing them the list to
 approve. Ask only where there is something to decide: a check that follows from their words without being said in
-them, how much one thing matters against another when that is not obvious, and anything the reader flagged. A check
+them, and anything the reader flagged. Never ask them about weights or about how the score is made up. A check
 that is one of their own sentences turned round needs no question. _(why: a person can read "the lamp is seen to swing, and comes to rest by the end of
 the shot" and say whether that is what they asked for; they cannot read a field name and a threshold. A missing or
 wrong check costs a sentence to fix here and a round of examples to fix later)_
@@ -430,9 +430,24 @@ its line in `checks.md` becomes the item's `description`. Three things can happe
   `cannot_measure` line (section 8).
 
 **One required measured point per outcome the span settled, at least 3.** Go through the instruction ask by ask and give
-each its own item. Weights: +10 for what decides whether the task is done (at least two), +7 for what a good answer
-also has, +3 for finish. Negative items (-3, -7, -10) name an error that would spoil the result, above all changing
+each its own item. Negative items name an error that would spoil the result, above all changing
 what the instruction said to keep.
+
+**Weights are set by rule, never by asking the person.** They follow from the shape of what the person said, so
+that every task is weighted the same way and a score means the same thing from one task to the next:
+
+| weight | the check is |
+|---|---|
+| +10 | the main thing one of the person's directions asked for: for each direction, the one change without which nobody would say it had been done. One per direction, at least two in a task |
+| +7 | anything else the person said in so many words about the main subject |
+| +3 | a qualifier on something already checked (how tight, at what angle, how even), and anything on a secondary object |
+| -7 | something the instruction said to keep was changed |
+| -3 | a lesser fault the fix tends to bring with it |
+
+When two checks could both be the main thing of one direction, the one a viewer would notice first at a glance
+takes +10 and the other +7. Write beside each check in `checks.md` which row of this table it falls under. _(why:
+a person asked "which four matter most?" has no way to know what the answer will do to a score; and weights chosen
+task by task make one task's 0.7 mean something different from another's)_
 
 **Measure; never ask a picture judge about taste (rule).** A point about how something looks is scored by a
 measurement of the scene or of the rendered frame, with its threshold taken from this film's own start and reference.
