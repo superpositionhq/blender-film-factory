@@ -179,7 +179,9 @@ is not steadier than that). `contact` is left out (every pair of objects is too 
 python tools/task-check.py separate <task> [--width 320] [--fresh] [--shared]
 ```
 
-Reads `<task>/examples/examples.jsonl`. Every example with a `verdict` (`"yes"` or `"no"`) and a `.blend` beside the
+Reads `<task>/examples/examples.jsonl`. A rejected example may carry `"fails": [<check numbers>]`, the checks its
+reasons name: with an empty list it is read as accepted (it was turned down only for things nothing scores), and the
+report shows the list so that its readings are taken as rejected for those checks alone. Every example with a `verdict` (`"yes"` or `"no"`) and a `.blend` beside the
 list is measured with every file in the task's `measures/` folder (and, with `--shared` or when the task has none, the sweep `moved` uses), as are `start.blend` (rejected) and `reference.blend` (accepted).
 For each measurement it gives the range over the accepted examples and the rejected examples that read outside it.
 A measurement is a **candidate** for a scoring point when every accepted example has it, they come from at least two

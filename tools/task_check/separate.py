@@ -28,8 +28,8 @@ def examples(task):
     if (ex / 'kept_out.json').is_file():
         k = json.loads((ex / 'kept_out.json').read_text(encoding='utf-8'))
         kept = [k.get('name')] if isinstance(k, dict) else list(k)
-    rows = [dict(name='start', blend=d / 'start.blend', accepted=False, base='start', quality='the start', words=''),
-            dict(name='reference', blend=d / 'reference.blend', accepted=True, base='reference', quality='the reference', words='')]
+    rows = [dict(name='start', blend=d / 'start.blend', accepted=False, base='start', quality='the start', words='', fails=None),
+            dict(name='reference', blend=d / 'reference.blend', accepted=True, base='reference', quality='the reference', words='', fails=None)]
     skipped = []
     listing = ex / 'examples.jsonl'
     for line in (listing.read_text(encoding='utf-8').splitlines() if listing.is_file() else []):
@@ -46,8 +46,12 @@ def examples(task):
         elif not (ex / f"{e['name']}.blend").is_file():
             skipped.append((e['name'], 'no .blend'))
         else:
-            rows.append(dict(name=e['name'], blend=ex / f"{e['name']}.blend", accepted=v in YES, base=base,
-                             quality=e.get('quality') or '', words=e.get('words') or e.get('comment') or ''))
+            fails = e.get('fails')
+            # a clip turned down only for reasons that score nothing is, for the checks, an accepted clip
+            accepted = v in YES or (isinstance(fails, list) and not fails)
+            rows.append(dict(name=e['name'], blend=ex / f"{e['name']}.blend", accepted=accepted, base=base,
+                             quality=e.get('quality') or '', words=e.get('words') or e.get('comment') or '',
+                             fails=fails if v in NO else None))
     return rows, skipped
 
 
@@ -118,10 +122,13 @@ def report(task, rows, skipped, fields, limit):
     out += ['', '## Each rejected example', '',
             'The candidates that read it outside the accepted range. A rejected example with none is one nothing '
             'measures yet: a new measurement, or a `cannot_measure` line.', '',
-            '| Example | Quality | The person said | Candidates that catch it |', '|---|---|---|---|']
+            'A rejection counts only against the checks its reasons name ("fails" in examples.jsonl): for any other '
+            'check, read that example as accepted, whatever this table says of it.', '',
+            '| Example | Quality | The person said | Checks its reasons name | Candidates that catch it |', '|---|---|---|---|---|']
     for r in rej:
         hits = [f"{m['where']} `{m['field']}`" for m in cand if r['name'] in m['rejected_outside']]
-        out.append(f"| {r['name']} | {r['quality']} | {r['words']} | "
+        named = 'not recorded' if r.get('fails') is None else ', '.join(str(x) for x in r['fails'])
+        out.append(f"| {r['name']} | {r['quality']} | {r['words']} | {named if r['name'] != 'start' else 'all'} | "
                    f"{'**none**' if not hits else str(len(hits)) + ': ' + '; '.join(hits[:3]) + (' ...' if len(hits) > 3 else '')} |")
     one = [m for m in fields if not m['candidate']]
     if one:

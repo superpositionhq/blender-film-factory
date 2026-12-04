@@ -430,9 +430,9 @@ Phases A and B (section 6) then show how far each check stretches. In phase C ea
 its line in `checks.md` becomes the item's `description`. Three things can happen to the list after the verdicts:
 
 - the person rejects an example for a reason one of the checks covers: that verdict places the check's pass mark;
-- the person rejects an example for a reason no check covers: that is not a new point. Either the instruction is
-  missing something the person wants (only the person changes the ask, section 11) or the reason is a preference the
-  instruction does not state, and then nothing may score it;
+- the person rejects an example for a reason no check covers: on the first clips (phase A) it is added to the
+  instruction and gets a check; on any later clip it is written down and nothing scores it (section 6, "New reasons
+  from the first clips");
 - no measurement can tell the accepted examples from the rejected ones for a check: a new measurement, or a
   `cannot_measure` line (section 8).
 
@@ -518,8 +518,9 @@ their verdicts: phases A and B before any point exists, phase D against the firs
 the instruction, already approved, says what was asked. The examples exist to get the checks right: to find the
 other results that are as good as the reference, so that the checks pass them too, and the results that are not,
 so that the checks fail them. When you show the person an example, the question is "is this as good as the
-finished version, for what you asked?", and their answer changes the checks. It changes the instruction only when
-it shows the instruction says something the reference does not show, and then under the reference read (section 4).
+finished version, for what you asked?", and their answer changes the checks. It changes the instruction in two
+cases only: when it shows the instruction says something the reference does not show (the reference read,
+section 4), and once, after the first clips, when it names something the instruction never said (below).
 
 **How an example is made and shown.** Build it by script from the reference (or the start), save it as
 `<task>/examples/<name>.blend`, and add one line to `<task>/examples/examples.jsonl`:
@@ -552,6 +553,35 @@ solutions the person accepts.
 
 _(why first: three clips cost the person a few minutes, and they decide whether the rest is worth building. A
 task with one acceptable solution is found here, before thirty examples are made round it)_
+
+**New reasons from the first clips: one window, then the instruction is frozen.** The first time a person sees
+other attempts at what they asked for, they name things they never said, because until then they had only seen
+their own result. This is the one moment the instruction may gain something from a verdict, and it comes before any
+pass mark exists, so it costs a sentence, a check in words and its measuring code, and nothing is redone.
+
+- Go through each reason the person gave for turning a clip down. One that a check already covers needs nothing.
+- One that no check covers is a requirement that was missing: they turned a result down for it. Add it to the
+  instruction in their own words, as one sentence, when the finished version shows what they asked for (they found
+  the gaps too big, and the finished version has none). Then run the instruction check on that sentence, add its
+  check to `checks.md` with its weight from the table, and write its measuring code. Tell the person in a line or
+  two what was added. Do not ask them whether each reason is a requirement or a preference, how much it matters, or
+  whether they are sure: their reaction to what they saw is the answer.
+- One that the finished version does not satisfy either (they said "too bright" of a clip, and the finished version
+  is as bright) cannot be asked for. Write it down in `<task>/changes.md` and score nothing for it.
+- If a remark cannot be read (a sentence that stops, a word that could mean two things), ask them to finish it:
+  one plain question about that clip.
+
+**After this window the instruction is frozen.** In phases B, D and E a new reason outside the instruction is
+written down in `<task>/changes.md` and changes nothing. The exception is phase F, and only as its table says.
+_(why one window: a person notices more every time they look. If every remark reopens the instruction it never
+settles, and it grows, remark by remark, into a description of the finished version)_
+
+**A rejection counts only against the checks its reasons name.** When the person turns a clip down, record which
+checks their reasons point at (`"fails": [<check numbers>]` in its line of `examples.jsonl`). For every other
+check that clip counts as acceptable, and its readings sit on the accepted side when pass marks are set. A clip
+turned down only for reasons that score nothing is, for the checks, an accepted clip. _(why: a clip rejected for
+its colour was otherwise a good flame. Treating its "no" as a no on every check would pull the pass marks for
+movement and shape toward the one flame that was accepted)_
 
 **Phase B. Each quality pushed past both ends, round every base.** This is not replaced by phase A: phase A says
 which solutions are right, phase B says where each quality stops being right. Split each outcome into its separate
@@ -618,10 +648,10 @@ rejecting everything scores nine of ten)_
 accepted and the rejected counts separately. A set of points that passes no accepted example it was not written
 from has not been shown to work, whatever its total.
 
-**Setting points from the verdicts.** Every point must pass every example the person accepted and fail every example
-they rejected for the outcome it scores. Its threshold sits between the closest accepted and the closest rejected
+**Setting points from the verdicts.** Every point must pass every example the person accepted, and every rejected
+example whose reasons do not name it, and fail every example they rejected for the outcome it scores. Its threshold sits between the closest accepted and the closest rejected
 example on that quality; setting it there is not easing the task (section 5), widening it past a rejected example
-is. A rejection that no point explains is a missing point, or a `cannot_measure` line.
+is. A rejection in the first clips that no point explains is a missing sentence and a missing point (above); a later one is written down and scores nothing.
 
 ### When a test and a verdict disagree: what to change, in order
 
