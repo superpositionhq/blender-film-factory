@@ -165,7 +165,7 @@ person has approved it, change it only in the order of section 6 ("When a test a
 the fix has seen the answer, and fills in details from it that the person never asked for: a rewrite of an
 instruction by an agent that had seen the reference added a distance and a kind of movement, both read off the
 reference)_ The instruction is written by a session that can see the answer, so every sentence of it names
-its source in the person's own words (below), and the person approves it before any example is built.
+its source in the person's own words (below), and it is settled with the person before any example is built.
 
 - **Only what a viewer sees.** What is wrong or missing in the picture or the motion, item by item, then what is
   wanted. No cause, no place to look, no setting, modifier, node or value, unless the person's direction itself
@@ -231,6 +231,13 @@ have to learn any of it to answer. Every question put to them, here and anywhere
 - **Ask only what changes what you will write.** If both answers lead to the same instruction, do not ask. Where the
   record already answers it, do not ask.
 - **Number the questions** so they can answer "1 yes, 2 only the right one, 3 nothing to add".
+- **Never ask them to approve a document.** Not the instruction, not the list of checks, not a table of sources.
+  Nobody can read a page of careful sentences and say whether it is right; they can answer a question. So the
+  person's approval is their answers. Find every place in the document where they have a real decision (something
+  they did not say in so many words, something you changed from their words, something a reader flagged) and ask
+  those as direct questions. When every question is answered and the readers find nothing more, the document is
+  settled: tell them so in one or two lines, say where the file is if they want to read it, and go on. If there is
+  nothing to ask, ask nothing.
 
 _(why: a person was sent five questions headed "Scope", "What must stay", "Grounds for rejection", "Five phrases"
 and "Meeting the kettle". Each was a fair thing to settle, and none could be answered without knowing what the
@@ -242,8 +249,8 @@ and shots, drafts the keep list from the scene, adds the closing delivery lines,
 **The session never adds** an outcome, a quality word, a quantity or a scope. Every sentence under "what is wanted"
 and every line of the keep list names its source in `<task>/instruction_check/sources.md`: the direction row it
 comes from and the person's words there, or the answer to one of the questions above. A sentence with no source is
-taken out, or put to the person as a question. Show the person the instruction beside that list when they approve
-it, so they approve each sentence against their own words and not a finished page.
+taken out, or put to the person as a question. The list is kept for whoever reviews the task later; it is not
+shown to the person for approval ("How to ask the person").
 
 ### Check the instruction before anything else is built
 
@@ -282,8 +289,10 @@ sure an artist acting in good faith on the plain word still passes. _(why: asked
 session offered the person four sentences to confirm, each a description of how the reference moves. Confirmed,
 they would have turned the instruction into a description of one solution)_ A reader always finds some loose word, so do not
 wait for a reader that finds nothing at all. _(why: the first reader of one instruction returned 43 findings, most of
-them words every reading of which would look right)_ Keep each reader's report in `<task>/instruction_check/`. The person approves the instruction
-before anything else is built, and again after every change made under section 6's order.
+them words every reading of which would look right)_ Keep each reader's report in `<task>/instruction_check/`. The instruction is settled
+when the person has answered every question about it and a fresh reader finds nothing of kinds 1, 2 and 5 ("How to
+ask the person": they are never asked to approve the page). A change made later under section 6's order is put to
+them as a question about that change.
 
 ### Read the instruction against the reference
 
@@ -314,9 +323,9 @@ the session for that task ("The mechanics" below).
 **Order of work (rule).** Every task is written in this order, and no stage starts before the one above it is
 settled:
 
-1. **The instruction** (section 4), approved by the person.
-2. **The checks in words**: what is scored, one plain sentence each, written from the instruction and approved by
-   the person. No measurement and no number.
+1. **The instruction** (section 4), settled with the person.
+2. **The checks in words**: what is scored, one plain sentence each, written from the instruction and settled
+   with the person. No measurement and no number.
 3. **The mechanics**: for each check, what is measured. No pass mark yet.
 4. **The pass marks**: from the person's verdicts on examples (section 6, phases A to E).
 5. **Solver runs**: only now are other agents run on the finished task, and what they hand back, with the person's
@@ -329,7 +338,7 @@ mark set before anyone has seen another way of building it fits the reference al
 
 ### The checks in words, before any measurement
 
-Once the person has approved the instruction, write `<task>/checks.md`: the list of what will be checked, in a
+Once the instruction is settled, write `<task>/checks.md`: the list of what will be checked, in a
 viewer's words. One line per check:
 
 - what a reviewer would look at, and in which shot;
@@ -348,14 +357,17 @@ anything is built:
    could a result that plainly does what the instruction says fail this? could a result that plainly does not do it
    pass this? Either answer "yes" is a rewrite of the check.
 
-The person approves the list. _(why: a person can read "the lamp is seen to swing, and comes to rest by the end of
+Settle the list with the person by direct questions ("How to ask the person"), never by handing them the list to
+approve. Ask only where there is something to decide: a check that follows from their words without being said in
+them, how much one thing matters against another when that is not obvious, and anything the reader flagged. A check
+that is one of their own sentences turned round needs no question. _(why: a person can read "the lamp is seen to swing, and comes to rest by the end of
 the shot" and say whether that is what they asked for; they cannot read a field name and a threshold. A missing or
 wrong check costs a sentence to fix here and a round of examples to fix later)_
 
 ### The mechanics: the measuring code for each check
 
 **Each task carries its own measuring code, written in this session for that task.** There is no fixed list of
-things that can be measured. Once the person has approved `checks.md`, write, for each check, the code that reads
+things that can be measured. Once `checks.md` is settled, write, for each check, the code that reads
 what its sentence says, in `<task>/measures/<name>.py`:
 
 ```python
