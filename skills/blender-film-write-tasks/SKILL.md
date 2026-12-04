@@ -763,14 +763,39 @@ session, before any other model is tried, and it needs no key the session does n
   root, the task or the film, and every search of the whole disk. **A run with anything in it does not count**:
   say so to the person and run again. The run that decides is repeated later in the task's container, where the
   solver can reach nothing but the instruction and the start scene.
-- When it has finished, **read its whole record**, step by step, before looking at its score:
-  - where did it hesitate, guess or go back? Each such place is a sentence of the instruction to look at;
-  - what did it believe it had been asked for? Write that down in a few lines and compare it with the checks.
-- Grade the result, show the person its clip with the film's own among it, unmarked, and read each failed check
-  with the table below.
-- A check that failed although the solver did what the instruction says, or a sentence the solver could not have
-  understood as the person meant it, is corrected now, and F1 is run again with a new agent. Go on to F2 when a run
-  brings nothing to correct.
+- When it has finished, **read its whole record**, step by step, before looking at its score, and write what you
+  find to `<task>/solver_runs/<run>/fairness.md`:
+  1. **What it took the task to be.** In a few lines, what the solver believed it had been asked for, from what it
+     wrote and did. Set that beside the instruction: anything it left out, anything it added, any sentence it read
+     differently from how the person meant it.
+  2. **Where it struggled.** Each place it hesitated, guessed, went back or gave up, with the step it happened at
+     and the sentence of the instruction it was working on.
+  3. **What stopped it that was not the task.** Blender failing, a render that would not finish, a tool it did
+     not have. These are the environment's faults, not the solver's.
+- Then grade the result, and for **every check it failed** add one entry to `fairness.md`: the check, the reading
+  and the pass mark, what the solver actually made there (look at the picture), and which of these it is:
+  - **hard**: the solver understood what was wanted and did not manage it;
+  - **unclear**: the solver did something the words of the instruction allow, and the check wanted something else;
+  - **wrong check**: the result does what the sentence says, and the measuring code or the pass mark says it does
+    not (it read how the thing was built, or the mark is stricter than the sentence);
+  - **broken**: the environment or the grader failed.
+- Show the person the result's clip with the film's own among it, unmarked, on the question page. Their yes or no
+  settles any entry you could not class.
+- **What may change, and what may not:**
+
+  | Finding | Change |
+  |---|---|
+  | hard | nothing. A hard task is what is wanted |
+  | wrong check | that check's measuring code, or its pass mark, so that this result passes it. Regrade every clip the person has judged: none of their verdicts may flip |
+  | unclear | the wording of that one sentence, so that it says what the person meant and nothing more. No new sentence and no new ask. It goes through a fresh reader |
+  | broken | fix the environment or the grader |
+  | the person rejects the result for a reason no check covers | written in `changes.md`; nothing changes (the instruction is frozen) |
+  | the solver's result passes everything and the person rejects it for a reason a check covers | that check has a blind spot: its measuring code |
+
+  Never add a check, change a weight or touch how the score is made up. Never tighten a pass mark because the
+  solver scored well.
+- After any change, run F1 again with a new agent: the old run was made against the old task. Go on to F2 when a
+  run brings nothing to change. Keep every run and its `fairness.md`.
 
 _(why this model first: it is the one whoever writes the task has, so every task can have this run; it is strong
 enough that what it gets wrong is more often the task's fault than its own; and reading its record costs nothing
@@ -785,20 +810,18 @@ factory also want other models compared, those runs are done beside these, the s
 show the person the clips in shuffled order with the reference among them unmarked, without scores, and record
 their verdicts like any example (`"end": "solver"`).
 
-For every point a solver failed, read the solver's own record of the run before the table below and write one
-line: did it fail because the work is hard, because the instruction did not say what the point wanted, or because
-the environment or the grader broke? A run spoiled by the environment or the grader is fixed and run again, and
-is never counted as a low score.
+Read each of these runs and class each failed check as in F1 (`fairness.md` in its run folder). A run spoiled by
+the environment or the grader is fixed and run again, and is never counted as a low score.
 
-Read each result against the person's verdict:
+Then read each result against the person's verdict:
 
 | The person | The points | It means | Change |
 |---|---|---|---|
 | accepts | pass | the task is fair to that way of doing it | nothing |
 | rejects | fail, on a check that covers their reason | the task is hard there, which is allowed | nothing |
 | accepts | fail | a point fits the bases and not this solution | the points (the order below); add the result as a base and push from it |
-| rejects | pass | a fault no example showed | a missing point, if the instruction asks for that outcome; if it does not, the person changes the ask or nothing scores it |
-| rejects, and several solvers made the same mistake while doing what the instruction says | either | the wording sends them the wrong way | the reference read again, then the wording |
+| rejects | pass | a fault no example showed | the measuring code of the check that covers their reason; if no check covers it, it is written down and nothing scores it (the instruction is frozen) |
+| rejects, and several solvers made the same mistake while doing what the instruction says | either | the wording sends them the wrong way | the reference read again, then the wording of that sentence |
 
 After a change to the points, grade every solver result again. After a change to the instruction, the earlier runs
 no longer count: run three new ones. Stop when a round of runs brings no row that needs a change. Record each
