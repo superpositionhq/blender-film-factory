@@ -792,9 +792,14 @@ session, before any other model is tried, and it needs no key the session does n
   | broken | fix the environment or the grader |
   | the person rejects the result for a reason no check covers | written in `changes.md`; nothing changes (the instruction is frozen) |
   | the solver's result passes everything and the person rejects it for a reason a check covers | that check has a blind spot: its measuring code |
+  | the person rejects it for something a sentence of the instruction says and no check reads | add a part to that sentence's check, or a check for that sentence if it has none |
 
   So only two things about the task can change here: the instruction's wording and the checks (their measuring
-  code, their pass marks, or taking one out). Never add a check, change a weight or touch how the score is made up. Never tighten a pass mark because the
+  code, their pass marks, taking one out, or adding one). **A check may be added only for something the
+  instruction already says** that nothing reads yet: a sentence left unscored, or one way of failing a sentence
+  that its check does not look at. Under "one sentence, one check" that is usually a new part of that sentence's
+  check, not a new item. Never add a check for something the instruction does not say, however much the person
+  disliked the result: the solver was never told. Never change a weight or touch how the score is made up. Never tighten a pass mark because the
   solver scored well.
 - After any change, run F1 again with a new agent: the old run was made against the old task. Go on to F2 when a
   run brings nothing to change. Keep every run and its `fairness.md`.
