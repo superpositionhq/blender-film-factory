@@ -123,8 +123,12 @@ a subagent that has never seen the thread, the reference or any check, given onl
    take;
 5. every statement about the start that the picture contradicts.
 
-Rewrite the brief for each finding, in a viewer's terms, and give the new text to a new reader. Repeat until a reader
-finds nothing. Keep each reader's report in `<task>/brief_check/`. The person sees the final brief at the next
+Rewrite the brief in a viewer's terms and give the new text to a new reader, until a reader finds nothing of kinds
+1, 2 and 5 (three readers at most; if the third still does, ask the person). Kinds 3 and 4: fix a word when two
+artists' readings would differ in something a viewer would notice (a 2 cm or an 8 cm climb), and leave it when every
+reading would look right; never add an ask the person did not make. A reader always finds some loose word, so do not
+wait for a reader that finds nothing at all. _(why: the first reader of a flame brief returned 43 findings, most of
+them words every reading of which would look right)_ Keep each reader's report in `<task>/brief_check/`. The person sees the final brief at the next
 review and may change it; a changed brief is checked again.
 
 ## 5. Scoring points
