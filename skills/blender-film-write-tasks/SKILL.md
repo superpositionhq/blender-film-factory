@@ -136,6 +136,33 @@ its instruction reconstructed by someone who knows the answer: the person must a
 - Close with the bar the film was held to: everything is made in the scene, no placeholder shapes left visible, the
   file still opens and renders.
 
+### What the person supplies and what the session does
+
+Instructions written by the session alone have come out wrong in one way above all: the session fills a gap with a
+detail of its own (a quality word, a quantity, a scope) and the detail reads as if the person had asked for it.
+_(why: on a flame task the session wrote "each flame is slim" and "right burner only"; the person had said neither,
+the reference showed full flames on a hob with two changed burners, and eight solver runs were rejected for thin
+flames)_ So the two jobs are kept apart.
+
+**Only the person can supply these. Ask for each one that the recorded directions do not already answer, when the
+thread opens:**
+
+1. what is wrong and what is wanted, in their words (the `user.direction` rows);
+2. the scope: which objects and which shots the ask covers ("the burner": one or both? the close shot only, or every
+   shot the flame is seen in?);
+3. what must stay as it is;
+4. what would make them reject a result that did everything on the list;
+5. the meaning of a word, only when two readings would look different to a viewer.
+
+**The session does these itself:** puts the person's words into a viewer's terms, names the start's objects, cameras
+and shots, drafts the keep list from the scene, adds the closing delivery lines, runs the readers and rewords leaks.
+
+**The session never adds** an outcome, a quality word, a quantity or a scope. Every sentence under "what is wanted"
+and every line of the keep list names its source in `<task>/instruction_check/sources.md`: the direction row it
+comes from and the person's words there, or the answer to one of the questions above. A sentence with no source is
+taken out, or put to the person as a question. Show the person the instruction beside that list when they approve
+it, so they approve each sentence against their own words and not a finished page.
+
 ### Check the instruction before anything else is built
 
 Rules alone have not kept instructions clean: whoever writes an instruction cannot see their own leaks and loose words. So when
