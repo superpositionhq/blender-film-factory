@@ -33,7 +33,7 @@ are). They carry a `blender-film-` prefix so they install next to another factor
 - **blender-film-final** ([SKILL.md](skills/blender-film-final/SKILL.md)): the fully rendered output.
 - **blender-film-storyboard** ([SKILL.md](skills/blender-film-storyboard/SKILL.md)): inputs with storyboard pictures.
 - **blender-film-write-tasks** ([SKILL.md](skills/blender-film-write-tasks/SKILL.md)): the tasks a film ships with,
-  written from the threads the person directed.
+  picked after the film is finished from the spans of work the person directed.
 
 The rules of film making live in those skills and nowhere else; this file and the briefs only point at them.
 

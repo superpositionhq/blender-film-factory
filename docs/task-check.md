@@ -7,6 +7,7 @@ before (`start.blend`), an instruction that says what is wrong or wanted, the sc
 two scenes and scores any other scene against it.
 
 ```
+python3 tools/task-check.py spans <film>             # every step with the direction it served, and the runs between saved scenes (SPANS.md)
 python3 tools/task-check.py threads <film>           # the film's task threads: directions, steps, plan, verdict
 python3 tools/task-check.py snapshot <film> <name> --start <step> --reference <step>   # the two scenes, from step checkpoints
 python3 tools/task-check.py validate <task>          # the task file alone

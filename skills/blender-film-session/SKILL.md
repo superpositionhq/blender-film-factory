@@ -208,7 +208,7 @@ the replay passes); the film shows the script; the film is whole (every frame re
 list is true; taste. No polishing loops outside the critique rounds, and no re-doing a step to get a nicer picture
 of it: the pictures are a record, not a portfolio.
 
-## Review stops and task threads
+## Review stops, and one direction at a time
 
 **Stop for the person at the end of each stage.** Show the stage's pictures (a sheet of every shot) and wait for the
 answer before going on. The person may also direct you at any other moment.
@@ -224,34 +224,24 @@ A grey-box film stops at `layout`, `motion_light` and `final`. Append one `revie
 (`--target <stop>`, `--param sheet=<the picture shown>`). _(why: these are the moments a person's eye is asked for;
 what they change there is what a model alone got wrong)_
 
-**Task threads, opened while the film is made.** A film's tasks come out of how it was really made
-(blender-film-write-tasks), so mark them as the work happens:
+**One direction at a time, in order.** When the person gives several directions at once, work through them one
+after another: do every step that one direction needs, then go on to the next. Never go back and forth between two
+directions, and never slip a step of your own between the steps of one direction. Every step carries
+`--direction <row id>` as usual. You may show the person the result of one direction and ask before going on, or
+carry on to the next and show them all together at the end; either is fine. When a direction turns out to need
+something another direction also touches, finish the first, then say so in the step's reason when you reach the
+second. _(why: the film saves the scene after every step. Work done in order leaves a saved scene just before each
+direction's work and just after it, and those two scenes can later become the start and the end of a task with
+nothing built by hand. Work done back and forth leaves no such pair)_
 
-- **Open.** When the person's directions will clearly take several steps (always for the issues raised together at a
-  review stop; otherwise ask in one line: "This will take several steps: track it as a task?"), record the directions
-  as usual, then append a `task.open` row: `--target <thread slug>`,
-  `--param directions=["<row id>", ...]` `--param phase=<layout|look|motion_light|final>`
-  `--param start_step=<the last step done>` `--param ask="<what is wanted, as a viewer would see it>"`
-  `--param outcomes="<what will be different in the picture or the motion when it is done, point by point, as a
-  viewer would see it>"` `--param instruction="<the solver's brief>"`. A thread opens only on the person's
-  direction, never on your own idea and never after the fact.
-- **Outcomes and brief before the fix.** Write the ask, the outcomes and the solver's brief before any step of the fix
-  runs, from everything you know (the scene, the film, the conversation), under blender-film-write-tasks section 4.
-  Nobody knows the answer yet, so nothing of it can leak into them. Have a fresh subagent check the brief
-  (section 4, "Check the brief"), then show the person the outcomes and the brief in a few lines and record any change
-  they make. Do not plan how to measure the outcomes: that is decided when the tasks are written, from the person's
-  verdicts on examples.
-- **Work.** Every step on the thread carries `--direction <row id>` as usual.
-  Once a thread is open, do its steps one after another and nothing else until the person has given their
-  verdict: no step for another subject in between. When other work cannot wait, say so to the person and note it
-  in the step's reason. _(why: a task starts from the film's saved scene just before the thread and ends at the
-  scene just after it. Other work done in between ends up inside the task, and the start then has to be rebuilt by
-  hand, which is where part of the answer was once left inside a start file)_
-- **Ask for the verdict.** When the points are done, show the pictures and ask: better, the same, or worse? Record
-  the answer as a `user.direction` row like any other. "Not yet" keeps the thread open: more directions, more steps.
-- **Close.** When the person says it is right, append `task.close`: `--target <thread slug>`
-  `--param reference_step=<the last step of the fix>` `--param verdict=better`. A thread the person gave up on closes
-  with `--param verdict=dropped` and never becomes a task.
+Nothing about tasks is decided while the film is made: no task is declared, no instruction is drafted, and the
+person is asked nothing extra. Which stretches of the film become tasks is decided after the release
+(blender-film-write-tasks), from the record.
+
+**Ask for the verdict** at the end of each round of directions: show the pictures and ask, for each direction,
+whether it is right now. Record the answer as a `user.direction` row in the person's words, naming what is right and
+what is not yet. _(why: a task ends at a result the person accepted; a verdict that names each direction says which
+results those are)_
 
 After the release, write the tasks (blender-film-write-tasks) unless the brief says not to.
 

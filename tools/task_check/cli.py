@@ -7,6 +7,9 @@
   python tools/task-check.py grade <task> <scene.blend> --out <dir> [--answers f.json]
                                                              score another scene: <dir>/grade.json and, once every
                                                              judge item is answered, <dir>/reward.json {"reward": 0..1}
+  python tools/task-check.py spans <film>                    every step in order with the direction it served, and the
+                                                             runs of steps on one direction between two saved scenes
+                                                             (SPANS.md): the material tasks are picked from
   python tools/task-check.py threads <film>                  the film's task threads from workflow.jsonl: directions,
                                                              steps, outcomes, whether the person closed them
   python tools/task-check.py moved <film> [--thread <name>] [--before <step> --after <step>] [--out <dir>] [--width 320]
@@ -42,7 +45,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import card, check, cover, leftovers, moved, separate, tasks
+from . import card, check, cover, leftovers, moved, separate, spans, tasks
 
 
 def opt(args, name):
@@ -125,6 +128,8 @@ def main(argv=None):
     if len(args) < 2:
         sys.exit(__doc__)
     cmd = args[0]
+    if cmd == 'spans':
+        return spans.run(args[1])
     if cmd == 'threads':
         return threads(args[1])
     if cmd == 'decide':

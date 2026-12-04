@@ -1,6 +1,6 @@
 ---
 name: blender-film-write-tasks
-description: 'How a blender-film-factory session writes the tasks a film ships with: what a task is (a thread of the film''s real history that a person directed and that took several steps or rounds to settle, never a single fix), task threads opened and closed while the film is made, picking the start and the reference step, the two scene snapshots, the instruction written as what a viewer sees and checked by a fresh reader before anything else is built, the scoring points composed from the checker''s probes (measured, never a picture judge asked about taste) and set from the person''s verdicts on examples built other ways, pushed past both ends of each quality and aimed at the draft points, in a fixed order (the instruction, then the checks in words, then what each check measures, then the pass marks from the person''s verdicts on whole solutions built another way and on each quality pushed past both ends, then examples aimed at the points, one accepted solution kept out as a check, and last of all solver agents run on the finished task to refine it), the instruction read against the reference, what to change when a step fails (the points, the wording, the span or the ask) and when to stop, proving every task with tools/task-check.py and in the delivery environment, the list of threads that could not be written and why, and what must never reach the solver. Use when the person asks for tasks, at the end of a film session after the release, and when a task comes back from review.'
+description: 'How a blender-film-factory session writes the tasks a film ships with: what a task is (a span of the finished film between two scenes it saved, in which everything was directed by a person and whose end the person accepted), picking the spans after the film is finished from its recorded steps and directions, the two scene snapshots, the instruction written as what a viewer sees and checked by a fresh reader before anything else is built, the scoring points composed from the checker''s probes (measured, never a picture judge asked about taste) and set from the person''s verdicts on examples built other ways, pushed past both ends of each quality and aimed at the draft points, in a fixed order (the instruction, then the checks in words, then what each check measures, then the pass marks from the person''s verdicts on whole solutions built another way and on each quality pushed past both ends, then examples aimed at the points, one accepted solution kept out as a check, and last of all solver agents run on the finished task to refine it), the instruction read against the reference, what to change when a step fails (the points, the wording, the span or the ask) and when to stop, proving every task with tools/task-check.py and in the delivery environment, the list of spans that could not be written and why, and what must never reach the solver. Use when the person asks for tasks, at the end of a film session after the release, and when a task comes back from review.'
 ---
 
 # Writing a film's tasks
@@ -15,58 +15,76 @@ tools only.
 
 ## 1. What a task is
 
-**A task is a thread.** A thread is a stretch of the film's history that:
+**A task is a span of the finished film.** A span is the stretch between two scenes the film saved while it was
+made: the scene saved after one step is the task's start, the scene saved after a later step is its reference.
+Everything a person directed inside the span is what the task asks for. Spans are picked after the film is
+finished, with all of its record in hand, never while it is being made.
 
-1. **a person asked for**: one or more `user.direction` rows, given during the work or at a review stop
-   (blender-film-session, "Review stops and task threads"). A weakness the session found by itself is not a thread;
-2. **took real work to settle**: at least 3 steps acted on it, or the first attempt did not hold and the person
-   asked again;
-3. **settled several things**: at least 3 outcomes that can each be checked on their own, so part of the work earns
-   part of the score;
-4. **ended in a verdict**: the person said the result was right. The step they accepted is the reference. A fix the
-   person called no better is not a reference: extend the thread to the round they accepted, or drop it;
-5. **can be checked**: every outcome can be measured by code written for the task (section 5). A thread nothing can
-   measure is not a task: it goes on the skipped list (section 8).
+A span is a task when:
 
-**Never a single fix.** One step, one setting, one object moved: a strong agent does that in a minute, and it tells
-nobody anything. Merge, don't split: a direction that took three rounds is one task from before the first attempt to
-the accepted one; several issues raised together at one review stop are one task with a scoring point per issue.
+1. **a person asked for what happened in it**: every step in it carries a `user.direction` row. Work the session
+   did unasked (a stage of its own build) is not part of a task: a span that would take it in starts later or ends
+   earlier;
+2. **the person accepted where it ends**: a verdict of theirs, given after the reference step and before the same
+   subject was changed again, says the result is right. A result they called "not yet" is not a reference;
+3. **it took real work**: it asks for at least two separate things a viewer would notice, or took several steps. One
+   setting, one object moved: a strong agent does that in a minute, and it is not a task alone;
+4. **it can be checked**: at least three checks can be written for it, counting the checks on what must stay
+   (section 5). A span nothing can measure goes on the skipped list (section 8).
 
-**Spans may overlap; issues may not.** Two tasks may share steps. No two tasks check the same outcome.
+**Both ends are real saved scenes.** Never cut a subject out of the middle of other work and build a start for
+it by hand when a span with real ends exists.
 
-Fewer tasks is an acceptable result. A film whose person gave few directions has few tasks; do not make threads up.
+**Too small, or tangled with a neighbour: widen the span.** When a run of steps is too small alone, or two runs
+cannot be judged apart (one changes how the other looks), move the start earlier or the reference later until the
+span takes in the neighbouring runs. Everything the person directed inside the wider span is then part of the ask,
+and the instruction and the checks cover all of it. Widen only as far as needed: a span that takes in ten unrelated
+directions is hard to check and hard to judge.
 
-| kind | the thread | start | reference |
+**The same subject, raised again later, is another span.** A flame fixed at one review and criticised again at the
+next gives two candidate spans, each with its own start. Join them only by widening over everything between them.
+
+**Spans may overlap; outcomes may not.** Two tasks may share steps. No two tasks check the same outcome.
+
+Fewer tasks is an acceptable result. Do not make spans up.
+
+| kind | the span | start | reference |
 |---|---|---|---|
-| `correction` | a direction that took several steps or rounds to satisfy | the last step before the first direction | the step the person accepted |
-| `bug_fix` | something broken that the person reported (floating, passing through, popping, lost from frame) | the last step before the first attempt | the fix that held |
-| `feature` | something the person asked to be added, built over several steps | the last step before it | its last step, once accepted |
-| `change` | a look or timing pass the person asked for (light, colour, materials, camera, pace) | the last step before the pass | its last step, once accepted |
+| `correction` | a direction that took several steps or rounds to satisfy | the scene saved before its first step | the scene the person accepted |
+| `bug_fix` | something broken that the person reported (floating, passing through, popping, lost from frame) | the scene saved before the first attempt | the fix that held |
+| `feature` | something the person asked to be added | the scene saved before it | its last step, once accepted |
+| `change` | a look or timing pass the person asked for (light, colour, materials, camera, pace) | the scene saved before the pass | its last step, once accepted |
 
-`phase` says which stage of the film the thread belongs to: `layout` (blocks, cameras, cuts), `look` (models and
+`phase` says which stage of the film the span belongs to: `layout` (blocks, cameras, cuts), `look` (models and
 materials), `motion_light` (animation and lighting), `final` (render, colour, the finished picture).
 
-## 2. Threads are opened while the film is made
-
-The session opens and closes threads as the work happens (blender-film-session, "Review stops and task threads"): a
-`task.open` row holds the start step, the ask in a viewer's words, the outcomes the person wants, point by point,
-and the solver's instruction (section 4), all written **before** any fix exists; a `task.close` row holds the reference step and the verdict. It holds no plan for
-measuring: how each outcome is measured is decided later, from the person's verdicts on examples (section 6).
-_(why: written before the fix, the ask and the outcomes say what the person wanted, not what the fix happened to do;
-they become the instruction, they fix the thread's span, and an outcome nobody could measure shows up before any work is
-spent on it)_
-
-When you write tasks, list the film's threads first:
+## 2. Picking the spans, after the film is finished
 
 ```
-python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py threads <BFF_ROOT>/films/<slug>
+python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py spans <BFF_ROOT>/films/<slug>
 ```
 
-It prints every opened thread with its direction rows, its steps, its plan and whether it closed. Write one task per
-closed thread that meets section 1. A film made before threads were recorded has none: read `workflow.jsonl` for
-`user.direction` rows and the steps that carry them (`"direction"`), and treat each run of directions on one subject
-as a thread; its checks are then planned after the fact, so hold them all the harder to section 5's second-solution
-rule.
+writes `<BFF_ROOT>/tasks/<slug>/SPANS.md`: every step of the film in order with the direction it served, the
+person's directions and verdicts in their own words, and the runs (neighbouring steps that served one direction,
+with the scene saved before the run and after it). It picks nothing. From it:
+
+1. **Group the directions by subject.** Two directions are one subject when one cannot be fixed and judged without
+   the other.
+2. **List each subject's runs** and, for each run, the verdict that follows it. Mark the runs the person accepted.
+3. **Choose spans** under section 1: an accepted run that is big enough alone is a span as it stands; a small one is
+   widened over its neighbours or dropped; runs of one subject that other work separates are separate candidates.
+4. **Write the choice down** in `<BFF_ROOT>/tasks/<slug>/spans_chosen.md`: for each span, its two steps, the
+   directions inside it, the verdict that accepts it, and one line on why it ends where it does; and for each run
+   left out, why (too small, not accepted, taken into a wider span).
+5. **Show the person the list** and let them strike or widen spans before any task is written.
+
+_(why after the film and not during it: only afterwards is it known which directions took real work, which fixes
+the person accepted and which subjects ran into each other. Asking a session to declare tasks while it works makes
+it guess all three, and puts task-writing in the middle of film-making. What the film session owes this step is only
+that it did one direction at a time, in order (blender-film-session), so that the scenes it saved are clean ends)_
+
+Films made under an earlier version of these rules have `task.open` and `task.close` rows
+(`task-check.py threads` prints them). Treat them as notes on what the person asked for; pick the spans as above.
 
 ## 3. The two snapshots
 
@@ -80,30 +98,24 @@ If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
 
 - **Open the start and confirm the issue is there**: render the start step's picture and look. If the start already
   shows what the instruction asks for, the start is too late.
-- **The start comes before the first attempt**, so the solver faces everything the thread settled.
+- **The start comes before the first attempt**, so the solver faces everything the span settled.
 - **The reference does everything the instruction asks.** An ask the reference does not meet is taken out of the instruction, or
   the reference moves to a later step that meets it.
-- **The start and the reference differ only in what the instruction asks.** Compare the two scenes object by object. When
-  other work was done between the two steps (the thread's steps were interleaved with another subject's), a solver
-  cannot be asked to redo it and a point cannot tell it from the thread's own work. Then build the start: the
-  reference with only the thread's own objects put back as they were at the start step, by a script kept in
-  `<task>/start_build/` so it replays. Say so in `task.json` (`"start_built": true` in `seed`). _(why: a task about one
-  object, cut between two steps seventy apart, swept in another object's finish, the room, the lighting and an effect,
-  none of which the instruction asked for)_
-- **Build a start forwards, and prove it holds nothing of the answer.** A `.blend` file keeps data that nothing in
-  the scene uses, so a start made by taking the finished scene and removing things can keep the finished material,
-  shape or animation inside the file, where a solver who lists the file's contents finds it. In order of preference:
-  1. the start is the film's own saved scene at the start step, unchanged (possible whenever no other work lies
-     between the two steps);
-  2. the start is built forwards: from the saved scene at the start step, run the film's later step scripts in
-     order, leaving out every step that belongs to the thread;
-  3. only when later steps cannot run without the thread's steps: the finished scene with the thread's objects put
-     back, and then every stored block nothing uses removed.
+- **The start and the reference differ only in what the instruction asks.** Compare the two scenes object by
+  object. With real saved scenes at both ends, every difference comes from a step inside the span, and every step
+  inside the span was directed by the person.
+- **The start is the film's own saved scene, and it is proved to hold nothing of the answer.** A `.blend` file
+  keeps data that nothing in the scene uses, so a start made by taking the finished scene and removing things can
+  keep the finished material, shape or animation inside the file, where a solver who lists the file's contents
+  finds it. So the start is the scene the film saved at the start step, unchanged. A start is built by hand only
+  when the person asks for a span the film has no clean ends for, and then forwards: from the saved scene at the
+  start step, running the film's later step scripts in order and leaving out the span's own.
 
   Whichever way, run `python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py leftovers <task>` straight after
-  building it. It must say START CLEAN. Then check what the build script claims: each object it says it put back
-  reads the same as in the film's saved scene at the start step, and everything else reads the same as in the
-  reference. Do both before the instruction is drafted. _(why: one start was built the third way and never checked.
+  making it. It must say START CLEAN (a film's own saved scene can hold unused data too). For a built start, also
+  check what the build script claims: each object it says it left alone reads the same as in the film's saved scene
+  at the start step, and everything else reads the same as in the reference. Do this before the instruction is
+  drafted. _(why: one start was built the third way and never checked.
   The finished material and its animation were still in the file, two objects the script said it had put back had not
   been, and eight solver runs were made from that file before anyone looked)_
 - **A difference the instruction does not ask for goes to the person.** After the compare, list every object that
@@ -124,13 +136,12 @@ If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
 `instruction` in `task.json`. The reader is a capable 3D artist who has never seen the film and gets only
 `start.blend` and these words.
 
-**The instruction is drafted when the thread opens** (section 2), before any fix, example or check exists, from everything
-the session knows then: the scene, the film, the conversation. When the tasks are written, start from that draft and
-change it only in the order of section 6 ("When a test and a verdict disagree"). _(why: whoever writes an instruction after
+**The instruction is drafted from the person's recorded directions inside the span** and from the start scene. Once the
+person has approved it, change it only in the order of section 6 ("When a test and a verdict disagree"). _(why: whoever writes an instruction after
 the fix has seen the answer, and fills in details from it that the person never asked for: a rewrite of an
 instruction by an agent that had seen the reference added a distance and a kind of movement, both read off the
-reference)_ A thread recorded without an instruction, or a film made before threads were recorded, has
-its instruction reconstructed by someone who knows the answer: the person must approve it before any example is built.
+reference)_ The instruction is written by a session that can see the answer, so every sentence of it names
+its source in the person's own words (below), and the person approves it before any example is built.
 
 - **Only what a viewer sees.** What is wrong or missing in the picture or the motion, item by item, then what is
   wanted. No cause, no place to look, no setting, modifier, node or value, unless the person's direction itself
@@ -139,8 +150,8 @@ its instruction reconstructed by someone who knows the answer: the person must a
 - **Name what the start already has** by the name it has there (an object, a camera, a shot), so the solver and the
   checks mean the same thing. Never name something the solver must add for a check's sake: checks find new things by
   what they are (section 5).
-- **Say what must stay as it is** when the thread kept it on purpose (the camera, the set, the timing).
-- **Never describe the fix or any step of the thread.** Never say how many changes are needed.
+- **Say what must stay as it is** when the span kept it on purpose (the camera, the set, the timing).
+- **Never describe the fix or any step of the span.** Never say how many changes are needed.
 - **Never shape the instruction to the checks (rule).** The instruction never says how to build something, never mentions what
   can or cannot be checked, and never forbids a method because a check cannot read it. When a sound way of doing what
   the instruction asks cannot be measured, change the measurement (read the rendered picture instead of the geometry) or
@@ -158,8 +169,8 @@ detail of its own (a quality word, a quantity, a scope) and the detail reads as 
 _(why: on one task the session wrote a quality word and a scope the person had never said; the reference showed the
 opposite of both, and eight solver runs that followed the instruction were rejected for it)_ So the two jobs are kept apart.
 
-**Only the person can supply these. Ask for each one that the recorded directions do not already answer, when the
-thread opens:**
+**Only the person can supply these. Ask for each one that the recorded directions do not already answer,
+before the instruction is drafted:**
 
 1. what is wrong and what is wanted, in their words (the `user.direction` rows);
 2. the scope: which objects and which shots the ask covers ("the lamp": one or both? the close shot only, or every
@@ -184,8 +195,8 @@ it, so they approve each sentence against their own words and not a finished pag
 
 Rules alone have not kept instructions clean: whoever writes an instruction cannot see their own leaks and loose words. So when
 the instruction is drafted, and again after every change to it, a fresh reader checks it:
-a subagent that has never seen the thread, the reference or any check, given only the instruction, the thread's `ask` and
-`outcomes` from its `task.open` row, and the start as rendered: a still, plus the shot's clip whenever the instruction
+a subagent that has never seen the span, the reference or any check, given only the instruction, the person's
+directions inside the span in their own words, and the start as rendered: a still, plus the shot's clip whenever the instruction
 says anything about movement. _(why: readers of an instruction about movement were given three stills of the start and could not
 check a sentence saying the start does not move)_ It lists:
 
@@ -217,14 +228,14 @@ sure an artist acting in good faith on the plain word still passes. _(why: asked
 session offered the person four sentences to confirm, each a description of how the reference moves. Confirmed,
 they would have turned the instruction into a description of one solution)_ A reader always finds some loose word, so do not
 wait for a reader that finds nothing at all. _(why: the first reader of one instruction returned 43 findings, most of
-them words every reading of which would look right)_ Keep each reader's report in `<task>/instruction_check/`. The person approves the instruction: when the thread
-opens, and after every change made under section 6's order.
+them words every reading of which would look right)_ Keep each reader's report in `<task>/instruction_check/`. The person approves the instruction
+before anything else is built, and again after every change made under section 6's order.
 
 ### Read the instruction against the reference
 
-The instruction is drafted before the fix exists, so it can describe a result the accepted reference does not show. Once
-the thread has closed, and before any example is built, a second fresh reader gets only the instruction and the reference:
-the shot's clip for anything that moves, and stills from two other angles. It has not seen the thread or the start.
+The instruction is drafted from the person's words, so it can describe a result the accepted reference does not show.
+Before any example is built, a second fresh reader gets only the instruction and the reference:
+the shot's clip for anything that moves, and stills from two other angles. It has not seen the span or the start.
 It lists every sentence of the instruction the reference does not satisfy, and every word of the instruction that describes the
 reference badly ("thin" for shapes that are full and touch their neighbours).
 
@@ -346,7 +357,7 @@ its line in `checks.md` becomes the item's `description`. Three things can happe
 - no measurement can tell the accepted examples from the rejected ones for a check: a new measurement, or a
   `cannot_measure` line (section 8).
 
-**One required measured point per outcome the thread settled, at least 3.** Go through the instruction ask by ask and give
+**One required measured point per outcome the span settled, at least 3.** Go through the instruction ask by ask and give
 each its own item. Weights: +10 for what decides whether the task is done (at least two), +7 for what a good answer
 also has, +3 for finish. Negative items (-3, -7, -10) name an error that would spoil the result, above all changing
 what the instruction said to keep.
@@ -357,8 +368,8 @@ A judge item may ask one plain fact a picture shows, a fact two people would ans
 table", "is the face visible"). It never asks whether something is good, balanced, appealing, intentional or well
 made. **Judge items carry at most 20% of a task's score** (owner's rule): their weights, positive and negative
 together, add up to no more than a fifth of the positive weight; the checker rejects a task over that. An outcome
-that only such a question could score is not scored: if it was one of the thread's three, the
-thread goes on the skipped list.
+that only such a question could score is not scored: if it was one of the span's three, the
+span goes on the skipped list.
 
 Rules every item meets:
 
@@ -514,7 +525,7 @@ order, and move down only when the step above cannot settle it:
    point ("close" becomes "almost touching"), or to remove a leak. Never add an ask here. The change goes through a
    fresh reader (section 4) and to the person, and the affected examples are graded again.
 5. **The ask itself.** The verdicts show the person wants something the instruction never asked for. Only the person can
-   change the ask; it reopens the thread: the new outcome goes into the instruction, then a point is written for it.
+   change the ask; it reopens the span: the new outcome goes into the instruction, then a point is written for it.
 
 At every step: never make a task easier to get agreement (section 5), and record each change with the examples that
 forced it in `<task>/changes.md`, so a later rerun can see why the instruction and the points are as they are. Which failure leads to which
@@ -598,7 +609,7 @@ following yet, so do it by hand and keep what you ran and what it printed in `<t
   time. The last must come back as a clear error and a score of 0, never a pass, a hang or a partial score.
 - **Save, close, open again.** Open the reference, save it under a new name, close Blender, open the saved file and
   grade it: the same score, and the main objects can still be selected and edited.
-- **Replay the thread.** Starting from `start.blend`, run the thread's own step scripts in order, in that
+- **Replay the span.** Starting from `start.blend`, run the span's own step scripts in order, in that
   environment. The scene they produce scores full. That run, with the film's recording between the start step and
   the reference step (`tools/trajectory.py`), is the task's record of being solved: the steps as they happened,
   with the person's directions in it. Never tidy it, reorder it or add a step to it. If the steps do not replay
@@ -606,19 +617,19 @@ following yet, so do it by hand and keep what you ran and what it printed in `<t
 
 Judge difficulty yourself, with the person: would a strong agent given only the instruction and the start solve it in a
 few minutes? It would when the instruction points at one thing, or the issues share one obvious cause. Then extend the
-thread to an earlier attempt, merge it with its neighbours, or drop it. Do not start another agent on the task to
+span to an earlier attempt, merge it with its neighbours, or drop it. Do not start another agent on the task to
 find out at this point: the solver runs of phase F come last, on the finished task.
 
 ## 8. The skipped list
 
-Every closed thread that did not become a task is one line in `<BFF_ROOT>/tasks/<slug>/skipped.jsonl`:
+Every closed span that did not become a task is one line in `<BFF_ROOT>/tasks/<slug>/skipped.jsonl`:
 
 ```
-{"thread": "<slug>", "directions": ["<row id>", ...], "ask": "<what the person wanted, in a viewer's words>", "reason": "too_short | no_verdict | cannot_measure | start_already_right | reference_does_not_meet_it | no_second_solution | points_do_not_generalise | instruction_not_settled", "detail": "<one sentence: for cannot_measure, exactly what would have to be measured and why no probe reads it>"}
+{"span": "<slug>", "directions": ["<row id>", ...], "ask": "<what the person wanted, in a viewer's words>", "reason": "too_short | no_verdict | cannot_measure | start_already_right | reference_does_not_meet_it | no_second_solution | points_do_not_generalise | instruction_not_settled", "detail": "<one sentence: for cannot_measure, exactly what would have to be measured and why no probe reads it>"}
 ```
 
 _(why: a `cannot_measure` line records what was tried and why no code could read it, so a later session does not
-try the same thing again)_ Never drop a thread silently, and never bend a thread into a task by checking
+try the same thing again)_ Never drop a span silently, and never bend a span into a task by checking
 something easier than what the person asked.
 
 ## 9. What must never reach the solver
@@ -638,7 +649,7 @@ skipped list.
 
 ## 11. When a step fails: what to change
 
-Four things can change: the points (measurement, pass mark, a missing point), the instruction's wording, the thread's
+Four things can change: the points (measurement, pass mark, a missing point), the instruction's wording, the span's
 span, and the ask itself. The order between them is section 6's ("When a test and a verdict disagree"): points
 first, wording next, the ask last. This section says which failure leads where, how many tries each gets, and when
 to stop. Every change is written to `<task>/changes.md` with what forced it.
@@ -649,9 +660,9 @@ to stop. Every change is written to `<task>/changes.md` with what forced it.
 | instruction check (section 4): a reader finds a method, a check or a claim the start contradicts | the wording leaks or is wrong | wording | no fixed count; a finding that comes back after its own rewording goes to the person; the person cannot settle it either: skip, `instruction_not_settled` |
 | reference read (section 4): the reference fails a sentence of the instruction | the person asked for it: the reference is wrong. They did not: the wording is | reference wrong: span (move the reference to the step that meets it). Otherwise wording | once each; no step meets it: skip, `reference_does_not_meet_it` |
 | the start already shows what the instruction asks | the start is too late | span: an earlier start | no earlier step lacks it: skip, `start_already_right` |
-| the start and the reference differ in things the instruction does not ask | other work is inside the span | span: build the start (section 3) | the thread's objects cannot be separated: skip |
+| the start and the reference differ in things the instruction does not ask | other work is inside the span | span: build the start (section 3) | the span's objects cannot be separated: skip |
 | phase A: the person rejects the whole solutions built another way | read their reasons. They name something the instruction does not say: the ask is incomplete. They name something the instruction says: the builds are poor | incomplete ask: the person changes the ask (step 5), then the wording. Poor builds: build again | 2 rounds, 6 builds; then tell the person and offer the span changes below; else skip, `no_second_solution` |
-| phase B: an accepted and a rejected example read the same on every field | nothing measures what the person saw | rewrite that check's measuring code; a `cannot_measure` line only when that fails | the quality is one of the thread's three outcomes and no probe can be written: skip, `cannot_measure` |
+| phase B: an accepted and a rejected example read the same on every field | nothing measures what the person saw | rewrite that check's measuring code; a `cannot_measure` line only when that fails | the quality is one of the span's three outcomes and no probe can be written: skip, `cannot_measure` |
 | phases C and D: a point and a verdict disagree | section 6's order | measurement, pass mark, missing point, wording, ask: in that order | phase D: 3 rounds; still turning up new disagreements: tell the person, skip, `points_do_not_generalise` |
 | fairness read (section 7): a point is unfair | an artist doing what the instruction says could fail | measurement or pass mark first; wording only if the pass mark is right by the verdicts | goes back through the instruction check |
 | phase E: the kept-out base fails a point | the points learned the other bases | measurement or pass mark only. Never the wording: the person accepted this base under the instruction as it is | build and have judged a new base to keep out; 2 kept-out bases fail in a row: skip, `points_do_not_generalise` |
@@ -675,15 +686,15 @@ from section 3.
 - the start already shows the result: an earlier start;
 - the reference fails something the person asked for: a later reference, the round they accepted;
 - other work lies between the two steps: a built start;
-- a strong agent would solve it in minutes: an earlier start, or merge with a neighbouring thread;
-- no second solution can be built because the thread rests on one narrow trick: merge it into the wider thread
+- a strong agent would solve it in minutes: an earlier start, or merge with a neighbouring span;
+- no second solution can be built because the span rests on one narrow trick: merge it into the wider span
   it belongs to, where it is one outcome among several;
 - one outcome cannot be measured and at least three others can: the person may take that outcome out of the ask.
   The instruction stops asking for it, the reference still shows it, and it gets a `cannot_measure` line. With fewer than
-  three left, the thread is skipped.
+  three left, the span is skipped.
 
 **When the ask changes.** Only the person changes it, and only when their verdicts show they want something the
-instruction never asked for. It reopens the thread.
+instruction never asked for. It reopens the span.
 
 **The last resort is the skipped list** (section 8), with the reason from the table. A task that reaches a limit
 above is not shipped with a weaker check, a wider pass mark or a narrower instruction written to fit the points. Tell
