@@ -2,7 +2,7 @@
 
   blender -b <scene.blend> --python task_probe.py -- <queries.json> <out.json> [<pictures dir>]
 
-queries.json: {"exclude": [names], "queries": [{"id": .., "probe": .., ...}], "shots": [{"id": .., "frame": .., "camera": ..}]}
+queries.json: {"exclude": [names], "task_dir": <folder holding the task's own measures/>, "queries": [{"id": .., "probe": .., ...}], "shots": [{"id": .., "frame": .., "camera": ..}]}
 out.json:     {"blender": .., "objects": [names], "rows": {id: [row, ..]}, "errors": {id: text}, "shots": {id: file}}
 
 Every probe returns a list of rows (dicts of plain numbers, strings and lists). The checker reduces them to one
@@ -27,6 +27,7 @@ spec = json.load(open(argv[0], encoding='utf-8'))
 out_path = argv[1]
 pic_dir = argv[2] if len(argv) > 2 else None
 sc = bpy.context.scene
+TASK_DIR = spec.get('task_dir')
 EXCLUDE = {o.name for o in sc.objects} if spec.get('exclude') == 'self' else set(spec.get('exclude') or [])
 SOLID = ('MESH', 'CURVE', 'SURFACE', 'FONT', 'META')
 DEFAULT_NAME = re.compile(r'^(Cube|Sphere|Cylinder|Cone|Plane|Torus|Suzanne|Icosphere|Circle|Grid|Empty|Light|Camera|'
@@ -785,6 +786,37 @@ def p_change(q):
     return [row]
 
 
+def p_script(q):
+    """The task's own measurement: a Python file in the task folder (<task>/measures/<name>.py) that defines
+    measure(q, tools) and returns rows (a list of dicts of plain numbers, strings and yes/no values), like any probe.
+    `q` is the query (the item's parameters); `tools` gives the scene and this file's helpers: bpy, scene, np,
+    pick, family, box, frames_of, shot_list, camera_of, render_still, render_mask, read_picture, hsv_of, mean_hue,
+    edge_fields, pictures (a folder to render into) and exclude (the start's object names). The scene is only read."""
+    import types
+    import numpy as np
+    if not TASK_DIR:
+        raise ValueError('a task measurement needs the task folder')
+    rel = q.get('file') or ''
+    path = os.path.normpath(os.path.join(TASK_DIR, rel))
+    measures = os.path.join(os.path.normpath(TASK_DIR), 'measures') + os.sep
+    if not path.startswith(measures) or not path.endswith('.py'):
+        raise ValueError('"file" is a .py file inside the task\'s measures/ folder')
+    if not pic_dir:
+        raise ValueError('a task measurement needs a pictures folder')
+    ns = {'__file__': path, '__name__': 'task_measure'}
+    exec(compile(open(path, encoding='utf-8').read(), path, 'exec'), ns)
+    if not callable(ns.get('measure')):
+        raise ValueError(f'{rel} defines no measure(q, tools)')
+    tools = types.SimpleNamespace(
+        bpy=bpy, scene=sc, np=np, pick=pick, family=family, box=box, frames_of=frames_of, shot_list=shot_list,
+        camera_of=camera_of, render_still=render_still, render_mask=render_mask, read_picture=read_picture,
+        hsv_of=hsv_of, mean_hue=mean_hue, edge_fields=edge_fields, pictures=pic_dir, exclude=sorted(EXCLUDE))
+    rows = ns['measure'](q, tools)
+    if isinstance(rows, dict):
+        rows = [rows]
+    return json.loads(json.dumps(rows, default=float))            # plain values only
+
+
 def edge_fields(lum, mask):
     """How many pixels the picture takes to go from the subject to what is behind it, read across its outline (the
     sharp mask gives the outline), whatever makes the edge soft. At each outline pixel the tone is followed up to a
@@ -897,7 +929,7 @@ def p_lighting(q):
 
 
 PROBES = dict(lighting=p_lighting, object=p_object, material=p_material, light=p_light, world=p_world, render=p_render, shots=p_shots,
-              framing=p_framing, motion=p_motion, contact=p_contact, file=p_file, screen=p_screen, picture=p_picture, change=p_change)
+              framing=p_framing, motion=p_motion, contact=p_contact, file=p_file, screen=p_screen, picture=p_picture, change=p_change, script=p_script)
 STILLS = {}
 
 

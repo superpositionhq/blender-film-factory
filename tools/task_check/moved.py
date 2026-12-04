@@ -106,10 +106,15 @@ def measure(film, step, out, width, fresh=False):
     return measure_scene(hits[0], out / 'steps' / f'{step:04d}', width, film, fresh)
 
 
-def measure_scene(blend, work, width, cwd, fresh=False, keep=False):
+def measure_scene(blend, work, width, cwd, fresh=False, keep=False, extra=None, task_dir=None, shared=True):
     """The rows of every sweep query for one saved scene (kept in <work>/probe.json). The scene is only read."""
     saved = work / 'probe.json'
-    if saved.is_file() and not fresh:
+    spec = {'queries': (queries(width) if shared else []) + list(extra or [])}
+    if task_dir:
+        spec['task_dir'] = str(task_dir)
+    text = json.dumps(spec, indent=1)
+    asked = work / 'queries.json'
+    if saved.is_file() and not fresh and asked.is_file() and asked.read_text(encoding='utf-8') == text:
         return json.loads(saved.read_text(encoding='utf-8'))
     exe = check.bffroot.blender()
     if not exe:
@@ -117,7 +122,7 @@ def measure_scene(blend, work, width, cwd, fresh=False, keep=False):
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
-    (work / 'queries.json').write_text(json.dumps({'queries': queries(width)}, indent=1), encoding='utf-8')
+    asked.write_text(text, encoding='utf-8')
     r = subprocess.run([exe, '-b', str(blend), '--python', str(check.PROBE), '--', str(work / 'queries.json'),
                         str(saved), str(work)], capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(cwd))
     (work / 'blender.log').write_text((r.stdout or '') + (r.stderr or ''), encoding='utf-8')

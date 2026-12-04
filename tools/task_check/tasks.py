@@ -10,7 +10,7 @@ PHASES = ('layout', 'look', 'motion_light', 'final')
 KINDS = ('correction', 'bug_fix', 'feature', 'change')
 DIMENSIONS = ('completeness', 'requirement_alignment', 'staging', 'modelling', 'materials', 'lighting', 'motion',
               'render_quality', 'engineering')
-PROBES = ('object', 'material', 'light', 'world', 'render', 'shots', 'framing', 'motion', 'contact', 'file', 'screen', 'picture', 'lighting', 'change')
+PROBES = ('object', 'material', 'light', 'world', 'render', 'shots', 'framing', 'motion', 'contact', 'file', 'screen', 'picture', 'lighting', 'change', 'script')
 AGGS = ('first', 'last', 'count', 'any', 'all', 'share', 'distinct', 'min', 'max', 'sum', 'mean', 'median', 'range', 'delta')
 SELECTOR_KEYS = ('select', 'a', 'b')
 # a picture judge answers a plain fact; these words ask for taste, which is measured or left to a person
@@ -125,6 +125,12 @@ def validate(task):
             err.append(f'{tag}: a measured item is Objective')
         if m.get('probe') not in PROBES:
             err.append(f'{tag}: measure.probe must be one of {", ".join(PROBES)}')
+        if m.get('probe') == 'script':
+            f = str(m.get('file') or '')
+            if not f.startswith('measures/') or not f.endswith('.py') or '..' in f:
+                err.append(f'{tag}: a task measurement names its file: "file": "measures/<name>.py"')
+            elif task.get('_dir') and not (task['_dir'] / f).is_file():
+                err.append(f'{tag}: {f} is missing from the task folder')
         if m.get('agg', 'first') not in AGGS:
             err.append(f'{tag}: measure.agg must be one of {", ".join(AGGS)}')
         if m.get('agg') != 'count' and 'field' not in m:

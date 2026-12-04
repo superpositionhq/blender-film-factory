@@ -131,16 +131,23 @@ def report(task, rows, skipped, fields, limit):
     return '\n'.join(out) + '\n'
 
 
-def run(task, width=320, fresh=False, limit=60):
+def run(task, width=320, fresh=False, limit=60, shared=False):
     task = Path(task).resolve()
     rows, skipped = examples(task)
     work = task / 'examples' / 'separate'
     flats = {}
+    own = sorted((task / 'measures').glob('*.py')) if (task / 'measures').is_dir() else []
+    extra = [{'id': f'own_{p.stem}', 'probe': 'script', 'file': f'measures/{p.name}'} for p in own]
+    stamp = {p.name: p.stat().st_mtime_ns for p in own}               # a changed measurement is read again
+    for q in extra:
+        q['version'] = stamp[q['file'].split('/')[1]]
+    print(f"  {len(own)} measurement(s) of the task's own" + (' and the shared readings' if shared or not extra else ''), flush=True)
     for r in rows:
         if not r['blend'].is_file():
             raise SystemExit(f"{r['blend']} is missing")
         print(f"  measuring {r['name']}", flush=True)
-        flats[r['name']] = moved.flatten(moved.measure_scene(r['blend'], work / r['name'], width, task, fresh))
+        flats[r['name']] = moved.flatten(moved.measure_scene(r['blend'], work / r['name'], width, task, fresh,
+                                                               extra=extra, task_dir=task, shared=shared or not extra))
     fields = table(rows, flats)
     listing = [dict(name=r['name'], accepted=r['accepted'], base=r['base'], quality=r['quality']) for r in rows]
     out = task / 'examples'

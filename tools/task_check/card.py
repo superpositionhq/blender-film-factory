@@ -15,6 +15,7 @@ PLAIN = {
     'screen': 'the rendered picture from {camera}: {field}',
     'picture': 'the rendered picture from {camera}, with {select} as the subject: {field}',
     'change': 'how the rendered picture from {camera} changes from frame to frame, read on {select}: {field}',
+    'script': 'the task\'s own measurement `{file}`: {field}',
     'lighting': 'where the light comes from in the picture from {camera}: {field}',
 }
 AGG = {'first': '', 'last': ' (last row)', 'count': 'how many there are', 'any': ' (true on any)', 'all': ' (true on all)',

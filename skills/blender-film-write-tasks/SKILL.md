@@ -25,7 +25,7 @@ tools only.
    part of the score;
 4. **ended in a verdict**: the person said the result was right. The step they accepted is the reference. A fix the
    person called no better is not a reference: extend the thread to the round they accepted, or drop it;
-5. **can be checked**: every outcome can be measured by the checker's probes (section 5). A thread nothing can
+5. **can be checked**: every outcome can be measured by code written for the task (section 5). A thread nothing can
    measure is not a task: it goes on the skipped list (section 8).
 
 **Never a single fix.** One step, one setting, one object moved: a strong agent does that in a minute, and it tells
@@ -221,8 +221,9 @@ built what the word said, and the person rejected all eight, six of them for exa
 
 ## 5. Scoring points
 
-`items` in `task.json`: the format, every probe and every field are in
-[docs/task-check.md](../../docs/task-check.md). Read it before writing an item.
+`items` in `task.json`: the format of an item, the scoring and the checker's commands are in
+[docs/task-check.md](../../docs/task-check.md). Read it before writing an item. What a task measures is written by
+the session for that task ("The mechanics" below).
 
 **Order of work (rule).** Every task is written in this order, and no stage starts before the one above it is
 settled:
@@ -265,25 +266,59 @@ The person approves the list. _(why: a person can read "the lamp is seen to swin
 the shot" and say whether that is what they asked for; they cannot read a field name and a threshold. A missing or
 wrong check costs a sentence to fix here and a round of examples to fix later)_
 
-### The mechanics: what each check measures
+### The mechanics: the measuring code for each check
 
-Once the person has approved `checks.md`, add to each line how it will be read: which probe, which field, on what
-(a selector that finds things by what they are, never a name the solver would have to use), from which camera and
-over which frames. Choose it from the check's words: "comes to rest by the end of the shot" is the object's
-movement over the last frames of that shot. Use `task-check.py moved` to see which fields exist and read
-differently on the start and the reference, but take a field only because it reads what the sentence says, never
-only because it moved. Then, for each check:
+**Each task carries its own measuring code, written in this session for that task.** There is no fixed list of
+things that can be measured. Once the person has approved `checks.md`, write, for each check, the code that reads
+what its sentence says, in `<task>/measures/<name>.py`:
 
-- read it on `start.blend` and `reference.blend`: the two readings must differ, and the direction must be the one
-  the sentence says;
-- say in one line why a result built another way would still be read fairly by it (it reads the picture or the
-  result, not the pieces);
-- where no field reads what the sentence says, write the measurement that is missing in a `cannot_measure` line
-  (section 8), or measure the rendered picture instead of the geometry.
+```python
+def measure(q, tools):
+    """One sentence: what this reads, on what, in which shot, and in what unit."""
+    ...
+    return [{"at": "mid", "gap_cm": 1.4, "touching": False}]     # rows of plain numbers, yes/no values and words
+```
+
+`tools` gives the scene and helpers so that no measurement has to solve rendering again: `bpy`, `scene`, `np`,
+`pick` (objects by name, type, place or "new since the start"), `shot_list`, `camera_of`, `frames_of`,
+`render_still` (one frame to a file), `render_mask` (which pixels are a given object), `read_picture`, `hsv_of`,
+`pictures` (a folder to render into) and `exclude` (the start's object names). Use them or not. The checker's
+ready-made readings ([docs/task-check.md](../../docs/task-check.md)) may be used where one already reads exactly
+what a check says (an object's position, a shot's length); they are a convenience, never the limit of what a task
+may check.
+
+An item uses the code with `"measure": {"probe": "script", "file": "measures/<name>.py", "field": "gap_cm", ...}`.
+
+**What good measuring code does:**
+
+1. **It reads one check.** Name the file for the check and quote the check's sentence at the top. Code that serves
+   no approved sentence is not written.
+2. **It reads what a viewer sees or what is really in the scene**: the rendered frames of the shot, or the finished
+   geometry in the world (where things are, what touches what). Never how the result was built: no object counts,
+   modifier names, node names, material names or keyframe counts that one way of building it has and another does
+   not.
+3. **It finds its subject without the solver's names.** By a name the start already has, by place (near the
+   burner, inside this part of the frame), by being new since the start, or by what the pixels show. A solver may
+   build the thing as one object or fifty, as a mesh or a volume.
+4. **It returns numbers in units a person can picture** (centimetres, share of the frame, changes per second), and
+   never a verdict. It contains no pass mark: the pass mark is set later, in `task.json`, from the person's verdicts.
+5. **It gives the same number every time**: fixed frames, fixed render size and sample count, no randomness.
+6. **It says so when it cannot read**: a row such as `{"found": false}`, never a guessed zero.
+7. **It is tried before it is trusted.** Run it on `start.blend` and `reference.blend`: the readings must differ in
+   the direction the sentence says. Then change the thing it is meant to read, by hand, in a copy of the reference
+   (move it, widen it, slow it) and confirm the number moves the way a viewer would say it did; change something it
+   is not meant to read and confirm it does not move.
+
+Write beside each line of `checks.md` which file and field read it, and one line on why a result built another way
+would still be read fairly. Show the person the list with the start's and the reference's readings.
+
+When a check truly cannot be read by any code you can write and test (rule 7 fails whatever you try), say what
+was tried in a `cannot_measure` line (section 8). That is the exception, not the usual answer to a hard check.
 
 No pass mark is written at this stage. _(why: the pass mark is the one part that needs the person's verdicts on
 other solutions; what to measure follows from the sentence and can be settled, and looked over by the person, before
-any example is built)_
+any example is built. Why each task has its own code: a fixed list of measurements can only score what was foreseen,
+and the outcomes a person cares about in a shot are mostly ones nobody foresaw)_
 
 Phases A and B (section 6) then show how far each check stretches. In phase C each check gets its pass mark, and
 its line in `checks.md` becomes the item's `description`. Three things can happen to the list after the verdicts:
@@ -309,16 +344,6 @@ together, add up to no more than a fifth of the positive weight; the checker rej
 that only such a question could score is not scored: if it was one of the thread's three, the
 thread goes on the skipped list.
 
-| the instruction asks that | measure with |
-|---|---|
-| something stands, sits or rests where it should; nothing floats or passes through | `object` (`gap_below`), `contact` |
-| something is in the shot, at a size, away from the edge, not hidden | `framing`, `picture` (`area_share`, `edge_margin`, `visible_share`) |
-| a colour, a finish, a surface | `material`, `picture` (`subject_saturation`, `hue_distance`, `hue_groups`) |
-| the subject is lit, stands out, nothing is blown out or lost in black | `light`, `picture` (`separation`, `clipped_share`, `crushed_share`) |
-| a movement eases, holds, arrives, does not jump | `motion` |
-| shots, their order, their length, which camera | `shots`, `render` |
-| the file is whole | `file` |
-
 Rules every item meets:
 
 - **It fails on the start for the reason the instruction gives, and passes on the reference.** The checker proves this.
@@ -334,8 +359,8 @@ Rules every item meets:
 - **A rendered picture alone never passes a task.** Every outcome scored from the shot's picture also has a point
   that reads the scene: the thing exists as real geometry or a real volume in the scene, where the picture shows
   it, seen from at least one other angle than the shot's camera, and it is not a picture on a flat board, an object
-  that only carries the right name, or something hidden from the render. An outcome no probe can read from the
-  scene is a `cannot_measure` line (section 8), not a picture-only point. _(why: a buyer's acceptance rules reject a result that
+  that only carries the right name, or something hidden from the render. An outcome that cannot be read from the
+  scene at all is a `cannot_measure` line (section 8), not a picture-only point. _(why: a buyer's acceptance rules reject a result that
   passes "on rendered images, caches or local probes alone", and a flat board facing the camera passes every
   picture measurement)_
 - **Any way of doing the work may pass.** The solver may work through the interface, by script or from the command
@@ -388,9 +413,9 @@ qualities. Shape: count, length, width, bend, spacing, gap to what it touches. M
 parts move together or each on its own, where on the object the movement is, and its kind (flicker, sway, shimmer,
 slide). Colour and finish: hue, share of a second colour, grain, edge softness. For each quality build examples
 too little and too much, going on until the person rejects them, out to absurd. Start the list from
-`checks.md`: every check there has one or more qualities, and each is pushed. `task-check.py moved` shows which
-measurements exist for them; add every quality a viewer would name that no field reads; a rejected example that no field can tell from an accepted one is a `cannot_measure` line
-(section 8). _(why: on one task a movement was sped up to four times, the person accepted that, and nothing
+`checks.md`: every check there has one or more qualities, and each is pushed. Add every quality a viewer would name that no measuring code of the task reads yet; a rejected
+example that the task's code cannot tell from an accepted one means the code for that check is rewritten (phase C),
+and only if that fails is it a `cannot_measure` line (section 8). _(why: on one task a movement was sped up to four times, the person accepted that, and nothing
 went further, so no point knew where too fast begins)_
 
 - **Push from every base that is not kept out, not from the reference alone.** Each quality needs accepted and
@@ -408,15 +433,16 @@ went further, so no point knew where too fast begins)_
 python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py separate <BFF_ROOT>/tasks/<slug>/<task name>
 ```
 
-It reads every measurement on every example the person judged, on the start and on the reference, and writes
+It runs every file in `<task>/measures/` on every example the person judged, on the start and on the reference
+(add `--shared` to include the checker's ready-made readings), and writes
 `examples/SEPARATE.md`: the measurements under which the accepted examples, from at least two bases, read one way and
 rejected examples read another (the candidates), and for each rejected example the candidates that catch it. It
 never reads the kept-out base. For each line of `checks.md`, look for its chosen measurement among the candidates. When it is
 there, its pass mark goes between the accepted and the rejected examples. When it is not there, the mechanics were
-wrong for that check: take the candidate that reads what the check's words say (a candidate is where to look, not
-proof), or write a new measurement, or a `cannot_measure` line. A rejected example no candidate catches needs the
-same. Never keep a measurement of your own when a candidate reads the check better, and never pick a candidate that
-reads an object only one base has. _(why: writers left to choose wrote their own measurements, with pass marks that
+wrong for that check: rewrite its measuring code so that it reads what the check's words say (a candidate is where to
+look, not proof), and run the table again; a `cannot_measure` line only when that has been tried and failed. A rejected example no candidate catches needs the
+same. Never rewrite measuring code until it merely fits these examples: every change must still pass rule 7 of the
+mechanics (the number moves when a viewer would say the thing changed), and never read an object only one base has. _(why: writers left to choose wrote their own measurements, with pass marks that
 sat just above their own examples)_ Then prove the points with `check` (section 7). **A pass mark needs accepted examples from at least two bases on its accepted
 side.** A mark whose accepted side is one base is not set: build the examples that are missing, or leave the point
 out.
@@ -567,8 +593,8 @@ Every closed thread that did not become a task is one line in `<BFF_ROOT>/tasks/
 {"thread": "<slug>", "directions": ["<row id>", ...], "ask": "<what the person wanted, in a viewer's words>", "reason": "too_short | no_verdict | cannot_measure | start_already_right | reference_does_not_meet_it | no_second_solution | points_do_not_generalise | instruction_not_settled", "detail": "<one sentence: for cannot_measure, exactly what would have to be measured and why no probe reads it>"}
 ```
 
-_(why: `cannot_measure` lines are how the checker grows. Each one names a measurement that does not exist yet; when
-it does, the thread is written)_ Never drop a thread silently, and never bend a thread into a task by checking
+_(why: a `cannot_measure` line records what was tried and why no code could read it, so a later session does not
+try the same thing again)_ Never drop a thread silently, and never bend a thread into a task by checking
 something easier than what the person asked.
 
 ## 9. What must never reach the solver
@@ -601,7 +627,7 @@ to stop. Every change is written to `<task>/changes.md` with what forced it.
 | the start already shows what the instruction asks | the start is too late | span: an earlier start | no earlier step lacks it: skip, `start_already_right` |
 | the start and the reference differ in things the instruction does not ask | other work is inside the span | span: build the start (section 3) | the thread's objects cannot be separated: skip |
 | phase A: the person rejects the whole solutions built another way | read their reasons. They name something the instruction does not say: the ask is incomplete. They name something the instruction says: the builds are poor | incomplete ask: the person changes the ask (step 5), then the wording. Poor builds: build again | 2 rounds, 6 builds; then tell the person and offer the span changes below; else skip, `no_second_solution` |
-| phase B: an accepted and a rejected example read the same on every field | nothing measures what the person saw | a new measurement, or a `cannot_measure` line for that quality | the quality is one of the thread's three outcomes and no probe can be written: skip, `cannot_measure` |
+| phase B: an accepted and a rejected example read the same on every field | nothing measures what the person saw | rewrite that check's measuring code; a `cannot_measure` line only when that fails | the quality is one of the thread's three outcomes and no probe can be written: skip, `cannot_measure` |
 | phases C and D: a point and a verdict disagree | section 6's order | measurement, pass mark, missing point, wording, ask: in that order | phase D: 3 rounds; still turning up new disagreements: tell the person, skip, `points_do_not_generalise` |
 | fairness read (section 7): a point is unfair | an artist doing what the instruction says could fail | measurement or pass mark first; wording only if the pass mark is right by the verdicts | goes back through the instruction check |
 | phase E: the kept-out base fails a point | the points learned the other bases | measurement or pass mark only. Never the wording: the person accepted this base under the instruction as it is | build and have judged a new base to keep out; 2 kept-out bases fail in a row: skip, `points_do_not_generalise` |

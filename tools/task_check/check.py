@@ -41,7 +41,7 @@ def measure(blend, task, work, exclude, with_shots=True):
         shutil.rmtree(work)
     work.mkdir(parents=True)
     queries, shots = plan(task, with_shots)
-    (work / 'queries.json').write_text(json.dumps({'exclude': exclude, 'queries': queries, 'shots': shots}, indent=1), encoding='utf-8')
+    (work / 'queries.json').write_text(json.dumps({'exclude': exclude, 'task_dir': str(task['_dir']), 'queries': queries, 'shots': shots}, indent=1), encoding='utf-8')
     r = subprocess.run([exe, '-b', str(blend), '--python', str(PROBE), '--', str(work / 'queries.json'),
                         str(work / 'probe.json'), str(work)], capture_output=True, text=True, encoding='utf-8', errors='replace')
     (work / 'blender.log').write_text((r.stdout or '') + (r.stderr or ''), encoding='utf-8')
