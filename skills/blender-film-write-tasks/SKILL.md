@@ -150,8 +150,10 @@ thread opens:**
    shot it is seen in?);
 3. what must stay as it is;
 4. what would make them reject a result that did everything on the list;
-5. nothing more about a loose word ("sways", "soft", "close"). Do not ask the person to choose between readings of
-   it, and do not offer them sentences that describe the reference for them to confirm.
+5. more of their own words on a loose word ("sways", "soft", "close"), when two readings of it would look
+   different to a viewer: ask what a good one and a bad one look like to them, as an open question, and write down
+   what they say. Never offer sentences for them to confirm, and never offer a description of the reference: the
+   words must be theirs.
 
 **The session does these itself:** puts the person's words into a viewer's terms, names the start's objects, cameras
 and shots, drafts the keep list from the scene, adds the closing delivery lines, runs the readers and rewords leaks.
@@ -191,9 +193,10 @@ person the sentence, each wording tried and what each reader said about it. _(wh
 a finding that survives its own rewording means the trouble is in what is being asked, which only the person can
 change)_ Kind 3: take out what the person never asked for and put back what they did. Kind 4, a loose word: **the
 instruction is never made more exact by describing the reference.** The reference is one result the person accepted,
-not the only one they would accept. Leave the word as the person said it, and where it helps, tie it to the real
-thing a viewer knows ("sways as a curtain in a light draught does"). How far the word stretches is found later, from the
-person's verdicts on examples (section 6), and is written into the points, where the fairness read (section 7) makes
+not the only one they would accept. Ask the person, as an open question, what good and bad look like to them (question 5
+above), and add only what they say, in their words. Where they add nothing, leave the word as it is, tied where it
+helps to the real thing a viewer knows ("sways as a curtain in a light draught does"). How far the word stretches
+beyond that is found later, from the person's verdicts on examples (section 6), and is written into the points, where the fairness read (section 7) makes
 sure an artist acting in good faith on the plain word still passes. _(why: asked about one loose word for a movement, a
 session offered the person four sentences to confirm, each a description of how the reference moves. Confirmed,
 they would have turned the instruction into a description of one solution)_ A reader always finds some loose word, so do not
