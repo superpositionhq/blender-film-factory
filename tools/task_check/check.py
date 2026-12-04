@@ -21,8 +21,9 @@ def plan(task, with_shots=True):
     """The probe's work for one scene: a query per measured item, a picture per judge shot."""
     queries, shots = [], []
     for i in task['items']:
-        if 'measure' in i:
-            queries.append({'id': i['id'], **{k: v for k, v in i['measure'].items() if k not in REDUCER_KEYS}})
+        if 'measure' in i or 'parts' in i:
+            for s in tasks.parts(i):
+                queries.append({'id': s['id'], **{k: v for k, v in s['measure'].items() if k not in REDUCER_KEYS}})
         elif with_shots:
             for n, s in enumerate(i['judge']['shots'], 1):
                 shots.append({'id': f"{i['id']}_{n}", **s})
@@ -50,8 +51,9 @@ def measure(blend, task, work, exclude, with_shots=True):
     out = json.loads((work / 'probe.json').read_text(encoding='utf-8'))
     out['values'] = {}
     for i in task['items']:
-        if 'measure' in i and i['id'] not in out['errors']:
-            out['values'][i['id']] = verdict.reduce_rows(out['rows'].get(i['id']), i['measure'])
+        for s in (tasks.parts(i) if 'measure' in i or 'parts' in i else []):
+            if s['id'] not in out['errors']:
+                out['values'][s['id']] = verdict.reduce_rows(out['rows'].get(s['id']), s['measure'])
     return out
 
 
@@ -59,6 +61,16 @@ def score(task, probe, start_values, ref_values, answers=None):
     scored = {}
     for i in task['items']:
         iid = i['id']
+        if 'parts' in i:
+            subs = []
+            for s in tasks.parts(i):
+                if s['id'] in probe['errors']:
+                    one = dict(value=None, hit=None, passed=None, threshold=None, problem='probe error: ' + probe['errors'][s['id']])
+                else:
+                    one = verdict.score_item(s, probe['values'].get(s['id']), start_values.get(s['id']), ref_values.get(s['id']))
+                subs.append(dict(id=s['id'], **one))
+            scored[iid] = verdict.fold(i, subs)
+            continue
         if iid in probe['errors']:
             scored[iid] = dict(value=None, hit=None, threshold=None, problem='probe error: ' + probe['errors'][iid])
             continue
@@ -162,7 +174,10 @@ def grade_script(task, script, out_dir, answers=None, limit=600):
         differ = []
         if b:
             again = measure(b, task, out_dir / 'candidate_b', base['start_objects'], with_shots=False)
-            first = {i['id']: i.get('value') for i in detail['items']}
+            first = {}
+            for i in detail['items']:
+                for one in (i.get('parts') or [i]):
+                    first[one['id']] = one.get('value')
             differ = [k for k, v in again['values'].items() if k in first and not same_reading(first[k], v)]
         gates['repeats'] = dict(ran=bool(b), same=bool(b) and not differ, items_that_differ=differ,
                                 error_tail=second.get('error_tail'))

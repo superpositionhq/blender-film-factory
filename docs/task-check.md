@@ -96,6 +96,12 @@ these), `field` (a dotted path, `loc.2` is z), `agg` (`first`, `last`, `count`, 
 `start_times`. A gradient item has `{"gradient": {"from": "start", "to": "reference"}}` (or numbers): how far the
 value has come, rounded down to a level.
 
+**An item with several parts.** A check that needs more than one reading has `parts` in place of `measure` and
+`expect`: `"parts": [{"measure": {..}, "expect": {..}}, ..]`. Each part is measured and compared alone. A positive
+item passes when every part passes, and its credit is the average of its parts' credit; a negative item's error has
+happened when any part says so. It is one item with one weight. `grade.json` lists each part's reading under
+`parts`.
+
 **A judge item** has `judge` in place of `measure` and `expect`: `shots` (frames to render, each with a camera by
 name or `{"shot": k}`), one `question` a picture can answer, and for a gradient item the five `levels` described.
 The checker renders the pictures for the start, the reference and the scene being graded; the answers come from a

@@ -145,12 +145,15 @@ def bundle(film, steps):
 def rubric(task, mode, limit):
     items = []
     for i in task['items']:
-        m, e = i.get('measure') or {}, i.get('expect') or {}
+        subs = tasks.parts(i)
+        m, e = subs[0].get('measure') or {}, subs[0].get('expect') or {}
         items.append(dict(
             id=i['id'], kind='positive' if i['weight'] > 0 else 'penalty', weight=i['weight'],
             required=i.get('required', True), requirement=i.get('description'),
             measured_by=('measuring code ' + m['file'] if m.get('probe') == 'script' else m.get('probe')),
-            reading=m.get('field'), pass_mark={k: v for k, v in e.items()},
+            reading=m.get('field') if len(subs) == 1 else [s['measure'].get('field') for s in subs],
+            pass_mark={k: v for k, v in e.items()} if len(subs) == 1 else [s['expect'] for s in subs],
+            parts=len(subs),
             part_credit=('none: it passes or it does not' if i['weight'] < 0 or e.get('op') in ('true', 'false', 'changed', 'unchanged', 'in', 'contains', '==', '!=') or e.get('partial') is False
                          else 'by distance: 0 at the start scene\'s reading, rising in quarters to 0.75 just short of the pass mark')))
     gates = [] if mode == 'scene' else [

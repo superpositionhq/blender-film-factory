@@ -56,6 +56,9 @@ def how(item):
         j = item['judge']
         shots = ', '.join(f"frame {s.get('frame', 'first')}" + (f" from {s['camera']}" if isinstance(s.get('camera'), str) else '') for s in j['shots'])
         return f'A reviewer looks at {shots} and answers: "{j["question"]}"'
+    if 'parts' in item:
+        from . import tasks
+        return 'Passes when all of these do. ' + ' '.join(f'({k}) ' + how(s) for k, s in enumerate(tasks.parts(item), 1))
     m, e = item['measure'], item['expect']
     cam = m.get('camera')
     cam = f'`{cam}`' if isinstance(cam, str) else f'the camera of shot {cam["shot"]}' if isinstance(cam, dict) else 'the shot camera'

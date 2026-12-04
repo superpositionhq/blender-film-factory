@@ -175,6 +175,28 @@ def partial(value, expect, thr, start):
     return min(0.75, max(l for l in LEVELS if l <= share + 1e-9))
 
 
+def fold(item, subs):
+    """One check from its measured parts. A positive check passes when every part passes, and its credit is the
+    average of its parts' credit (so two parts right out of three earn something). A negative check's error has
+    happened when any part says so."""
+    hits = [s['hit'] for s in subs]
+    problem = next((f"{s['id']}: {s['problem']}" for s in subs if s.get('problem')), None)
+    known = [h for h in hits if h is not None]
+    if not known:
+        return dict(value=[s['value'] for s in subs], hit=None, passed=None, threshold=[s['threshold'] for s in subs],
+                    problem=problem, parts=subs)
+    if item['weight'] > 0:
+        passed = all(s.get('passed') for s in subs)
+        hit = 1.0 if passed else round(sum(h or 0.0 for h in hits) / len(hits), 4)
+        if not passed:
+            hit = min(hit, 0.9999)
+    else:
+        passed = any(s.get('passed') for s in subs)
+        hit = 1.0 if passed else 0.0
+    return dict(value=[s['value'] for s in subs], hit=hit, passed=passed, threshold=[s['threshold'] for s in subs],
+                problem=problem if item['weight'] > 0 or not known else None, parts=subs)
+
+
 def score_item(item, value, start=None, ref=None, answer=None):
     """One item on one scene: {'value', 'hit' (0..1 or None), 'threshold', 'problem'}.
     hit is how far a positive item is met, or how far a negative item's error happened."""

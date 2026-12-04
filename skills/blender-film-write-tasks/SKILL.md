@@ -387,6 +387,13 @@ may check.
 
 An item uses the code with `"measure": {"probe": "script", "file": "measures/<name>.py", "field": "gap_cm", ...}`.
 
+**One check in words is one item, however many readings it needs.** A check that can fail in more than one way
+("it moves, parts of it change size, and not on one steady beat") has one reading per way, under `parts` in the
+item ([docs/task-check.md](../../docs/task-check.md)), each with its own pass mark. The check passes when every
+part passes and earns part credit for the parts that do. Never split one of the person's checks into several
+items to fit a reading each, and never fold several readings into a single yes or no inside the code: the first
+counts one sentence of theirs several times, and the second throws away the part credit.
+
 **What good measuring code does:**
 
 1. **It reads one check.** Name the file for the check and quote the check's sentence at the top. Code that serves

@@ -30,8 +30,20 @@ def load(path):
     return task
 
 
+def parts(item):
+    """An item's measured parts as items of their own. A check that needs several readings lists them under
+    "parts": [{"measure": .., "expect": ..}, ..]; each part is measured and compared alone (ids R05.1, R05.2, ..)
+    and the check folds them (verdict.fold). An item without "parts" is its own single part."""
+    if 'parts' not in item:
+        return [item]
+    return [dict(id=f"{item['id']}.{k}", weight=item['weight'], type='binary', criterion_type='Objective',
+                 measure=p['measure'], expect=p.get('expect') or {}) for k, p in enumerate(item['parts'], 1)]
+
+
 def selector_names(item):
     """Object names an item's measure or judge picks by name: the ones the second-solution rule is about."""
+    if 'parts' in item:
+        return [n for s in parts(item) for n in selector_names(s)]
     names = []
     m = item.get('measure') or {}
     for key in SELECTOR_KEYS:
@@ -97,7 +109,10 @@ def validate(task):
             err.append(f'{tag}: type is binary or gradient')
         if i.get('weight') not in verdict.WEIGHTS:
             err.append(f'{tag}: weight is one of {verdict.WEIGHTS}')
-        has_measure, has_judge = 'measure' in i, 'judge' in i
+        has_measure, has_judge = 'measure' in i or 'parts' in i, 'judge' in i
+        if 'measure' in i and 'parts' in i:
+            err.append(f'{tag}: either one measure with expect, or parts, not both')
+            continue
         if has_measure == has_judge:
             err.append(f'{tag}: exactly one of measure (with expect) or judge')
             continue
@@ -120,7 +135,18 @@ def validate(task):
             if i.get('weight', 0) >= 10:
                 warn.append(f'{tag}: a +10 item decided by a judge; prefer a measurement for what decides the task')
             continue
-        m, e = i['measure'], i.get('expect') or {}
+        if 'parts' in i:
+            if i.get('type') != 'binary':
+                err.append(f'{tag}: an item with parts is binary')
+            for s in parts(i)[1:]:                              # the first part is checked in full below
+                if s['measure'].get('probe') not in PROBES:
+                    err.append(f"{s['id']}: measure.probe must be one of {', '.join(PROBES)}")
+                if s['expect'].get('op') not in verdict.OPS:
+                    err.append(f"{s['id']}: expect.op must be one of {', '.join(verdict.OPS)}")
+                if s['measure'].get('agg') != 'count' and 'field' not in s['measure']:
+                    err.append(f"{s['id']}: measure.field is missing")
+        first = parts(i)[0]
+        m, e = first['measure'], first.get('expect') or {}
         if i.get('criterion_type') != 'Objective':
             err.append(f'{tag}: a measured item is Objective')
         if m.get('probe') not in PROBES:
@@ -160,7 +186,7 @@ def validate(task):
     if pos and judged > JUDGE_SHARE * sum(i['weight'] for i in pos):
         err.append(f"judge items carry {judged} of {sum(i['weight'] for i in pos)} points: no more than "
                    f"{JUDGE_SHARE:.0%} of a task's score may rest on a judge (owner's rule); measure the rest")
-    measured = [i for i in pos if 'measure' in i and i.get('required', True)]
+    measured = [i for i in pos if ('measure' in i or 'parts' in i) and i.get('required', True)]
     if len(measured) < 3:
         err.append('at least 3 required positive items that are measured, not judged')
     return err, warn
