@@ -1,6 +1,6 @@
 ---
 name: blender-film-write-tasks
-description: 'How a blender-film-factory session writes the tasks a film ships with: what a task is (a thread of the film''s real history that a person directed and that took several steps or rounds to settle, never a single fix), task threads opened and closed while the film is made, picking the start and the reference step, the two scene snapshots, the brief written as what a viewer sees, the scoring points composed from the checker''s probes (measured, never a picture judge asked about taste) and set from the person''s verdicts on examples built other ways, pushed past both ends of each quality and aimed at the draft points, proving every task with tools/task-check.py, the list of threads that could not be written and why, and what must never reach the solver. Use when the person asks for tasks, at the end of a film session after the release, and when a task comes back from review.'
+description: 'How a blender-film-factory session writes the tasks a film ships with: what a task is (a thread of the film''s real history that a person directed and that took several steps or rounds to settle, never a single fix), task threads opened and closed while the film is made, picking the start and the reference step, the two scene snapshots, the brief written as what a viewer sees and checked by a fresh reader before anything else is built, the scoring points composed from the checker''s probes (measured, never a picture judge asked about taste) and set from the person''s verdicts on examples built other ways, pushed past both ends of each quality and aimed at the draft points, proving every task with tools/task-check.py, the list of threads that could not be written and why, and what must never reach the solver. Use when the person asks for tasks, at the end of a film session after the release, and when a task comes back from review.'
 ---
 
 # Writing a film's tasks
@@ -94,12 +94,38 @@ If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
   named a number ("the shot should last four seconds").
 - **Written from the context, never quoted.** No chat wording, no tone, no names of people.
 - **Name what the start already has** by the name it has there (an object, a camera, a shot), so the solver and the
-  checks mean the same thing. Anything the solver must add gets its name in the brief only if a check needs to find
-  it by name; otherwise checks find new things by what they are (section 5).
+  checks mean the same thing. Never name something the solver must add for a check's sake: checks find new things by
+  what they are (section 5).
 - **Say what must stay as it is** when the thread kept it on purpose (the camera, the set, the timing).
 - **Never describe the fix or any step of the thread.** Never say how many changes are needed.
+- **Never shape the brief to the checks (rule).** The brief never says how to build something, never mentions what
+  can or cannot be checked, and never forbids a method because a check cannot read it. When a sound way of doing what
+  the brief asks cannot be measured, change the measurement (read the rendered picture instead of the geometry) or
+  put the outcome on the skipped list as `cannot_measure`. _(why: a flame task's brief said to build the flame from
+  surfaces because "a flame made as a volume cannot be checked": a limit of the checks passed off as part of the
+  task. It forbade a sound method, told the solver about the checks, and kept the examples step from ever trying a
+  volume)_
 - Close with the bar the film was held to: everything is made in the scene, no placeholder shapes left visible, the
   file still opens and renders.
+
+### Check the brief before anything else is built
+
+Rules alone have not kept briefs clean: whoever writes the brief knows the reference and the checks, and cannot see
+their own leaks. So as soon as the brief is written, before any example or scoring point, a fresh reader checks it:
+a subagent that has never seen the thread, the reference or any check, given only the brief, the thread's `ask` and
+`outcomes` from its `task.open` row, and a rendered picture of the start. It lists:
+
+1. every method, setting, tool, object type or value the brief names that the person did not;
+2. anything about checks, tests, measuring or scoring, or any limit on how the work may be done;
+3. every outcome the person asked for that the brief leaves out, and everything in the brief the person never asked
+   for;
+4. every word two capable artists would read differently ("close", "a few", "briskly"), with the range each might
+   take;
+5. every statement about the start that the picture contradicts.
+
+Rewrite the brief for each finding, in a viewer's terms, and give the new text to a new reader. Repeat until a reader
+finds nothing. Keep each reader's report in `<task>/brief_check/`. The person sees the final brief at the next
+review and may change it; a changed brief is checked again.
 
 ## 5. Scoring points
 
@@ -214,6 +240,14 @@ scores 0, the reference scores everything, every name passes the second-solution
 the task, run it again. Then open `CARD.md` and read it as the reviewer will: one page, the brief, each point in a
 sentence, what it read on the start and on the reference.
 
+**Fairness read, once the points are fixed.** A fresh reader (a subagent that has not seen the reference or the
+checks' code) gets the brief and each point as one plain sentence with its pass mark, and marks each point STATED,
+IMPLIED or UNFAIR: unfair when an artist doing in good faith what the brief says could fail it. Fix an unfair point by
+saying the outcome in the brief in a viewer's terms (never by describing the check), or by changing the point; a
+changed brief goes back through the brief check (section 4). Keep the report in `<task>/brief_check/`. _(why: on a
+flame task a reader marked four points unfair in a shorter wording ("close round the kettle" let a 1 to 2 cm gap
+through a 9 mm pass mark) before any solver ran)_
+
 Judge difficulty yourself, with the person: would a strong agent given only the brief and the start solve it in a
 few minutes? It would when the brief points at one thing, or the issues share one obvious cause. Then extend the
 thread to an earlier attempt, merge it with its neighbours, or drop it. Do not start another agent on the task to
@@ -234,7 +268,7 @@ something easier than what the person asked.
 ## 9. What must never reach the solver
 
 The solver gets `tools/task-check.py split <task> --out <dir>`: `task.json` without its items, and `start.blend`.
-The scoring points, `reference.blend`, `check/`, `examples/`, `CARD.md` and the film's repo never reach it. So the brief holds
+The scoring points, `reference.blend`, `check/`, `examples/`, `brief_check/`, `CARD.md` and the film's repo never reach it. So the brief holds
 nothing of the scoring points, and `start.blend` holds nothing of the answer: no hidden finished copy of an object,
 no text, name or custom property that spells out what to do. Open the start's object list and check.
 
