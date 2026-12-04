@@ -107,6 +107,80 @@ def check(task, answers=None):
     return result
 
 
+RUN_ANSWER = REPO / 'tools' / 'blender' / 'run_answer.py'
+
+
+def run_script(task, script, out_dir, tag, limit=600):
+    """Run a solver's script on a fresh copy of the task's start scene. Returns (result .blend or None, info)."""
+    import time
+    exe = bffroot.blender()
+    work = Path(out_dir) / f'run_{tag}'
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir(parents=True)
+    scene, mine = work / 'scene.blend', work / 'solution.py'
+    shutil.copy2(task['_dir'] / 'start.blend', scene)
+    shutil.copy2(script, mine)
+    result = work / 'result.blend'
+    t0 = time.time()
+    try:
+        r = subprocess.run([exe, '-b', str(scene), '--python-exit-code', '3', '--python', str(RUN_ANSWER), '--', str(mine), str(result)],
+                           capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=limit)
+        log, code, timed_out = (r.stdout or '') + (r.stderr or ''), r.returncode, False
+    except subprocess.TimeoutExpired as e:
+        log, code, timed_out = str(e.stdout or '') + str(e.stderr or ''), 124, True
+    (work / 'run.log').write_text(log, encoding='utf-8')
+    ok = code == 0 and 'RUN_ANSWER_OK' in log and result.is_file()
+    info = dict(ran=ok, exit_code=code, timed_out=timed_out, seconds=round(time.time() - t0, 1),
+                error_tail=None if ok else log[-1500:])
+    return (result if ok else None), info
+
+
+def same_reading(a, b):
+    """Two runs of one script read the same: numbers within 0.004 or 2 %, anything else equal."""
+    if verdict.is_num(a) and verdict.is_num(b):
+        return abs(a - b) <= max(0.004, 0.02 * max(abs(a), abs(b)))
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        return all(same_reading(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+def grade_script(task, script, out_dir, answers=None, limit=600):
+    """Score a solver's script: run it twice on fresh copies of the start scene, grade the first result, and
+    require the second to read the same on every measured item. A script that does not run, or that gives two
+    different results, earns 0 (the gates). Writes grade.json and reward.json like grade()."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    gates = {}
+    a, gates['runs'] = run_script(task, script, out_dir, 'a', limit)
+    detail = None
+    if a:
+        detail = grade(task, a, out_dir, answers)
+        b, second = run_script(task, script, out_dir, 'b', limit)
+        base = json.loads((task['_dir'] / 'check' / 'result.json').read_text(encoding='utf-8'))
+        differ = []
+        if b:
+            again = measure(b, task, out_dir / 'candidate_b', base['start_objects'], with_shots=False)
+            first = {i['id']: i.get('value') for i in detail['items']}
+            differ = [k for k, v in again['values'].items() if k in first and not same_reading(first[k], v)]
+        gates['repeats'] = dict(ran=bool(b), same=bool(b) and not differ, items_that_differ=differ,
+                                error_tail=second.get('error_tail'))
+    passed = bool(a) and gates.get('repeats', {}).get('same', False)
+    if detail is None:
+        detail = dict(schema='film-task-grade/1', task=task['name'], reward=0.0, solved=False, pending_judge=[], items=[],
+                      shots={}, judge_reasons={})
+    detail['answer'] = 'script'
+    detail['gates'] = gates
+    detail['gates_passed'] = passed
+    if not passed:
+        detail['reward_before_gates'] = detail['reward']
+        detail['reward'], detail['solved'] = 0.0, False
+    (out_dir / 'grade.json').write_text(json.dumps(detail, indent=1), encoding='utf-8')
+    if not detail['pending_judge']:
+        (out_dir / 'reward.json').write_text(json.dumps({'reward': detail['reward']}), encoding='utf-8')
+    return detail
+
+
 def grade(task, blend, out_dir, answers=None):
     """Score a candidate scene. Writes grade.json always, and reward.json once nothing waits for a judge."""
     d = task['_dir']

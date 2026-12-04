@@ -185,6 +185,8 @@ its source in the person's own words (below), and the person approves it before 
   volume)_
 - Close with the bar the film was held to: everything is made in the scene, no placeholder shapes left visible, the
   file still opens and renders.
+- **Do not say how the answer is handed in.** Nothing about where to save, which file to write or whether to hand in
+  a scene or a script. The same task is delivered both ways (section 7), and the delivery step adds those lines.
 
 ### What the person supplies and what the session does
 
@@ -386,7 +388,8 @@ An item uses the code with `"measure": {"probe": "script", "file": "measures/<na
    build the thing as one object or fifty, as a mesh or a volume.
 4. **It returns numbers in units a person can picture** (centimetres, share of the frame, changes per second), and
    never a verdict. It contains no pass mark: the pass mark is set later, in `task.json`, from the person's verdicts.
-5. **It gives the same number every time**: fixed frames, fixed render size and sample count, no randomness.
+5. **It gives the same number every time, on any machine**: fixed frames, fixed render size and sample count, no
+   randomness, and nothing that needs a GPU or a display. It will run in a Linux container (section 7).
 6. **It says so when it cannot read**: a row such as `{"found": false}`, never a guessed zero.
 7. **It is tried before it is trusted.** Run it on `start.blend` and `reference.blend`: the readings must differ in
    the direction the sentence says. Then change the thing it is meant to read, by hand, in a copy of the reference
@@ -600,8 +603,8 @@ that knows the answer. No other agent or model is started on the task to make th
 another agent works on the task.
 
 **Phase F. Solver runs, at the end, to test the finished task.** Only after the kept-out base has passed. Run
-fresh agents on the task, each in its own empty folder with nothing but the solver's half
-(`task-check.py split`, section 9): the instruction and `start.blend`. Which agent: when the delivery standard names
+fresh agents on the Harbor task (section 7), in the form the buyer takes (run both forms when both are delivered),
+each in the task's own solver image with nothing but `instruction.md` and the start scene. Which agent: when the delivery standard names
 the model a task is accepted on, run that model, in the harness and at the effort the standard names, set
 explicitly (a model's default effort is often lower than the one a standard scores at). Otherwise use the agent the
 session itself runs on. Run three, the number the delivery standard counts, keep all three whatever they score, and
@@ -656,28 +659,56 @@ back through the instruction check (section 4). Keep the report in `<task>/instr
 task a reader marked four points unfair in a shorter wording ("close round" an object let a 1 to 2 cm gap
 through a 9 mm pass mark) before any solver ran)_
 
-**Prove it where it will run.** Tasks are graded in the delivery environment (a fixed Linux container with its own
-Blender build, usually rendering without a GPU), not on the machine that wrote them. No tool here does the
-following yet, so do it by hand and keep what you ran and what it printed in `<task>/check/environment.md`:
+### Deliver it as Harbor tasks, and prove it where it will run
 
-- **Set every pass mark from readings taken in that environment.** Grade the start, the reference and every judged
-  example there, and set the marks from those readings. A reading from another machine's Blender is not used.
-  _(why: render noise, the denoiser and the render device differ between machines, and a grain or edge reading
-  moves with them)_
-- **Grade the reference three times.** Every point gives the same verdict each time, and no reading comes nearer
-  its pass mark than three times the spread between the runs. Fix the render seed and sample count in the
-  measurement, not in the scene the solver hands back.
-- **Grade the four cases** and read what comes back: the reference (full score); the untouched start (0); a scene
-  that does what the instruction asks but changes something the instruction said to keep (the negative item, and only it);
-  and a scene the checker cannot use: a missing file, a file that does not open, a render that fails or runs out of
-  time. The last must come back as a clear error and a score of 0, never a pass, a hang or a partial score.
-- **Save, close, open again.** Open the reference, save it under a new name, close Blender, open the saved file and
-  grade it: the same score, and the main objects can still be selected and edited.
-- **Replay the span.** Starting from `start.blend`, run the span's own step scripts in order, in that
-  environment. The scene they produce scores full. That run, with the film's recording between the start step and
-  the reference step (`tools/trajectory.py`), is the task's record of being solved: the steps as they happened,
-  with the person's directions in it. Never tidy it, reorder it or add a step to it. If the steps do not replay
-  there, say so in `environment.md` and tell the person: the task has no record until they do.
+A finished task leaves this skill as Harbor tasks, the form a buyer runs. One task gives two of them, from the same
+instruction and the same checks, so that a buyer who wants scenes and a buyer who wants code are both served:
+
+- **scene**: the solver changes the scene any way it likes and saves it;
+- **script**: the solver hands in one bpy script. The verifier runs it on a fresh copy of the start scene, twice:
+  it must run without an error and leave the same result both times, or the answer earns 0. The scene the script
+  leaves is then scored exactly as a saved scene would be.
+
+```
+python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py harbor <BFF_ROOT>/tasks/<slug>/<task name> --out <BFF_ROOT>/tasks/<slug>/harbor
+```
+
+writes `<task name>-scene/` and `<task name>-script/`, each with `instruction.md` (your instruction plus the lines on
+how to hand the answer in), `task.toml`, `environment/` (the solver's image with the start scene), `solution/`
+(hidden) and `tests/` (hidden: `test.sh`, `rubric.json`, the checker, the task's checks, its measuring code and both
+scenes). `"answer": ["scene"]` in `task.json` limits a task to one form. `"category"` in `task.json` says what kind
+of scene it is (`single object`, `indoor scene`, `outdoor scene`).
+
+**The hidden solution of the script form is the film's own work**: the step scripts of the span, in order, as one
+script. The command builds it, runs it on the start scene and grades the result. It must say SOLVED. If it does not
+(a step needs something outside the span), the script form is not delivered until it does: say so to the person.
+_(why: a buyer asks for a reference that can be replayed, and the steps that really made the accepted result are
+that. They are also the task's record of having been solved by a person and an agent together)_
+
+**The verifier image proves the task while it is built.** Its Dockerfile runs `check` on the task inside the
+delivery image (a fixed Linux build of Blender, rendering without a GPU), and the build fails unless the start
+earns 0 and the reference solves the task there. The readings every answer is compared with are the ones taken in
+that image. So build both verifier images before calling a task done:
+
+```
+docker build --platform linux/amd64 -t <task name>-verifier <harbor folder>/tests
+```
+
+When the build fails, a reading differs in that environment: read the build's output, fix the measuring code (a
+fixed frame, render size and sample count; nothing that needs a GPU), and export again. Never move a pass mark to
+get the build through. Then, in the built image, grade and keep the output of:
+
+- **the reference three times**: the same verdict on every check each time, and no reading nearer its pass mark
+  than three times the spread between the runs;
+- **every example the person judged**: each check still agrees with their verdict there. A pass mark set from
+  readings on another machine is set again from these;
+- **a scene that does what is asked but changes something the instruction said to keep**: the penalty for it, and
+  only that, is taken;
+- **an answer the verifier cannot use**: a missing file, a file that does not open, a script that raises an error or
+  never ends. Each must come back as a score of 0 with a reason in the log, never a pass, a hang or part credit;
+- **the reference saved under a new name, closed and opened again**: the same score.
+
+Keep what you ran and what it printed in `<task>/check/environment.md`.
 
 Judge difficulty yourself, with the person: would a strong agent given only the instruction and the start solve it in a
 few minutes? It would when the instruction points at one thing, or the issues share one obvious cause. Then extend the

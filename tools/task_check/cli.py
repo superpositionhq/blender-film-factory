@@ -4,8 +4,10 @@
   python tools/task-check.py check <task> [--answers f.json] measure start.blend and reference.blend, prove the task,
                                                              write <task>/check/result.json and <task>/CARD.md
   python tools/task-check.py card <task>                     write CARD.md again from the last result
-  python tools/task-check.py grade <task> <scene.blend> --out <dir> [--answers f.json]
-                                                             score another scene: <dir>/grade.json and, once every
+  python tools/task-check.py grade <task> <scene.blend | script.py> --out <dir> [--answers f.json]
+                                                             score another scene, or a script (run twice on fresh
+                                                             copies of the start; it must run and give the same result
+                                                             both times): <dir>/grade.json and, once every
                                                              judge item is answered, <dir>/reward.json {"reward": 0..1}
   python tools/task-check.py spans <film>                    every step in order with the direction it served, and the
                                                              runs of steps on one direction between two saved scenes
@@ -15,6 +17,9 @@
   python tools/task-check.py moved <film> [--thread <name>] [--before <step> --after <step>] [--out <dir>] [--width 320]
                                                              for each direction a person gave: which measurements read
                                                              differently before and after the work (MOVED.md)
+  python tools/task-check.py harbor <task> --out <dir> [--answer scene|script|both] [--solution f.py] [--no-verify]
+                                                             the proved task as Harbor tasks: one folder where the solver
+                                                             saves the scene, one where it hands in a bpy script
   python tools/task-check.py leftovers <task>                what start.blend stores that nothing in its scene uses
                                                              (a finished material or animation left in the file)
   python tools/task-check.py separate <task> [--width 320] [--fresh] [--shared]
@@ -49,7 +54,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import card, check, cover, leftovers, moved, separate, spans, tasks
+from . import card, check, cover, harbor, leftovers, moved, separate, spans, tasks
 
 
 def opt(args, name):
@@ -194,6 +199,9 @@ def main(argv=None):
     if cmd == 'moved':
         return moved.run(args[1], out=opt(args, '--out'), thread=opt(args, '--thread'), before=opt(args, '--before'),
                          after=opt(args, '--after'), width=int(opt(args, '--width') or 320), fresh='--fresh' in args)
+    if cmd == 'harbor':
+        return harbor.run(args[1], opt(args, '--out'), answer=opt(args, '--answer') or 'both', solution=opt(args, '--solution'),
+                          verify='--no-verify' not in args)
     if cmd == 'leftovers':
         return leftovers.run(args[1])
     if cmd == 'separate':
@@ -233,7 +241,12 @@ def main(argv=None):
         out = opt(args, '--out')
         if not out or len(args) < 3:
             sys.exit(__doc__)
-        g = check.grade(task, Path(args[2]).resolve(), Path(out).resolve(), read_json(opt(args, '--answers')))
+        target = Path(args[2]).resolve()
+        grader = check.grade_script if target.suffix == '.py' else check.grade
+        g = grader(task, target, Path(out).resolve(), read_json(opt(args, '--answers')))
+        for name, gate in (g.get('gates') or {}).items():
+            ok = gate.get('ran') and gate.get('same', True)
+            print(f"  gate {name}: {'ok' if ok else 'FAILED'}" + ('' if ok else f" {gate.get('items_that_differ') or (gate.get('error_tail') or '')[-300:]}"))
         for i in g['items']:
             print(f"  {i['id']} ({i['weight']:+d}): {card.show(i['value'])} ({card.mark(i, i['weight'])})")
         print(f"reward {g['reward']}" + (' SOLVED' if g['solved'] else '') +

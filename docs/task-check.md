@@ -213,6 +213,20 @@ down to a quarter (past the far end of a `between`, credit falls by the same sca
 number at the start, for a yes-or-no item, or with `"partial": false` in `expect`. `grade.json` gives each item's
 `value`, `passed` and `hit` (the credit).
 
+**A script as the answer.** `grade <task> <script.py>` runs the script on a fresh copy of `start.blend`
+(`blender -b scene.blend --python`), twice. Gates: it runs without an error in time, and the second run reads the
+same on every measured item (numbers within 0.004 or 2 %). A failed gate gives reward 0; `grade.json` carries
+`gates` and `reward_before_gates`. The first run's scene is scored as any scene is.
+
+**Harbor.** `harbor <task> --out <dir> [--answer scene|script|both] [--solution f.py] [--no-verify]` writes one
+Harbor task per way of answering: `instruction.md`, `task.toml`, `environment/`, `data/input_files/`, `solution/`,
+`tests/` (`test.sh`, `rubric.json`, a copy of this checker, the task and both scenes). The script form's solution
+is the span's own step scripts bundled as one script (found through `start_build/steps_left_out.txt`, or the steps
+between `seed.start_step` and `seed.reference_step`), run and graded once on export. The verifier image runs
+`check` at build time, so a task that is not VALID in that image does not build. Author fields for `task.toml` come
+from `<tasks root>/harbor.json` (`namespace`, `id_prefix`, `author_name`, `author_email`, `author_organization`).
+Judge items are not exported yet.
+
 `leftovers <task>` lists what `start.blend` stores that nothing in its scene uses, and which of those the reference
 also stores (part of the answer left in the file). It exits 2 unless the start is clean.
 
