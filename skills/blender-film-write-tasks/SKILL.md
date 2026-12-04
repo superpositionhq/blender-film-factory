@@ -1,6 +1,6 @@
 ---
 name: blender-film-write-tasks
-description: 'How a blender-film-factory session writes the tasks a film ships with: what a task is (a thread of the film''s real history that a person directed and that took several steps or rounds to settle, never a single fix), task threads opened and closed while the film is made, picking the start and the reference step, the two scene snapshots, the brief written as what a viewer sees and checked by a fresh reader before anything else is built, the scoring points composed from the checker''s probes (measured, never a picture judge asked about taste) and set from the person''s verdicts on examples built other ways, pushed past both ends of each quality and aimed at the draft points, whole solutions built another way with one kept out as the final check, the brief read against the reference, proving every task with tools/task-check.py and in the delivery environment, the list of threads that could not be written and why, and what must never reach the solver. Use when the person asks for tasks, at the end of a film session after the release, and when a task comes back from review.'
+description: 'How a blender-film-factory session writes the tasks a film ships with: what a task is (a thread of the film''s real history that a person directed and that took several steps or rounds to settle, never a single fix), task threads opened and closed while the film is made, picking the start and the reference step, the two scene snapshots, the brief written as what a viewer sees and checked by a fresh reader before anything else is built, the scoring points composed from the checker''s probes (measured, never a picture judge asked about taste) and set from the person''s verdicts on examples built other ways, pushed past both ends of each quality and aimed at the draft points, in ordered phases (whole solutions built another way first, then each quality pushed past both ends round every accepted one, then the points, then examples aimed at them, then one accepted solution kept out as the final check), the brief read against the reference, what to change when a step fails (the points, the wording, the span or the ask) and when to stop, proving every task with tools/task-check.py and in the delivery environment, the list of threads that could not be written and why, and what must never reach the solver. Use when the person asks for tasks, at the end of a film session after the release, and when a task comes back from review.'
 ---
 
 # Writing a film's tasks
@@ -83,6 +83,13 @@ If a step's saved scene is gone, `tools/replay.py <film> --keep` rebuilds them.
 - **The start comes before the first attempt**, so the solver faces everything the thread settled.
 - **The reference does everything the brief asks.** An ask the reference does not meet is taken out of the brief, or
   the reference moves to a later step that meets it.
+- **The start and the reference differ only in what the brief asks.** Compare the two scenes object by object. When
+  other work was done between the two steps (the thread's steps were interleaved with another subject's), a solver
+  cannot be asked to redo it and a point cannot tell it from the thread's own work. Then build the start: the
+  reference with only the thread's own objects put back as they were at the start step, by a script kept in
+  `<task>/start_build/` so it replays. Say so in `task.json` (`"start_built": true` in `seed`). _(why: a flame task cut from
+  step 81 to step 152 swept in the kettle's finish, the room, the lighting and the steam, none of which the brief
+  asked for)_
 
 ## 4. The brief
 
@@ -164,10 +171,9 @@ thin separate tubes, and the person rejected all eight, six of them for thin fla
 `items` in `task.json`: the format, every probe and every field are in
 [docs/task-check.md](../../docs/task-check.md). Read it before writing an item.
 
-**Order of work (rule).** Write no item until the person has judged the examples of kinds 1 and 2 and the whole
-solutions built another way in section 6.
+**Order of work (rule).** Write no item until the person has judged the examples of phases A and B in section 6.
 Then write the items from those verdicts under this section's rules, prove them (section 7), and only then build the
-examples of kind 3 against them. _(why: items written first are shaped by the reference before anyone has seen
+examples of phase D against them. _(why: items written first are shaped by the reference before anyone has seen
 another way of building it; the examples would then only adjust them)_
 
 **One required measured point per outcome the thread settled, at least 3.** Go through the brief ask by ask and give
@@ -228,69 +234,78 @@ solver result the person approved scored 0, because a point found the burner's p
 solver had built the burner as one piece; and the faults the person rejected in other solvers' results (grainy
 flames, tips fixed in place while the rest moved, snake-like sway, flicker far too fast) were faults no example had
 shown, so no point caught them)_ So the person judges a spread of examples first, and the points are written from
-their verdicts: kinds 1 and 2 before any point exists, kind 3 against the first draft.
+their verdicts: phases A and B before any point exists, phase D against the first draft, phase E as the last check.
 
 **How an example is made and shown.** Build it by script from the reference (or the start), save it as
 `<task>/examples/<name>.blend`, and add one line to `<task>/examples/examples.jsonl`:
-`{"name", "outcome", "quality", "end": "low | high | method | aimed", "how": "<one sentence>"}`. Show the person
+`{"name", "outcome", "quality", "base": "<reference or a base's name>", "end": "base | low | high | method_fault | aimed", "how": "<one sentence>"}`. Show the person
 the shot's clip for anything that moves (a still never shows motion), in shuffled order, with no scores and no name
 that hints at the answer. Record their yes or no and their words beside the line. The person judges; the session
 never answers for them.
 
-Build all three kinds:
+Work in this order (rule). Each phase needs the one before it.
 
-1. **Other ways to build it.** For each outcome, list the ways a capable artist could build it, and build examples
-   by each, good and poor. For a flickering flame: an animated shader clock, a noise texture, geometry that sways,
-   swapping between shapes, keyframes or drivers. Include the parts the brief lets the solver change, built
-   differently from the reference (a burner made as one piece, not separate ports). Every outcome needs at least
-   one example the person accepts that was built by a method the reference did not use. _(why: one-setting edits
-   of the reference are all built the reference's way, so they can never show a fault native to another method, or
-   a good result a point cannot read)_
-2. **Each quality pushed past both ends.** Split each outcome into its separate qualities. Shape: count, length,
-   width, bend, spacing, gap to what it touches. Motion: speed, amount, whether the parts move together or each on
-   its own, where on the object the movement is, and its kind (flicker, sway, shimmer, slide). Colour and finish:
-   hue, share of a second colour, grain, edge softness. For each quality build examples too little and too much,
-   going on until the person rejects them, out to absurd. Start the list from `task-check.py moved` (the
-   measurements the thread changed), then add every quality a viewer would name that no field reads; a rejected
-   example that no field can tell from an accepted one is a `cannot_measure` line (section 8). _(why: on the flame
-   task the flicker was sped up to four times, the person accepted that, and nothing went further, so no point knew
-   where too fast begins)_
-3. **Examples aimed at the draft points.** Once the points are drafted and `check` says VALID, build examples meant
-   to pass every point while looking wrong, and examples meant to look right while failing a point. Score each with
-   `task-check.py grade`, then show it to the person like the rest, without its score. A wrong-looking example
-   that passes means a point is missing. A right-looking example that fails means a point reads how something was
-   built instead of what the viewer sees: rewrite it to read the picture or the result (the spacing of the flames,
-   not the burner's pieces). Repeat until a round turns up nothing new. _(why: kinds 1 and 2 come before the points
-   exist; this kind looks for the points' own blind spots)_
-
-**Whole solutions built another way, and one kept out (rule).** Kinds 1 to 3 are not enough when every accepted
-example is the reference with something changed: the points then pass "the reference, give or take a little" and
-fail a good solution built from nothing. So, before any point is written:
+**Phase A. Whole solutions built another way.** Before any change is made to the reference, find out which other
+solutions the person accepts.
 
 - **Build at least three whole solutions from `start.blend`**, each doing everything the brief asks, each by a
   different method from the reference and from each other (for a flame: one mesh per port, a volume, curves with a
   profile), and each differing from the reference in what the brief leaves open (how many, how full, how far).
+  List the ways a capable artist could build each outcome first, and spread the solutions across them. Include the
+  parts the brief lets the solver change, built differently (a burner made as one piece, not separate ports).
   Build them from the brief and the start, not by editing the reference, and with different code from the
   reference's: its own helpers, its own materials. Render them with the scene's own render settings.
-- **The person judges each** like any example. Each one they accept is a **family**: it gets its own kind 2
-  examples (each quality pushed past both ends), judged the same way. Build more until the person has accepted at
-  least two besides the reference. If the session cannot build a second solution the person accepts, the brief or
-  the ask is too narrow, or the task rests on one trick: tell the person before going on.
-- **Keep one accepted solution out.** It is named in `<task>/examples/kept_out.json` when it is accepted, and
-  neither it nor any example made from it is used to write a point or set a pass mark. When the points are fixed,
-  grade it once, unchanged. It must pass every point. If it fails, the points have learned the other families:
-  settle each failed point in the order below, then build and have judged a new solution to keep out, since the old
-  one has now been used. A task ships only after a kept-out solution passed on its first grading.
-- **A pass mark needs accepted examples from at least two families on its accepted side.** A mark whose accepted
-  side is one family is not set: build the examples that are missing, or leave the point out.
+- **The person judges each**, with the reference's clip shown among them unmarked. Each solution they accept is a
+  **base**. Build more until the person has accepted at least two besides the reference, so there are three bases.
+- **Keep one accepted base out.** Name it in `<task>/examples/kept_out.json` when it is accepted. Neither it nor
+  any example made from it is used to write a point or set a pass mark. It comes back in phase E.
 
-_(why: on a flame task ten of the person's 36 judged examples were accepted, and all ten were the reference with
-one thing changed. Six sets of points were written from them by three different writers. Each agreed with the
-person on every example it was written from, and each failed the one solver-built flame the person had approved.
-Two of them had a grain point whose pass mark sat just above the writer's own examples: every real solver's flame
-was grainier than every example the writer had let pass, because the writer's examples all came from its own flame
-kit. An agreement count over held-out rejects said nothing: nine of ten were rejects, and rejecting everything
-scores nine of ten)_
+_(why first: three clips cost the person a few minutes, and they decide whether the rest is worth building. A
+task with one acceptable solution is found here, before thirty examples are made round it)_
+
+**Phase B. Each quality pushed past both ends, round every base.** This is not replaced by phase A: phase A says
+which solutions are right, phase B says where each quality stops being right. Split each outcome into its separate
+qualities. Shape: count, length, width, bend, spacing, gap to what it touches. Motion: speed, amount, whether the
+parts move together or each on its own, where on the object the movement is, and its kind (flicker, sway, shimmer,
+slide). Colour and finish: hue, share of a second colour, grain, edge softness. For each quality build examples
+too little and too much, going on until the person rejects them, out to absurd. Start the list from
+`task-check.py moved` (the measurements the thread changed), then add every quality a viewer would name that no
+field reads; a rejected example that no field can tell from an accepted one is a `cannot_measure` line
+(section 8). _(why: on the flame task the flicker was sped up to four times, the person accepted that, and nothing
+went further, so no point knew where too fast begins)_
+
+- **Push from every base that is not kept out, not from the reference alone.** Each quality needs accepted and
+  rejected examples made from at least two bases. Where the bases already differ on a quality (one has 12 flames,
+  one has 30), that difference is part of the spread.
+- **Add the faults each method brings.** A volume goes grainy or blocky, separate meshes show hard edges, a shader
+  clock makes every part move together. Build each method's own typical faults from the base that uses it.
+  _(why: one-setting edits of the reference are all built the reference's way, so they never show a fault native to
+  another method)_
+
+**Phase C. Write the points** from the verdicts of phases A and B (section 5, and "Setting points" below), and prove
+them with `check` (section 7). **A pass mark needs accepted examples from at least two bases on its accepted
+side.** A mark whose accepted side is one base is not set: build the examples that are missing, or leave the point
+out.
+
+**Phase D. Examples aimed at the draft points.** Build examples meant to pass every point while looking wrong, and
+examples meant to look right while failing a point. Score each with `task-check.py grade`, then show it to the
+person like the rest, without its score. A wrong-looking example that passes means a point is missing. A
+right-looking example that fails means a point reads how something was built instead of what the viewer sees:
+rewrite it to read the picture or the result (the spacing of the flames, not the burner's pieces). Repeat until a
+round turns up nothing new, three rounds at most (section 11). _(why: phases A and B come before the points
+exist; this phase looks for the points' own blind spots)_
+
+**Phase E. Grade the kept-out base, once, unchanged.** It must pass every point. If it fails, the points have
+learned the other bases: section 11 says what to change. A task ships only after a kept-out base passed on its
+first grading.
+
+_(why phases A and E: on a flame task ten of the person's 36 judged examples were accepted, and all ten were the
+reference with one thing changed. Six sets of points were written from them by three different writers. Each
+agreed with the person on every example it was written from, and each failed the one solver-built flame the person
+had approved. Two of them had a grain point whose pass mark sat just above the writer's own examples: every real
+solver's flame was grainier than every example the writer had let pass, because the writer's examples all came
+from its own flame kit. An agreement count over held-out rejects said nothing: nine of ten were rejects, and
+rejecting everything scores nine of ten)_
 
 **Agreement is counted on accepted examples.** When reporting how well the points match the person, give the
 accepted and the rejected counts separately. A set of points that passes no accepted example it was not written
@@ -318,7 +333,8 @@ order, and move down only when the step above cannot settle it:
    change the ask; it reopens the thread: the new outcome goes into the brief, then a point is written for it.
 
 At every step: never make a task easier to get agreement (section 5), and record each change with the examples that
-forced it in `<task>/changes.md`, so a later rerun can see why the brief and the points are as they are.
+forced it in `<task>/changes.md`, so a later rerun can see why the brief and the points are as they are. Which failure leads to which
+change, how many tries each gets and when to stop are in section 11.
 
 These examples, the whole solutions included, are built in this session, by script, by a session that knows the
 answer. No other agent or model is started on the task to make them, so section 7's rule against starting another
@@ -376,7 +392,7 @@ find out.
 Every closed thread that did not become a task is one line in `<BFF_ROOT>/tasks/<slug>/skipped.jsonl`:
 
 ```
-{"thread": "<slug>", "directions": ["<row id>", ...], "ask": "<what the person wanted, in a viewer's words>", "reason": "too_short | no_verdict | cannot_measure | start_already_right | reference_does_not_meet_it", "detail": "<one sentence: for cannot_measure, exactly what would have to be measured and why no probe reads it>"}
+{"thread": "<slug>", "directions": ["<row id>", ...], "ask": "<what the person wanted, in a viewer's words>", "reason": "too_short | no_verdict | cannot_measure | start_already_right | reference_does_not_meet_it | no_second_solution | points_do_not_generalise | brief_not_settled", "detail": "<one sentence: for cannot_measure, exactly what would have to be measured and why no probe reads it>"}
 ```
 
 _(why: `cannot_measure` lines are how the checker grows. Each one names a measurement that does not exist yet; when
@@ -397,3 +413,55 @@ solution earn every point; is anything counted twice or scored from something th
 item name something that would really spoil the result. Fix what they name under section 5's rules, run the check
 again, and say in one line what changed. A task that cannot be fixed without easing it is dropped and goes on the
 skipped list.
+
+## 11. When a step fails: what to change
+
+Four things can change: the points (measurement, pass mark, a missing point), the brief's wording, the thread's
+span, and the ask itself. The order between them is section 6's ("When a test and a verdict disagree"): points
+first, wording next, the ask last. This section says which failure leads where, how many tries each gets, and when
+to stop. Every change is written to `<task>/changes.md` with what forced it.
+
+| where it fails | what it means | change | tries, then |
+|---|---|---|---|
+| brief check (section 4): a reader finds a method, a check or a claim the start contradicts | the wording leaks or is wrong | wording | 3 readers, then the person; still not settled: skip, `brief_not_settled` |
+| reference read (section 4): the reference fails a sentence of the brief | the person asked for it: the reference is wrong. They did not: the wording is | reference wrong: span (move the reference to the step that meets it). Otherwise wording | once each; no step meets it: skip, `reference_does_not_meet_it` |
+| the start already shows what the brief asks | the start is too late | span: an earlier start | no earlier step lacks it: skip, `start_already_right` |
+| the start and the reference differ in things the brief does not ask | other work is inside the span | span: build the start (section 3) | the thread's objects cannot be separated: skip |
+| phase A: the person rejects the whole solutions built another way | read their reasons. They name something the brief does not say: the ask is incomplete. They name something the brief says: the builds are poor | incomplete ask: the person changes the ask (step 5), then the wording. Poor builds: build again | 2 rounds, 6 builds; then tell the person and offer the span changes below; else skip, `no_second_solution` |
+| phase B: an accepted and a rejected example read the same on every field | nothing measures what the person saw | a new measurement, or a `cannot_measure` line for that quality | the quality is one of the thread's three outcomes and no probe can be written: skip, `cannot_measure` |
+| phases C and D: a point and a verdict disagree | section 6's order | measurement, pass mark, missing point, wording, ask: in that order | phase D: 3 rounds; still turning up new disagreements: tell the person, skip, `points_do_not_generalise` |
+| fairness read (section 7): a point is unfair | an artist doing what the brief says could fail | measurement or pass mark first; wording only if the pass mark is right by the verdicts | goes back through the brief check |
+| phase E: the kept-out base fails a point | the points learned the other bases | measurement or pass mark only. Never the wording: the person accepted this base under the brief as it is | build and have judged a new base to keep out; 2 kept-out bases fail in a row: skip, `points_do_not_generalise` |
+| delivery environment (section 7): a reading or a verdict differs there | the measurement depends on the machine | measurement (fix seed, samples, device), then set the marks again from readings taken there | the reference cannot score full there three times running: the task does not ship |
+| after delivery: a solver's result the person accepts fails | a good solution built a way no base covered | points (steps 1 to 3); add the result as a base and push from it | never the wording |
+| after delivery: a solver's result the person rejects passes | a fault no example showed | a missing point if the brief asks for that outcome; else the person changes the ask (step 5) | |
+| after delivery: most solvers fail the same point while doing what the brief says | the wording sends them the wrong way | run the reference read again, then wording | |
+
+**When the wording changes.** Only for these: a leak (a method, a value, a check); a sentence the reference does
+not satisfy; a word under which an artist acting in good faith fails a point whose pass mark the verdicts support.
+Never because solvers fail, never to make a point pass, never to add an ask. Every change goes through a fresh
+reader and to the person. The person's verdicts stay valid after a wording change: they judged whether the result
+belongs in the film, not whether it met the brief. The points are graded again on every example.
+
+**When the points change.** Whenever a point disagrees with a verdict of the person. This is always tried first,
+and it is the only change allowed after the kept-out base has failed.
+
+**When the span changes.** Suggest it to the person; never do it silently. A changed span starts the task again
+from section 3.
+
+- the start already shows the result: an earlier start;
+- the reference fails something the person asked for: a later reference, the round they accepted;
+- other work lies between the two steps: a built start;
+- a strong agent would solve it in minutes: an earlier start, or merge with a neighbouring thread;
+- no second solution can be built because the thread rests on one narrow trick: merge it into the wider thread
+  it belongs to, where it is one outcome among several;
+- one outcome cannot be measured and at least three others can: the person may take that outcome out of the ask.
+  The brief stops asking for it, the reference still shows it, and it gets a `cannot_measure` line. With fewer than
+  three left, the thread is skipped.
+
+**When the ask changes.** Only the person changes it, and only when their verdicts show they want something the
+brief never asked for. It reopens the thread.
+
+**The last resort is the skipped list** (section 8), with the reason from the table. A task that reaches a limit
+above is not shipped with a weaker check, a wider pass mark or a narrower brief written to fit the points. Tell
+the person which limit was reached and what was tried.
