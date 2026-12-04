@@ -128,7 +128,9 @@ its instruction reconstructed by someone who knows the answer: the person must a
 Rules alone have not kept instructions clean: whoever writes an instruction cannot see their own leaks and loose words. So when
 the instruction is drafted, and again after every change to it, a fresh reader checks it:
 a subagent that has never seen the thread, the reference or any check, given only the instruction, the thread's `ask` and
-`outcomes` from its `task.open` row, and a rendered picture of the start. It lists:
+`outcomes` from its `task.open` row, and the start as rendered: a still, plus the shot's clip whenever the instruction
+says anything about movement. _(why: readers of a flame instruction were given three stills of the start and could not
+check "the flame does not move")_ It lists:
 
 1. every method, setting, tool, object type or value the instruction names that the person did not;
 2. anything about checks, tests, measuring or scoring, or any limit on how the work may be done;
