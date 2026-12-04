@@ -26,7 +26,7 @@ def load(path):
     if path.is_dir():
         path = path / 'task.json'
     task = json.loads(path.read_text(encoding='utf-8'))
-    task['_dir'] = path.parent
+    task['_dir'] = path.parent.resolve()
     return task
 
 

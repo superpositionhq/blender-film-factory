@@ -126,10 +126,10 @@ def run(task_dir, agent=None, answer='scene', limit=7200, model=None):
     if not agent or not shutil.which(agent):
         raise SystemExit(f'no agent command line found ({agent or "claude or codex"}): name one with --agent')
     exe = check.bffroot.blender()
-    d = task['_dir']
+    d = task['_dir'].resolve()                                     # a task named as "." must not make "." a forbidden path
     root = d.parent.parent.parent                                   # <BFF_ROOT>
     film = root / 'films' / d.parent.name
-    forbidden = [p for p in (root, d, film, check.REPO) if str(p) not in ('/', '')]
+    forbidden = [p for p in (root, d, film, check.REPO.resolve()) if p.is_absolute() and len(p.parts) > 2]
     out = d / 'solver_runs' / f"{time.strftime('%Y%m%d-%H%M%S')}-{agent}-{answer}"
     out.mkdir(parents=True)
     work = Path(tempfile.mkdtemp(prefix='task-solve-')).resolve()

@@ -95,7 +95,7 @@ DELIVER = {
 def film_steps(task):
     """The step scripts that turn the start into the reference, from the film the task came from: the steps a built
     start left out, or every step after the start step up to the reference step. [] when they cannot be found."""
-    d = task['_dir']
+    d = task['_dir'].resolve()
     film = d.parent.parent.parent / 'films' / d.parent.name
     left = d / 'start_build' / 'steps_left_out.txt'
     if left.is_file():
