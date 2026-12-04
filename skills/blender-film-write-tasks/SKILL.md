@@ -193,18 +193,46 @@ detail of its own (a quality word, a quantity, a scope) and the detail reads as 
 _(why: on one task the session wrote a quality word and a scope the person had never said; the reference showed the
 opposite of both, and eight solver runs that followed the instruction were rejected for it)_ So the two jobs are kept apart.
 
-**Only the person can supply these. Ask for each one that the recorded directions do not already answer,
-before the instruction is drafted:**
+**Only the person can supply these. Settle each one that the recorded directions do not already answer, before
+the instruction is drafted:**
 
 1. what is wrong and what is wanted, in their words (the `user.direction` rows);
-2. the scope: which objects and which shots the ask covers ("the lamp": one or both? the close shot only, or every
-   shot it is seen in?);
+2. which objects and which shots their words cover ("the lamp": one or both? the close shot only, or every shot it
+   is seen in?);
 3. what must stay as it is;
-4. what would make them reject a result that did everything on the list;
-5. more of their own words on a loose word ("sways", "soft", "close"), when two readings of it would look
-   different to a viewer: ask what a good one and a bad one look like to them, as an open question, and write down
-   what they say. Never offer sentences for them to confirm, and never offer a description of the reference: the
-   words must be theirs.
+4. where they said two different things about the same point at different times, which one counts;
+5. more of their own words on a loose word ("sways", "soft", "close"), only when two readings of it would look
+   different to a viewer. Never offer sentences for them to confirm, and never offer a description of the
+   reference: the words must be theirs.
+
+What would make them reject a result is not asked here. It is found when they judge clips (section 6).
+
+### How to ask the person
+
+The person directed the film. They know the film and nothing about tasks, checks or solvers, and they should not
+have to learn any of it to answer. Every question put to them, here and anywhere else in this skill, follows these:
+
+- **Say once, in two sentences, why you are asking.** "I am turning your notes on the flame into an exercise for
+  another AI: it gets the scene as it was before those notes and has to fix it from a written description. A few
+  things in your notes could be read two ways, and I want the description to say what you meant."
+- **Use the film's words, never this skill's.** Say "the close-up of the flame", "the finished version", "the other
+  AI". Never "scope", "span", "instruction", "reference", "check", "verdict", "outcome" or a direction's row number.
+- **One question, one decision, about something they can see.** Put the picture or clip the question is about
+  beside it. Quote their own words back to them when the question is about something they said.
+- **Say what you will do if they just say yes.** Every question carries the answer you would assume and why, so
+  "yes", "fine" or a number is a complete reply. "The flame is also in these three wider shots. I will ask for it to
+  look right in all of them, not only the close-up. OK?"
+- **Never ask them to do the analysis.** Not "what would make you reject a result", not "define good and bad for
+  each phrase". Ask for a reaction to something shown, or for a few more words on one thing they said: "You said
+  the flames were 'too uniform'. Is there more you would say about what you wanted instead? If 'not all the same'
+  covers it, say so."
+- **Ask only what changes what you will write.** If both answers lead to the same instruction, do not ask. Where the
+  record already answers it, do not ask.
+- **Number the questions** so they can answer "1 yes, 2 only the right one, 3 nothing to add".
+
+_(why: a person was sent five questions headed "Scope", "What must stay", "Grounds for rejection", "Five phrases"
+and "Meeting the kettle". Each was a fair thing to settle, and none could be answered without knowing what the
+session was building or what it would do with the answer)_
 
 **The session does these itself:** puts the person's words into a viewer's terms, names the start's objects, cameras
 and shots, drafts the keep list from the scene, adds the closing delivery lines, runs the readers and rewords leaks.
