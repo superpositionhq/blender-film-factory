@@ -590,21 +590,32 @@ parts move together or each on its own, where on the object the movement is, and
 slide). Colour and finish: hue, share of a second colour, grain, edge softness. For each quality build examples
 too little and too much, in a few steps each way, out to absurd.
 
-**Keep what the person has to judge small.** Fifty clips each needing a yes, a no and a reason is too much to ask
-and gets careless answers. Two rules cut it:
+**Build and show as little as will do.** This phase must never be the place a task stalls because the person has
+had enough of clips. So it is built so that nothing waits on them, and so that what they are shown is short.
 
-- **An example that only puts back a fault the person already named is not shown.** They complained that the thing
-  was still, or one colour, or stopped short; an example that is still, one colour or stops short is a "no" by
-  their own direction. Record it as rejected with `"words": "the fault of <direction>"` and the check it fails.
-- **The rest are shown as ladders, one per quality, with one question each.** Put the steps of one quality side by
-  side in order, from too little to too much, with the accepted base in its place among them, playing together.
-  Where both bases were pushed on the same quality, put the two rows on one screen. Ask: "Which of these would you
-  accept?" A reply such as "3 to 5" settles the whole ladder: every step named is accepted, the others rejected for
-  that quality's check. Number the ladders so they can answer "1: 2 to 4, 2: all but the last, 3: only the middle".
-  No reason is asked for: the ladder is already about one thing.
+- **Every pass mark has a value without the person.** The two accepted flames are already on the good side of
+  every check and the start is on the bad side. The pass mark for "enough" of a quality is the reading of the less
+  good of the accepted bases, less the noise between two renders of the same scene. No clip and no question is
+  needed for it. It is a strict mark; a result just short of it still earns three quarters, and the solver runs of
+  phase F loosen it if the person accepts a result that falls short.
+- **Do not build examples for the "too little" side.** The start is that side.
+- **An example that only puts back a fault the person already named is not built.** Still, one colour, stopped
+  short: those are a "no" by their own direction, and the start already shows them.
+- **Build only for "too much", and only where too much could look wrong**: faster until frantic, more of the second
+  colour until it is all that colour, taller until it swallows the kettle. Two or three steps, from one base. For a
+  quality that cannot be overdone (the flame is really in the scene, the burner has its holes) build nothing.
+- **Add the faults a different method brings** from the base built that way: a handful at most.
+- **Show them as ladders, one per quality, one question each.** The steps of one quality side by side in order,
+  starting with the accepted base, playing together. Ask: "Where does this stop looking right?" A reply such as
+  "from the third on" settles the ladder: it gives the check its upper mark, between the last step they accept and
+  the first they do not. No reason is asked for.
+- **An unanswered ladder blocks nothing.** That check simply has no upper mark until a later verdict gives it one.
 
-Ladders in an order that puts the checks with the highest weight first, so that if the person stops early the
-most important pass marks are set. Start the list from
+Expect a handful of ladders for a task, not dozens of clips. _(why: one session built 51 pushed clips from two bases
+for 24 checks and meant to ask for a verdict and a reason on each. Most of them marked out the "too little" side,
+which the start and the person's own directions had already settled)_
+
+Start the list from
 `checks.md`: every check there has one or more qualities, and each is pushed. Add every quality a viewer would name that no measuring code of the task reads yet; a rejected
 example that the task's code cannot tell from an accepted one means the code for that check is rewritten (phase C),
 and only if that fails is it a `cannot_measure` line (section 8). _(why: on one task a movement was sped up to four times, the person accepted that, and nothing
