@@ -476,10 +476,20 @@ another agent works on the task.
 
 **Phase F. Solver runs, at the end, to test the finished task.** Only after the kept-out base has passed. Run
 fresh agents on the task, each in its own empty folder with nothing but the solver's half
-(`task-check.py split`, section 9): the instruction and `start.blend`. Use the agent the session itself runs on;
-run three, the number the delivery standard counts. A solver sees no check, no example, no reference and nothing of
+(`task-check.py split`, section 9): the instruction and `start.blend`. Which agent: when the delivery standard names
+the model a task is accepted on, run that model, in the harness and at the effort the standard names, set
+explicitly (a model's default effort is often lower than the one a standard scores at). Otherwise use the agent the
+session itself runs on. Run three, the number the delivery standard counts, keep all three whatever they score, and
+report their mean. The session that wrote the task does not solve it and does not help the solver: it starts the
+runs, then reads what came back. Where the session cannot reach that model (no key on this machine), say so and
+leave phase F to whoever can; the task is not finished until it has been run. A solver sees no check, no example, no reference and nothing of
 this session. Grade each result, then show the person the clips in shuffled order with the reference among them
 unmarked, without scores, and record their verdicts like any example (`"end": "solver"`).
+
+For every point a solver failed, read the solver's own record of the run before the table below and write one
+line: did it fail because the work is hard, because the instruction did not say what the point wanted, or because
+the environment or the grader broke? A run spoiled by the environment or the grader is fixed and run again, and
+is never counted as a low score.
 
 Read each result against the person's verdict:
 
@@ -496,8 +506,9 @@ no longer count: run three new ones. Stop when a round of runs brings no row tha
 round in `<task>/changes.md`.
 
 Never change a sound task because solvers score well, and never tighten a pass mark or add a check to bring scores
-down. A task that solvers find easy is reported as easy; making it harder means a different span or a harder ask
-(section 11), which is the person's decision. _(why: a buyer's standard rejects checks added to lower scores and
+down. A task that solvers find easy is reported as easy, with its mean score. Where the delivery standard accepts only
+tasks under a given mean, a task over it is not delivered as it stands; making it harder means a different span or
+a harder ask (section 11), which is the person's decision. _(why: a buyer's standard rejects checks added to lower scores and
 counts a grader's fault as a rerun, never as a low score. And the examples of phases A to E are all built by a
 session that knows the answer; only an agent that does not shows whether the instruction is enough to work from)_
 
