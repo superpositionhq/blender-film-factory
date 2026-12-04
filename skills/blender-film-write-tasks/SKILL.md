@@ -737,8 +737,8 @@ The examples of phases A to E, the whole solutions included, are built in this s
 that knows the answer. No other agent or model is started on the task to make them. Phase F is the only place
 another agent works on the task.
 
-**Phase F. Solver runs, at the end, to test the finished task.** After phase E, or after phase D when no base was
-kept out. Two stages, in this order. A solver sees no check, no example, no reference and nothing of this session.
+**Phase F. Solver runs, to test the task.** Their results are read at the end, after phase E, or after phase D when
+no base was kept out; F1 itself may be started earlier ("What may run at the same time", below). Two stages, in this order. A solver sees no check, no example, no reference and nothing of this session.
 The session that wrote the task does not solve it and does not help the solver: it starts the run, then reads what
 came back.
 
@@ -840,6 +840,26 @@ tasks under a given mean, a task over it is not delivered as it stands; making i
 a harder ask (section 11), which is the person's decision. _(why: a buyer's standard rejects checks added to lower scores and
 counts a grader's fault as a rerun, never as a low score. And the examples of phases A to E are all built by a
 session that knows the answer; only an agent that does not shows whether the instruction is enough to work from)_
+
+### What may run at the same time
+
+Rendering and solver runs are slow, and the person's time is the scarcest thing. Start a slow step as soon as
+everything it reads is settled, and let it run in the background while you do the next thing. **A step may start
+early only when nothing that can still change is among its inputs**; otherwise its work is thrown away.
+
+| Step | Reads only | So it may start |
+|---|---|---|
+| the two fresh readers of a draft (against the start, against the reference) | that draft | together |
+| building the whole solutions of phase A | the instruction and the start scene | once the instruction's questions are answered, while the checks are written in words and their measuring code is written and tried |
+| rendering the altered copies that try the measuring code | the reference | while the rest of the code is written |
+| the isolated solver run (F1) | the instruction and the start scene | as soon as the instruction is frozen (after the window that follows the first clips), while phases B to D go on. Its answer is graded when it has finished, by the checks as they stand then |
+| the solver's image of the Harbor export | the instruction and the start scene | at the same point |
+| regrading the clips already judged after a check changed | the checks and the clips | while the next clips are built |
+
+Never at the same time: two sets of questions to the person; a pass mark before the verdicts it rests on; the
+verifier's image before the checks are final; anything that reads the instruction before its questions are
+answered. When something a running step read does change after all (a sentence reworded after a solver run began),
+that run does not count: say so and run it again.
 
 ## 7. Prove every task
 
