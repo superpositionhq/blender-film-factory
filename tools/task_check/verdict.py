@@ -153,12 +153,13 @@ def partial(value, expect, thr, start):
     # check) when the task gives one, else the start's reading
     zero = expect.get('zero')
     if is_num(zero) and is_num(start) and is_num(thr if not isinstance(thr, list) else None):
-        # never a zero nearer the pass mark than the start: the untouched start must earn nothing
-        start = zero if abs(thr - zero) >= abs(thr - start) else start
+        # the zero is whichever lies nearer the pass mark, the rejected reading or the start's: a result as poor as
+        # either earns nothing, and so the untouched start never earns part credit
+        start = zero if abs(thr - zero) <= abs(thr - start) else start
     elif is_num(zero) and (not is_num(start) or isinstance(thr, list)):
         if isinstance(thr, list) and is_num(start) and all(is_num(x) for x in thr):
             near = thr[0] if start < thr[0] else thr[1]
-            start = zero if abs(near - zero) >= abs(near - start) else start
+            start = zero if abs(near - zero) <= abs(near - start) else start
         else:
             start = zero
     if expect.get('partial') is False or not is_num(value) or not is_num(start):
