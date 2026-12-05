@@ -1,10 +1,13 @@
 """Command line of the task checker.
 
   python tools/task-check.py validate <task>                 read the task file and list what is wrong with it
-  python tools/task-check.py check <task> [--answers f.json] measure start.blend and reference.blend, prove the task,
+  python tools/task-check.py check <task> [--answers f.json] [--fresh]
+                                                             measure start.blend and reference.blend, prove the task,
                                                              write <task>/check/result.json and <task>/CARD.md
+  python tools/task-check.py regrade <task> [--fresh]        score every judged clip and solver result again and say
+                                                             only where the task and the person disagree (REGRADE.md)
   python tools/task-check.py card <task>                     write CARD.md again from the last result
-  python tools/task-check.py grade <task> <scene.blend | script.py> --out <dir> [--answers f.json]
+  python tools/task-check.py grade <task> <scene.blend | script.py> --out <dir> [--answers f.json] [--fresh]
                                                              score another scene, or a script (run twice on fresh
                                                              copies of the start; it must run and give the same result
                                                              both times): <dir>/grade.json and, once every
@@ -50,6 +53,8 @@
 <task> is a folder holding task.json, start.blend and reference.blend. A judge item is answered by a file:
 check takes {"start": {"R05": 0}, "reference": {"R05": 1}}, grade takes {"R05": 0.75}.
 Exit code 0 for VALID / graded, 2 for INVALID, 3 when a judge still has to answer.
+check, grade and regrade save each reading with a stamp and read again only what changed (the scene, the query or
+the code that reads it); --fresh reads everything again.
 Python 3.9+ standard library only; needs Blender. docs/task-check.md.
 """
 import json
@@ -58,7 +63,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import card, check, cover, harbor, leftovers, moved, separate, solve, spans, tasks
+from . import card, check, cover, harbor, leftovers, moved, regrade, separate, solve, spans, tasks
 
 
 def opt(args, name):
@@ -209,6 +214,8 @@ def main(argv=None):
     if cmd == 'harbor':
         return harbor.run(args[1], opt(args, '--out'), answer=opt(args, '--answer') or 'both', solution=opt(args, '--solution'),
                           verify='--no-verify' not in args)
+    if cmd == 'regrade':
+        return regrade.run(args[1], fresh='--fresh' in args)
     if cmd == 'leftovers':
         return leftovers.run(args[1])
     if cmd == 'separate':
@@ -226,7 +233,7 @@ def main(argv=None):
         print('TASK FILE OK' if not err else f'TASK FILE: {len(err)} error(s)')
         return 2 if err else 0
     if cmd == 'check':
-        result = check.check(task, read_json(opt(args, '--answers')))
+        result = check.check(task, read_json(opt(args, '--answers')), fresh='--fresh' in args)
         write_card(task, result)
         for w in result['warnings']:
             print('warning:', w)
@@ -250,7 +257,8 @@ def main(argv=None):
             sys.exit(__doc__)
         target = Path(args[2]).resolve()
         grader = check.grade_script if target.suffix == '.py' else check.grade
-        g = grader(task, target, Path(out).resolve(), read_json(opt(args, '--answers')))
+        extra = {} if target.suffix == '.py' else {'fresh': '--fresh' in args}
+        g = grader(task, target, Path(out).resolve(), read_json(opt(args, '--answers')), **extra)
         for name, gate in (g.get('gates') or {}).items():
             ok = gate.get('ran') and gate.get('same', True)
             print(f"  gate {name}: {'ok' if ok else 'FAILED'}" + ('' if ok else f" {gate.get('items_that_differ') or (gate.get('error_tail') or '')[-300:]}"))

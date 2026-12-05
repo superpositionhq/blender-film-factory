@@ -32,23 +32,90 @@ def plan(task, with_shots=True):
     return queries, shots
 
 
-def measure(blend, task, work, exclude, with_shots=True):
-    """Run the probe on one .blend. Returns its output with 'values': one reduced value per measured item."""
+def _sha(*chunks):
+    import hashlib
+    h = hashlib.sha1()
+    for c in chunks:
+        h.update(c if isinstance(c, bytes) else str(c).encode('utf-8'))
+        h.update(b'\0')
+    return h.hexdigest()
+
+
+def stamps(task, blend, exclude, queries):
+    """One stamp per query: it changes when the scene file, the query, the code that reads it or the start's object
+    names change, and only then. A measure of the task's own is stamped with its own file, every file in a
+    subfolder of measures/ (shared code, such as measures/lib/) and any other measure file it names."""
+    import re
+    blend = Path(blend)
+    st = blend.stat()
+    scene = _sha(blend.resolve(), st.st_size, st.st_mtime_ns, json.dumps(exclude, sort_keys=True))
+    probe_code = _sha(PROBE.read_bytes())
+    folder = task['_dir'] / 'measures'
+    shared = _sha(*[f.read_bytes() for f in sorted(folder.glob('*/**/*.py'))]) if folder.is_dir() else ''
+    tops = {f.stem: f for f in folder.glob('*.py')} if folder.is_dir() else {}
+    out = {}
+    for q in queries:
+        code = probe_code
+        if q.get('probe') == 'script':
+            f = task['_dir'] / (q.get('file') or '')
+            text = f.read_text(encoding='utf-8', errors='replace') if f.is_file() else ''
+            named = [tops[n].read_bytes() for n in sorted(tops) if tops[n] != f and re.search(rf'\b{re.escape(n)}\b', text)]
+            code = _sha(probe_code, text, shared, *named)
+        out[q['id']] = _sha(scene, code, json.dumps(q, sort_keys=True))
+    return out
+
+
+def measure(blend, task, work, exclude, with_shots=True, fresh=False):
+    """Run the probe on one .blend. Returns its output with 'values': one reduced value per measured item.
+
+    Readings are kept in <work>/readings.json with a stamp each (see stamps). A reading whose stamp has not changed
+    is not read again, so after one measure is added or rewritten Blender reads that measure only, and when nothing
+    changed Blender is not started. A reading that ended in an error is always read again. `fresh` reads everything."""
     exe = bffroot.blender()
     if not exe:
         raise SystemExit('Blender not found (machine/bootstrap.py)')
     work = Path(work)
-    if work.exists():
-        shutil.rmtree(work)
-    work.mkdir(parents=True)
     queries, shots = plan(task, with_shots)
-    (work / 'queries.json').write_text(json.dumps({'exclude': exclude, 'task_dir': str(task['_dir']), 'queries': queries, 'shots': shots}, indent=1), encoding='utf-8')
-    r = subprocess.run([exe, '-b', str(blend), '--python', str(PROBE), '--', str(work / 'queries.json'),
-                        str(work / 'probe.json'), str(work)], capture_output=True, text=True, encoding='utf-8', errors='replace')
-    (work / 'blender.log').write_text((r.stdout or '') + (r.stderr or ''), encoding='utf-8')
-    if not (work / 'probe.json').is_file():
-        raise SystemExit(f'the probe did not finish on {blend}:\n' + ((r.stdout or '') + (r.stderr or ''))[-1500:])
-    out = json.loads((work / 'probe.json').read_text(encoding='utf-8'))
+    now = stamps(task, blend, exclude, queries + [dict(s, probe='shot') for s in shots])
+    kept = {}
+    saved = work / 'readings.json'
+    if saved.is_file() and not fresh:
+        try:
+            kept = json.loads(saved.read_text(encoding='utf-8'))
+        except ValueError:
+            kept = {}
+    have = kept.get('stamps') or {}
+    q_todo = [q for q in queries if have.get(q['id']) != now[q['id']] or q['id'] not in (kept.get('rows') or {})]
+    s_todo = [s for s in shots if have.get(s['id']) != now[s['id']] or not (work / (kept.get('shots') or {}).get(s['id'], '?')).is_file()]
+    if not kept:
+        if work.exists():
+            shutil.rmtree(work)
+        work.mkdir(parents=True)
+    out = dict(blender=kept.get('blender'), objects=kept.get('objects'), rows={}, errors={}, shots={})
+    for q in queries:
+        if q not in q_todo:
+            out['rows'][q['id']] = kept['rows'][q['id']]
+    for s in shots:
+        if s not in s_todo:
+            out['shots'][s['id']] = kept['shots'][s['id']]
+    out['read_again'] = [q['id'] for q in q_todo]
+    if q_todo or s_todo or out['objects'] is None:
+        (work / 'queries.json').write_text(json.dumps({'exclude': exclude, 'task_dir': str(task['_dir']), 'queries': q_todo, 'shots': s_todo}, indent=1), encoding='utf-8')
+        if (work / 'probe.json').is_file():
+            (work / 'probe.json').unlink()
+        r = subprocess.run([exe, '-b', str(blend), '--python', str(PROBE), '--', str(work / 'queries.json'),
+                            str(work / 'probe.json'), str(work)], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        (work / 'blender.log').write_text((r.stdout or '') + (r.stderr or ''), encoding='utf-8')
+        if not (work / 'probe.json').is_file():
+            raise SystemExit(f'the probe did not finish on {blend}:\n' + ((r.stdout or '') + (r.stderr or ''))[-1500:])
+        got = json.loads((work / 'probe.json').read_text(encoding='utf-8'))
+        out.update(blender=got['blender'], objects=got['objects'])
+        out['rows'].update(got['rows'])
+        out['errors'].update(got['errors'])
+        out['shots'].update(got['shots'])
+    good = {k: v for k, v in now.items() if k in out['rows'] or k in out['shots']}
+    saved.write_text(json.dumps(dict(stamps=good, blender=out['blender'], objects=out['objects'], rows=out['rows'],
+                                     shots=out['shots']), indent=1), encoding='utf-8')
     out['values'] = {}
     for i in task['items']:
         for s in (tasks.parts(i) if 'measure' in i or 'parts' in i else []):
@@ -81,7 +148,7 @@ def score(task, probe, start_values, ref_values, answers=None):
     return scored
 
 
-def check(task, answers=None):
+def check(task, answers=None, fresh=False):
     """Prove a task on its own two snapshots. Returns the result (also written to <task>/check/result.json)."""
     d = task['_dir']
     start_blend, ref_blend = d / 'start.blend', d / 'reference.blend'
@@ -93,8 +160,8 @@ def check(task, answers=None):
     if errors:
         return result
     work = d / 'check'
-    start = measure(start_blend, task, work / 'start', 'self')
-    ref = measure(ref_blend, task, work / 'reference', start['objects'])
+    start = measure(start_blend, task, work / 'start', 'self', fresh=fresh)
+    ref = measure(ref_blend, task, work / 'reference', start['objects'], fresh=fresh)
     errors += tasks.second_solution(task, set(start['objects']))
     answers = dict(answers or {})
     reasons = {}
@@ -199,7 +266,7 @@ def grade_script(task, script, out_dir, answers=None, limit=600):
     return detail
 
 
-def grade(task, blend, out_dir, answers=None):
+def grade(task, blend, out_dir, answers=None, fresh=False):
     """Score a candidate scene. Writes grade.json always, and reward.json once nothing waits for a judge."""
     d = task['_dir']
     saved = d / 'check' / 'result.json'
@@ -209,13 +276,13 @@ def grade(task, blend, out_dir, answers=None):
     if base['verdict'] == 'INVALID':
         raise SystemExit('the task is INVALID: it cannot grade anything')
     out_dir = Path(out_dir)
-    cand = measure(blend, task, out_dir / 'candidate', base['start_objects'])
+    cand = measure(blend, task, out_dir / 'candidate', base['start_objects'], fresh=fresh)
     answers, reasons = judge.ask(task, out_dir / 'candidate', cand['shots'], answers)
     sc = score(task, cand, base['start_values'], base['reference_values'], answers)
     reward, solved, pending = verdict.reward(task['items'], sc, float(task.get('pass_threshold', verdict.PASS_THRESHOLD)))
     detail = dict(schema='film-task-grade/1', task=task['name'], reward=reward, solved=solved, pending_judge=pending,
                   items=[dict(id=i['id'], weight=i['weight'], **sc[i['id']]) for i in task['items']], shots=cand['shots'],
-                  judge_reasons=reasons)
+                  judge_reasons=reasons, read_again=cand['read_again'])
     (out_dir / 'grade.json').write_text(json.dumps(detail, indent=1), encoding='utf-8')
     if not pending:
         (out_dir / 'reward.json').write_text(json.dumps({'reward': reward}), encoding='utf-8')

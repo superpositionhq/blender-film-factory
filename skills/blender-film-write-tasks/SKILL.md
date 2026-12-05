@@ -377,6 +377,7 @@ Expect a handful. An unanswered ladder leaves that check without an upper mark a
 ```
 T separate <task>      # every measure on every judged clip, the start and the reference
 T check <task>         # the start must score 0, the reference must be solved
+T regrade <task>       # only where the task and the person disagree
 ```
 
 - **Enough:** the reading of the less good of the accepted solutions, less the noise between two renders.
@@ -387,14 +388,26 @@ T check <task>         # the start must score 0, the reference must be solved
 - Write each check into `task.json` with its line from `checks.md` as `description` (the format is in
   [docs/task-check.md](../../docs/task-check.md)). Only a VALID task goes on. If the reference fails a check, the
   check is wrong: fix it so it asks exactly what its sentence asks. Never widen a mark to get a task through.
-- Regrade every judged clip. Report accepted and rejected separately.
+- **After any change to a check, run `T regrade <task>`.** It scores every judged clip and solver result again
+  and lists only where the task and the person disagree: a clip they accepted that fails a check or is not solved,
+  a clip they turned down that is solved, a clip turned down for a check that passes. Fix those. Do not report the
+  rest: the clips are not what is delivered, they are what the checks were tested on.
+  - Readings are saved. Blender reads again only a measure whose code changed, so a moved pass mark or a changed
+    weight costs seconds, and one new measure costs one reading per clip. Never grade the clips one by one in a
+    loop of your own, and never pass `--fresh` without a reason you can name.
+  - Code that measures share (`measures/lib/`) is stamped into every measure: changing it reads everything again.
+    Keep a new measure's own code in its own file.
+  - A clean regrade says the checks still agree with the clips their marks were set from. It says nothing about a
+    result nobody has seen. The tests of that are the ladder, the blind-spot clips and the next solver run.
+  _(why: after one check was added, every clip was opened in Blender and all 25 measures read again, about ten
+  minutes, to learn scores that followed by arithmetic from readings already on disk)_
 
 ### Step 10. Aim at the checks' blind spots
 
 Build a few clips meant to pass every check while looking wrong, and a few meant to look right while failing one.
 The person says yes or no. A wrong-looking clip that passes: that check's measure has a blind spot. A right-looking
-clip that fails: the measure reads how it was built, or the mark is too strict. Fix, regrade everything (no earlier
-verdict may flip), and test each mark you moved with a clip placed beside it. Repeat until a round changes nothing.
+clip that fails: the measure reads how it was built, or the mark is too strict. Fix, run `T regrade` (it must list no
+disagreement), and test each mark you moved with a clip placed beside it. Repeat until a round changes nothing.
 Then grade the set-aside solution, if there is one: it must pass.
 
 Then a **fairness read**: a fresh reader gets the instruction and each check as one sentence with its pass mark,
@@ -425,7 +438,7 @@ When the run of step 7 has finished:
    | they reject it for a reason outside the instruction | the order of changes (part 7): a sentence in their words when the reference shows it, then its check; otherwise written down |
 
    Never add a check for something the instruction does not say, change a weight, or tighten a mark because the
-   solver did well. After a change to a check, regrade every judged clip: no verdict of the person may flip.
+   solver did well. After a change to a check, run `T regrade`: it must list no disagreement.
 6. **After any change, and once the instruction and the checks match again (rule 3), run `T solve` again with a
    new agent, and repeat from 1.** Stop when a run brings nothing
    to change. Keep every run.
@@ -492,7 +505,7 @@ Only in admin mode. It starts from a task that has been through step 11, here or
    |---|---|---|
    | accepts | pass | nothing |
    | rejects | fail, on a check that covers their reason | nothing: the task is hard there |
-   | accepts | fail | that check's measure or pass mark; regrade everything |
+   | accepts | fail | that check's measure or pass mark; `T regrade` |
    | rejects | pass | the measure of the check that covers their reason; outside the instruction: the order of changes (part 7) |
    | rejects, and several solvers made the same mistake while following the instruction | the wording of that sentence; the runs are made again |
 
@@ -514,7 +527,7 @@ when the ones above cannot:
 5. **the span** (where the task starts and ends);
 6. **the task itself**: something that was not in the film's record at all, written new and only inspired by it.
 
-Each step down costs more and is needed less often. A change at 1 to 3 means regrading the clips already judged. A
+Each step down costs more and is needed less often. A change at 1 to 3 means `T regrade` (seconds for a pass mark, one reading per clip for a measure). A
 change at 4 also needs step 3 run again in full (readers, every finding repaired, the list checked), and every solver run made so far no longer counts. A change at 5 starts the
 task again from the two scenes. A change at 6 is no longer a record of how the film was made: do it only with the
 person, and say so in `changes.md`.

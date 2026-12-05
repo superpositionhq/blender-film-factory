@@ -13,9 +13,20 @@ python3 tools/task-check.py snapshot <film> <name> --start <step> --reference <s
 python3 tools/task-check.py validate <task>          # the task file alone
 python3 tools/task-check.py check <task>             # measure both scenes: VALID / INVALID / NEEDS JUDGE; writes CARD.md
 python3 tools/task-check.py grade <task> <scene.blend> --out <dir>    # reward 0..1 for another scene
+python3 tools/task-check.py regrade <task>           # every judged clip again: only where the task and the person disagree
 python3 tools/task-check.py split <task> --out <dir> # the solver's half: the instruction and start.blend
 python3 tools/task_check/probe_tests/run.py          # the checker's own test, on scenes it builds itself
 ```
+
+**Saved readings.** `check`, `grade` and `regrade` keep each reading in `readings.json` beside the pictures, with a
+stamp made from the scene file (size and time), the query, the start's object names and the code that reads it
+(`tools/blender/task_probe.py`; for a measure of the task's own, its file, every file in a subfolder of `measures/`
+and any other measure file it names). A reading whose stamp is unchanged is not read again, and when none changed
+Blender is not started. A reading that ended in an error is always read again. `--fresh` reads everything.
+`regrade` grades every example with a verdict into `examples/_grade/<name>/` and every `solver_runs/*/scene.blend`
+into its `grade/`, and writes `examples/REGRADE.md`: the disagreements first (accepted and failing a check or not
+solved; turned down and solved; turned down for a check, by `"fails"`, that passes), then every clip. Exit code 4
+when there is a disagreement.
 
 A task is a folder beside the films, never inside one (`<BFF_ROOT>/tasks/<film slug>/<task name>/`): `task.json`,
 `start.blend`, `reference.blend`, then `check/` (measurements, pictures, `result.json`) and `CARD.md` once checked.
