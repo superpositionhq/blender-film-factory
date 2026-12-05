@@ -33,8 +33,13 @@ reading has to reach. A **solver** is an agent attempting the task.
    never asks for more than the reference shows.
 2. **The instruction says what the person said, in their words, and nothing else.** The session adds no outcome,
    no quality word, no quantity and no scope. It never describes the reference to make a loose word exact.
-3. **One sentence of the instruction is one check, and every sentence has one, at all times.** A check scores only
-   what its sentence says, and reads everything its sentence says. **Whenever the instruction changes, at any step,
+3. **Everything the instruction asks for is read by a check, and no check reads anything the instruction does not
+   ask for, at all times.** That is the whole rule. It does not matter how the words are cut up: one sentence can
+   say three things in three clauses, each read by its own check or by a part of one, and one check can read two
+   short sentences that say one thing. Do not split or join sentences to make the lists line up. "Does the
+   instruction already say this?" is asked of everything it says, clause by clause, never of whole sentences.
+   The one limit: a single thing asked for is not spread over several checks so that it counts for more, and the
+   main thing a direction asked for is one +10 check (part 3). **Whenever the instruction changes, at any step,
    the instruction and the checks are matched again before anything else runs**: each new or changed clause has a
    part of a check that reads it, with a measure tried as in step 5, and that measure fails the clip that prompted
    the change and passes the clips the person accepted. No solver run starts, and no result is graded, while a
@@ -255,11 +260,14 @@ and reported that the sentence had passed)_
 
 ### Step 4. Write the checks in words
 
-`<task>/checks.md`, from the instruction alone. One check per sentence under "what is wanted", and one per keep
-line. For each: what a reviewer looks at and in which shot; what passes and what fails, in words, with no number;
-its sentence; its weight and row from part 3.
+`<task>/checks.md`, from the instruction alone: a check for each thing asked for under "what is wanted", clause by
+clause, and one per keep line. For each: what a reviewer looks at and in which shot; what passes and what fails,
+in words, with no number; the words of the instruction it reads; its weight and row from part 3.
 
-- A sentence the start already half meets is still one check, with parts.
+- Things that are one want seen from several sides (it leaves sideways, it curves, it does not go straight up)
+  are parts of one check. Things that are different wants are different checks, whether or not they share a
+  sentence.
+- Something the start already half meets is still one check, with parts.
 - A check that could only pass on the start as a whole becomes an error of the same size (+7 becomes -7).
 - Every result scored from a picture also has a check that the thing is really in the scene, seen from another
   side, and is not a flat picture facing the camera.
@@ -267,8 +275,10 @@ its sentence; its weight and row from part 3.
   whether something looks good, and such questions carry at most a fifth of a task's weight.
 - What must stay is an error check on each thing the instruction said to keep.
 
-Check the list: every sentence has a check; every check has a sentence; and a fresh reader, given the instruction
-and the list, answers for each check: could a result that does what the instruction says fail this? could one
+Check the list with a fresh reader, given the instruction and the list. It marks in the instruction every
+statement about the result, clause by clause, and names the check that reads each; any left unmarked has no check.
+It names for each check the words it reads; any check with none scores what was not asked. Then it answers for
+each check: could a result that does what the instruction says fail this? could one
 that does not do it pass? Either "yes" is a rewrite. Ask the person only where a check follows from their words
 without being said in them.
 
@@ -385,7 +395,7 @@ reference among them, unmarked: "Would you accept this in the film, for what you
 **The one window.** Seeing other attempts for the first time, the person names things they never said. For each
 reason no check covers:
 
-- the reference shows what they asked for: add one sentence to the instruction in their words, run step 3 again in full
+- the reference shows what they asked for: add it to the instruction in their words (a clause on a sentence about the same thing, or a sentence), run step 3 again in full
   on it, add its check and its measure. Tell them in a line what was added. Do not ask whether it is a requirement;
 - the reference has the same thing they complained of: write it down; nothing scores it;
 - the remark cannot be read: ask them to finish it.
@@ -485,9 +495,9 @@ When the run of step 7 has finished:
    | Case | What it means | Do |
    |---|---|---|
    | A. They and the task agree (accepted and solved, or turned down and not solved) | nothing is wrong | nothing |
-   | B. They turn it down for something a sentence says, and its check passed | the check is wrong or has no part for it | its pass mark, then its measure, then a part added (the order of changes, part 7) |
+   | B. They turn it down for something the instruction says, in any clause, and its check passed | the check is wrong or has no part for it | its pass mark, then its measure, then a part added (the order of changes, part 7) |
    | C. They accept it and a check failed | the check is too strict | its pass mark, then its measure |
-   | D. They turn it down for something no sentence says | the instruction may be short of a sentence | the two tests below |
+   | D. They turn it down for something the instruction says nowhere | the instruction may be short of a sentence | the two tests below |
 
    **Case D is decided by the session with two tests, both run and neither guessed:**
 
@@ -499,7 +509,8 @@ When the run of step 7 has finished:
       picture counts only after its own trial (step 5). Do not reason about whether a check could exist, and do
       not write the sentence first and hope.
 
-   Both yes: one sentence goes into the instruction in the person's own words from their reason, with its check
+   Both yes: it goes into the instruction in the person's own words, as a clause on a sentence about the same
+   thing where there is one and otherwise as a sentence, with its check or part
    (level 4 of the order of changes; step 3 again in full). Either no: it is a **known gap**. Write one line in
    `<task>/known_gaps.md` (what they said, on which clip, which test failed and what was tried) and tell the
    person in one sentence: "I could not find a way to check for wide tips, so the exercise will not catch that."
