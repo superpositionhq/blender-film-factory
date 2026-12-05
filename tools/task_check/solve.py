@@ -67,8 +67,7 @@ def prompt_for(task, mode, work, exe, limit):
                 f'script leaves it is what is judged; nothing you save yourself is looked at. The script must finish '
                 f'without an error within 600 seconds, must not read any file other than the scene it runs in, and '
                 f'must leave the same result every time it is run.')
-    # the same text the Harbor task gives its solver: the rubric in words too, when the task prints it
-    return f"{task['instruction'].strip()}\n\n{harbor.scoring_text(task, mode)}{tail}\n"
+    return f"{task['instruction'].strip()}\n\n{tail}\n"
 
 
 def command(agent, prompt, work, model, forbidden):

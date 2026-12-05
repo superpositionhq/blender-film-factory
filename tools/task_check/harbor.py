@@ -168,13 +168,11 @@ def rubric(task, mode, limit):
 
 
 def scoring_text(task, mode):
-    """The rubric in words for the instruction, when the task asks for it ("print_rubric": true) and every item
-    states its tolerance in words ("tolerance"). The solver then knows every condition its answer is scored on."""
-    if not task.get('print_rubric'):
+    """The rubric in words, for whoever receives the task: written to tests/rubric.md, beside rubric.json, when
+    every item states its tolerance in words ("tolerance"). It is never put in instruction.md or anywhere the
+    solver can read: the solver is told what is wanted, not the numbers its result is measured against."""
+    if any(not (i.get('tolerance') or '').strip() for i in task['items']):
         return ''
-    missing = [i['id'] for i in task['items'] if not (i.get('tolerance') or '').strip()]
-    if missing:
-        raise SystemExit('"print_rubric" needs a "tolerance" in words on every item; missing on ' + ', '.join(missing))
     pos = sum(i['weight'] for i in task['items'] if i['weight'] > 0)
     L = ['## How the result is scored', '',
          'Every item below is measured on the result by a script and is met or not; there is no part credit. '
@@ -241,8 +239,8 @@ def export(task, out, mode, meta, solution=None, limit=600):
                 'tests/checker/machine/lib'):
         (dest / sub).mkdir(parents=True)
     title = task.get('title') or task['name']
-    (dest / 'instruction.md').write_text(f"# {title}\n\n{task['instruction'].strip()}\n\n{scoring_text(task, mode)}"
-                                         f"{DELIVER[mode].format(limit=limit)}\n", encoding='utf-8')
+    (dest / 'instruction.md').write_text(f"# {title}\n\n{task['instruction'].strip()}\n\n{DELIVER[mode].format(limit=limit)}\n",
+                                         encoding='utf-8')
     for pic in (d / 'check' / 'reference' / 'card.png', d / 'check' / 'card.png', d / 'card.png'):
         if pic.is_file():
             shutil.copy2(pic, dest / 'preview.png')      # a picture of the accepted result, for whoever lists the tasks
@@ -273,6 +271,9 @@ def export(task, out, mode, meta, solution=None, limit=600):
     t = dest / 'tests'
     full = {k: v for k, v in task.items() if not k.startswith('_')}
     (t / 'task' / 'task.json').write_text(json.dumps(full, indent=1, ensure_ascii=False), encoding='utf-8')
+    words = scoring_text(task, mode)
+    if words:
+        (t / 'rubric.md').write_text(words, encoding='utf-8')          # hidden with the rest of tests/
     for f in ('start.blend', 'reference.blend'):
         shutil.copy2(d / f, t / 'task' / f)
     if (d / 'measures').is_dir():
