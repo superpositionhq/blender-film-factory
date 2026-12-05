@@ -218,9 +218,9 @@ A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (pa
    - **Say what is wanted, not what is not.** "The flames curve outward and up", never "the flames do not shoot
      straight up". A "do not" names one way of being wrong, leaves open where it applies and what to do instead,
      and tells the solver about a mistake it has not made. When the person's words hold both a wanted thing and a
-     "do not" ("they have some curve to them, they do not shoot vertically upwards"), use the wanted thing and
-     leave the "do not" out: its check reads the wanted thing. When they gave only a "do not", do not ask them
-     where it applies; ask what the film's version does there (part 2) and write that. Keep lines ("leave the
+     "do not" ("they have some curve to them, they do not shoot vertically upwards"), write the wanted thing so
+     that it also covers what the "do not" ruled out; do not drop the meaning of either. When they gave only a
+     "do not", do not ask them where it applies; ask what the film's version does there (part 2) and write that. Keep lines ("leave the
      kettle as it is") are the one place a "do not" belongs.
    - Name what the start already has by the name it has there. Never name something the solver must add.
    - Nothing about checks, and nothing about how the answer is handed in.
@@ -571,8 +571,21 @@ When the run of step 7 has finished:
       picture counts only after its own trial (step 5). Do not reason about whether a check could exist, and do
       not write the sentence first and hope.
 
-   Both yes: it goes into the instruction in the person's own words, as a clause on a sentence about the same
-   thing where there is one and otherwise as a sentence, with its check or part
+   Both yes: it goes into the instruction. **Widen a statement that is already there before adding one.** Most
+   often the result did what a statement literally says and no more: the statement covers one place, one moment
+   or one part ("leave the holes closer to horizontal than straight up") and the fault is the same want not kept
+   up further along (straight up after the first few millimetres). Then the fix is that statement made to cover
+   the whole of it ("from the holes to the bottom of the kettle the flames lean outward, closer to horizontal
+   than straight up"), and its check reads the wider thing. Add a new statement only when nothing there is about
+   the same want. Either way it is in the person's own words, with its check or part.
+   - **Nothing the person said is cut to make the wording easier.** A "do not" of theirs is said as the wanted
+     thing inside the widened statement; its meaning stays.
+   - Where widening goes past their words (how far the statement now reaches), ask one direct question with what
+     you will do on a yes, the clip beside it: "You said the flames leave the holes closer to horizontal than
+     straight up. I will ask for that all the way from the holes to the bottom of the kettle, as in the film.
+     OK?" Never ask where a "do not" applies.
+   - Then step 3 again in full on the wording that results, the step 4 match and the fairness read (step 10),
+     before anything is proved, regraded or run
    (level 4 of the order of changes; step 3 again in full). Either no: it is a **known gap**. Write one line in
    `<task>/known_gaps.md` (what they said, on which clip, which test failed and what was tried) and tell the
    person in one sentence: "I could not find a way to check for wide tips, so the exercise will not catch that."
@@ -686,7 +699,8 @@ when the ones above cannot:
 1. **a check's pass mark**;
 2. **what the check measures** (its measuring code);
 3. **the check itself** (a part added, a check added for a sentence nothing reads, or a check taken out);
-4. **the instruction** (a sentence reworded to what the person meant, or a sentence added in their words);
+4. **the instruction**: first a statement already there widened to cover more of the same want, then a statement
+   reworded to what the person meant, then one added in their words;
 5. **the span** (where the task starts and ends);
 6. **the task itself**: something that was not in the film's record at all, written new and only inspired by it.
 
