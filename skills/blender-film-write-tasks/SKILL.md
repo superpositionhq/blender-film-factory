@@ -185,16 +185,38 @@ A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (pa
      (the clip too when the instruction says anything about movement). It lists: (1) methods or values the person
      did not say; (2) anything about checks or limits on how to work; (3) asks left out or added; (4) words two
      artists would read differently; (5) statements about the start the picture contradicts. Tell it that the
-     keep list and the closing line are part of the ask and not findings. A reader always finds some loose word
-     (kind 4); do not wait for a reader that finds nothing at all.
+     keep list and the closing line are part of the ask and not findings. For kind 4 it says what each reading
+     would look like on screen.
    - *Against the reference.* Given only the instruction and the reference (clip, and stills from two other
      angles). It lists every sentence the reference does not satisfy.
-4. **Act on the findings.** Reword and send to a new reader for as long as findings of kinds 1, 2 and 5 are new and
-   fewer. A finding that comes back after its own rewording goes to the person. Where the reference does not show
-   what a sentence asks, settle it with the person now: their words change to what the reference shows, or that
-   part comes out. Never leave it for later clips.
-5. The instruction is settled when every question is answered and a reader finds nothing of kinds 1, 2 and 5. It
-   is not yet frozen: step 6 has one window.
+4. **Every finding is repaired. None is noted and passed over.** Write each one in
+   `instruction_check/findings.md` with what was done about it, which is one of three things:
+   - *reworded*: kinds 1, 2, 3 and 5, and a conflict between two sentences. For a word or sentence added that the
+     person did not say (kind 3), take it out or put their own words in.
+   - *asked*: a kind 4 finding where the two readings would look different on screen. Ask the person for a few
+     more of their own words, with the clip beside the question, and put those words in. Always ask when one of
+     the readings gives something the person has already turned down, or when the reference satisfies the sentence
+     on one reading only.
+   - *no difference on screen*: a kind 4 finding where both readings give the same picture. Write why in one line.
+     This is the only way a finding is closed without a change.
+   Where the reference does not show what a sentence asks, settle it with the person now: their words change to
+   what the reference shows, or that part comes out. Never leave it for later clips.
+5. **Read again after every change.** A new reader gets the instruction as it now stands, the whole of it, after
+   each rewording, however small (three words taken out is a change). Go on for as long as the findings are new
+   and fewer. A finding that comes back after its own rewording goes to the person.
+6. The instruction is settled when every question is answered and the last reader's findings are all closed in
+   `findings.md`. It is not yet frozen: step 6 has one window.
+
+**This step is run again in full whenever the instruction changes later**, at any step and for any reason: a
+sentence added after a verdict, a word changed after a solver run. Both readers read the whole instruction, never
+the new sentence alone, since a new sentence can pull against an old one. Then the check of the list in step 4 is
+run again by a fresh reader for every sentence that changed and its check. Until all of that is done and every
+finding is closed, nothing is re-proved, regraded or sent to a solver on the new wording, and the person is not
+told the wording passed. When telling the person, name every finding and what was done about it in a line each.
+_(why: a sentence was added after a verdict and one reader was run on it. The reader said the sentence could be
+read two ways, that one reading gave a look the person had already turned down, and that the reference satisfied
+it on the other reading only. The session fixed a different, smaller finding, did not read again after the fix,
+and reported that the sentence had passed)_
 
 ### Step 4. Write the checks in words
 
@@ -321,7 +343,7 @@ reference among them, unmarked: "Would you accept this in the film, for what you
 **The one window.** Seeing other attempts for the first time, the person names things they never said. For each
 reason no check covers:
 
-- the reference shows what they asked for: add one sentence to the instruction in their words, run a fresh reader
+- the reference shows what they asked for: add one sentence to the instruction in their words, run step 3 again in full
   on it, add its check and its measure. Tell them in a line what was added. Do not ask whether it is a requirement;
 - the reference has the same thing they complained of: write it down; nothing scores it;
 - the remark cannot be read: ask them to finish it.
@@ -493,7 +515,7 @@ when the ones above cannot:
 6. **the task itself**: something that was not in the film's record at all, written new and only inspired by it.
 
 Each step down costs more and is needed less often. A change at 1 to 3 means regrading the clips already judged. A
-change at 4 also needs a fresh reader, and every solver run made so far no longer counts. A change at 5 starts the
+change at 4 also needs step 3 run again in full (readers, every finding repaired, the list checked), and every solver run made so far no longer counts. A change at 5 starts the
 task again from the two scenes. A change at 6 is no longer a record of how the film was made: do it only with the
 person, and say so in `changes.md`.
 
