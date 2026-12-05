@@ -246,9 +246,17 @@ least two things a viewer would notice or took several steps; and at least three
    the reference right is already in the start, join more runs or drop it.
 5. Too small alone and not joinable: widen over neighbouring runs (everything directed inside is then part of the
    ask), or drop it.
-6. Write `tasks/<slug>/spans_chosen.md`: each span, its steps, its directions, the accepting verdict, why it ends
-   there; and each run left out, with why.
-7. Tell the person which spans you chose in a few lines; ask only if a choice is really open.
+6. For the next task, exclude subjects already used and any candidate that reuses their changed steps. For a
+   task made by joining runs, compare the actual edits in each run. A saved scene can end one task and start
+   another. Keep previous selections in `tasks/<slug>/spans_chosen.md` and distinguish unused candidates from
+   tasks already started.
+7. Pick one unused candidate you expect to be hard to recreate. Use the film record and the comparison in
+   item 4. For example, the director may have rejected several attempts because a change looked right in one
+   shot and wrong in another, or because two moving things needed to work together. Record the steps, directions,
+   accepting verdict, why you chose those endpoints, and what makes the work difficult in `spans_chosen.md`.
+   Record which runs you left out and why. Solver runs later test the difficulty.
+8. Tell the person in one sentence which part of the film you are starting. Go straight to step 2 without asking
+   them to choose a subject or approve the selection. If no suitable unused candidate remains, say so and stop.
 
 A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (part 7). Fewer tasks is fine.
 
