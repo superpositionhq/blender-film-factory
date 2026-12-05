@@ -267,12 +267,39 @@ person happens to have judged. Make the test material the property needs, and it
 6. **Only then show the person**, as one ladder on the page, to confirm the reading draws the line where their eye
    does.
 
-Keep every attempt, its test clips and where it failed in `measures_trial/<check>/`. There is no number of tries
-after which this loop gives up. `cannot_measure` (part 7) is written only with the person, after they have seen
-what was tried, and it means the sentence comes out of the instruction. _(why: a session tried four readings of a
+Keep every attempt, its test clips and where it failed in `measures_trial/<check>/`. The loop does not give up
+after a number of tries. It changes course in two cases:
+
+- **A reading works on the test clips and disagrees with the person.** It moves the right way on the clips built
+  to have the fault, and still puts a result the person turned down for that fault among the accepted ones (or the
+  other way round). The property being measured is not the one the person saw, and more readings of it will not
+  help. Ask the person one plain question about what they saw, with the clip beside it ("you said the tips were
+  too wide: is it how wide they are, or their shape?"). Their answer may name a different property, which gets its
+  own sentence and its own loop. Try once more with the answer; if that reading disagrees with them too, go to the
+  question below.
+- **Five different kinds of reading have failed.** Different means a different thing read from the picture (how
+  far an edge travels, where a tip is, the shape of an outline), never a new setting on an earlier one. Failed
+  means it does not separate the test clips, or the clips the person accepted from the ones they turned down for
+  this.
+
+**Then ask a model about the picture** (a judge item, `docs/task-check.md`) in place of measuring code:
+
+1. One plain question of fact about named frames, answered yes or no or on a short scale, never whether something
+   looks good. For movement, give it several frames side by side in order.
+2. It is tried like a measure: on the purpose-made test clips, on every clip the person has judged for this
+   property, and on the ladder. It must agree with the person on every one.
+3. Ask each clip three times. A clip that gets different answers fails the trial.
+4. Only for +7 and +3 checks, and all such questions together carry at most a fifth of the task's weight (step 4).
+5. Say in `changes.md` that the check is answered by a model and what was tried before it.
+
+If the model fails that trial too, show the person the ladder and say plainly that nothing checks this property.
+`cannot_measure` (part 7) is written only with the person, after they have seen what was tried, and it means the
+sentence comes out of the instruction. _(why: a session tried four readings of a
 swaying flame against the handful of clips the person had judged, found none separated them, and took the sentence
 out. It had never built a flame that swayed on purpose and one that did not, so it had nothing clean to test
-against, and the fault it could not measure was the one the person had just rejected a result for)_
+against, and the fault it could not measure was the one the person had just rejected a result for. Later, nine
+readings of "tips too wide" all responded to widened test flames and all read the rejected flame as narrow: the
+person had meant something else, and one question would have found that at the second reading)_
 
 ### Step 6. The first clips: whole solutions built another way
 
@@ -490,7 +517,7 @@ Never weaken a task to get it through.
 | the film does not build without the subject's steps | the steps depend on each other | use the single runs, or a wider span |
 | a finding survives its own rewording | the trouble is in what is asked | the person |
 | the person accepts none of the whole solutions, for reasons the instruction covers | the builds are poor | build again, differently |
-| no code reads a check | it cannot be measured | `cannot_measure`; fewer than three checks left: skip the span |
+| no code reads a check | measuring code has not found it | a question to a model about the picture (step 5); if that fails its trial, `cannot_measure` with the person; fewer than three checks left: skip the span |
 | the checks keep disagreeing with new clips | the measures read the wrong thing | rewrite them from the sentence, not from the clips |
 | solver runs keep bringing changes | the instruction is unclear at its core | tell the person; widen or drop the span |
 
