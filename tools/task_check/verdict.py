@@ -144,54 +144,9 @@ def level(value, expect, start, ref):
     return max(l for l in LEVELS if l <= share + 1e-9), None
 
 
-def partial(value, expect, thr, start):
-    """Part credit for a positive item that did not pass, by distance from its pass mark: 0 at the start's
-    reading, 1 at the pass mark, rounded down to a level (so at most 0.75). The scale is the distance from the
-    start's reading to the pass mark. Past the far end of a `between`, credit falls by the same scale. 0 when
-    there is no number to measure the distance with, or when `"partial": false`."""
-    # where credit is zero: "zero" in expect (the reading of the nearest result the person turned down for this
-    # check) when the task gives one, else the start's reading
-    zero = expect.get('zero')
-    if is_num(zero) and is_num(start) and is_num(thr if not isinstance(thr, list) else None):
-        # the zero is whichever lies nearer the pass mark, the rejected reading or the start's: a result as poor as
-        # either earns nothing, and so the untouched start never earns part credit
-        start = zero if abs(thr - zero) <= abs(thr - start) else start
-    elif is_num(zero) and (not is_num(start) or isinstance(thr, list)):
-        if isinstance(thr, list) and is_num(start) and all(is_num(x) for x in thr):
-            near = thr[0] if start < thr[0] else thr[1]
-            start = zero if abs(near - zero) <= abs(near - start) else start
-        else:
-            start = zero
-    if expect.get('partial') is False or not is_num(value) or not is_num(start):
-        return 0.0
-    op = expect.get('op')
-    if op == 'between' and isinstance(thr, list) and all(is_num(x) for x in thr):
-        lo, hi = thr
-        near = lo if start < lo else hi if start > hi else None
-        if near is None:
-            return 0.0
-        far = hi if near == lo else lo
-        scale = abs(near - start)
-        if scale < 1e-9:
-            return 0.0
-        if (value - near) * (far - near) > 0:                 # went past the far end
-            share = 1.0 - abs(value - far) / scale
-        else:
-            share = (value - start) / (near - start)
-    elif op in ('>=', '>', '<=', '<') and is_num(thr):
-        if math.isclose(thr, start, abs_tol=1e-9):
-            return 0.0
-        share = (value - start) / (thr - start)
-    else:
-        return 0.0
-    share = max(0.0, min(1.0, share))
-    return min(0.75, max(l for l in LEVELS if l <= share + 1e-9))
-
-
 def fold(item, subs):
-    """One check from its measured parts. A positive check passes when every part passes, and its credit is the
-    average of its parts' credit (so two parts right out of three earn something). A negative check's error has
-    happened when any part says so."""
+    """One check from its measured parts. A positive check passes when every part passes and earns nothing until
+    then. A negative check's error has happened when any part says so."""
     hits = [s['hit'] for s in subs]
     problems = [s for s in subs if s.get('problem')]
     if problems and all(s['problem'] == 'measured nothing' for s in problems):
@@ -204,17 +159,7 @@ def fold(item, subs):
                     problem=problem, parts=subs)
     if item['weight'] > 0:
         passed = all(s.get('passed') for s in subs)
-        if passed:
-            hit = 1.0
-        elif item['weight'] >= MAIN:
-            hit = 0.0
-        else:
-            # credit comes only from the parts the start did not already meet; a part it did meet earns nothing by
-            # staying met, and counts as a zero if the result has broken it
-            pool = [0.0 if s.get('start_met') else (s['hit'] or 0.0) for s in subs if not (s.get('start_met') and s.get('passed'))]
-            hit = round(sum(pool) / len(pool), 4) if pool else 0.0
-        if not passed:
-            hit = min(hit, 0.9999)
+        hit = 1.0 if passed else 0.0
     else:
         passed = any(s.get('passed') for s in subs)
         hit = 1.0 if passed else 0.0
@@ -241,8 +186,8 @@ def score_item(item, value, start=None, ref=None, answer=None):
     holds, thr, problem = compare(value, expect, start, ref)
     if holds is None:
         return dict(value=value, hit=None, passed=None, threshold=thr, problem=problem)
-    # part credit by distance, except on a main check (+10): the thing a direction asked for is done or it is not
-    hit = 1.0 if holds else (partial(value, expect, thr, start) if 0 < item['weight'] < MAIN else 0.0)
+    # every measured check is met or not: no part credit
+    hit = 1.0 if holds else 0.0
     return dict(value=value, hit=hit, passed=bool(holds), threshold=thr, problem=problem)
 
 

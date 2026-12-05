@@ -154,8 +154,7 @@ def rubric(task, mode, limit):
             reading=m.get('field') if len(subs) == 1 else [s['measure'].get('field') for s in subs],
             pass_mark={k: v for k, v in e.items()} if len(subs) == 1 else [s['expect'] for s in subs],
             parts=len(subs),
-            part_credit=('none: it passes or it does not' if i['weight'] < 0 or i['weight'] >= 10 or e.get('op') in ('true', 'false', 'changed', 'unchanged', 'in', 'contains', '==', '!=') or e.get('partial') is False
-                         else 'by distance: 0 at the zero reading (the pass mark\'s "zero" when given, else the start scene\'s reading), rising in quarters to 0.75 just short of the pass mark')))
+            part_credit='none: it passes or it does not'))
     gates = [] if mode == 'scene' else [
         dict(id='G1', requirement=f'/app/out/solution.py exists and runs on a fresh copy of the start scene without an error within {limit} s'),
         dict(id='G2', requirement='run a second time on another fresh copy, the script leaves a scene that reads the same on every item')]

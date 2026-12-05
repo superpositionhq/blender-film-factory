@@ -240,12 +240,9 @@ worse than everything called right. Exit code 0 when every note is seen, 3 when 
 to 1. **Solved**: the reward is 0.9 or more (`"pass_threshold"` in `task.json` sets another mark), every item of weight
 +10 passes, and no error of -7 or worse has happened.
 
-**Pass or fail, and part credit.** A measured positive item passes or not against its pass mark. An item of weight
-+10 earns all of it or nothing. A +7 or +3 item that does not pass earns part credit by distance: 0 at the zero reading (`"zero"` in `expect` when given: the reading of the
-nearest result the person turned down for that check; otherwise the start's reading), rising to 0.75 just short of the pass mark, rounded
-down to a quarter (past the far end of a `between`, credit falls by the same scale). No part credit without a
-number at the start, for a yes-or-no item, or with `"partial": false` in `expect`. `grade.json` gives each item's
-`value`, `passed` and `hit` (the credit).
+**Pass or fail.** Every measured item passes or not against its pass mark and earns all of its weight or none;
+there is no part credit. A check with `parts` passes when every part passes. `"zero"` and `"partial"` in `expect` are
+read from older task files and ignored. `grade.json` gives each item's `value`, `passed` and `hit` (1 or 0).
 
 **A script as the answer.** `grade <task> <script.py>` runs the script on a fresh copy of `start.blend`
 (`blender -b scene.blend --python`), twice. Gates: it runs without an error in time, and the second run reads the

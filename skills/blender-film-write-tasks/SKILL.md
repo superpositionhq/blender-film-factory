@@ -46,7 +46,7 @@ reading has to reach. A **solver** is an agent attempting the task.
    "Does the instruction already say this?" is asked of the things it describes, never of whole sentences.
    The one limit: a single thing asked for is not spread over several checks so that it counts for more, and the
    main thing a direction asked for is one +10 check (part 3).
-   **What a check has to catch is the plainly bad.** Checks do not draw the edge of good (step 9). So a thing is
+   **What a check has to catch is the plainly bad.** So a thing is
    covered when a result that plainly does not do it fails. Words about how natural it looks ("smoothly", "soft",
    "like a real flame") stay in the instruction as the person said them: they are true of the reference, they
    help a solver, and a word nothing reads can never fail anyone. Where the person has turned a result down for
@@ -194,13 +194,10 @@ clip that no longer looks right" could not tell whether clicking clip 1 accepted
   | -3 | a lesser fault the fix tends to bring with it |
 
 - Score = (weight earned, less the weight of any error) / all the positive weight, from 0 to 1.
-- A +10 check earns all of its weight or none.
-- A +7 or +3 check that does not pass earns part credit by distance from its pass mark, in quarters up to three
-  quarters. Credit is zero at the reading of the nearest result the person turned down for that check, or at the
-  start's reading, whichever is nearer the pass mark.
+- Every check earns all of its weight or none. There is no part credit: with many checks, a result that is
+  nearly right already scores nearly full.
 - Solved: score 0.9 or more, every +10 check passes, no error of -7.
-- A check with several readings has `parts`: it passes when every part passes, and until then earns the average
-  credit of the parts the start did not already meet.
+- A check with several readings has `parts`: it passes when every part passes, and earns nothing until then.
 
 The checker does all of this. The person is never asked about any of it.
 
@@ -541,11 +538,13 @@ they stand then. Do not start a solver any other way, and never write its prompt
 
 ### Step 8. Where "too much" begins
 
-The pass mark for "enough" of each quality needs no clips (step 9). Build clips only for "too much", and only
-where too much could look wrong: faster until frantic, more of a second colour until it is all that colour. Two or
-three steps from one accepted solution. This is the one job copies of the reference with one thing changed are
-good for: placing a pass mark. They are not how faults are found (step 6). Build nothing for
-"too little" (the start is that side) and nothing that only puts back a fault the person already named.
+A pass mark sits on the outermost result the person has accepted (step 9), so each step they accept on a ladder
+moves it out to that step. Build ladders for "too much", where too much could look wrong: faster until frantic,
+more of a second colour until it is all that colour. Build one for "too little" as well where the accepted results
+all read far from the start and nobody has seen what lies between: less of the second colour, a lower climb. Two
+or three steps from one accepted solution. This is the one job copies of the reference with one thing changed are
+good for: placing a pass mark. They are not how faults are found (step 6). Build nothing that only puts back a
+fault the person already named.
 
 Show them as ladders, one per quality, starting with the accepted solution; the person answers each step for
 itself (part 2).
@@ -559,18 +558,20 @@ T check <task>         # the start must score 0, the reference must be solved
 T regrade <task>       # only where the task and the person disagree
 ```
 
-- **A pass mark is put at the edge of plainly bad, never at the edge of good.** What looks right is a wide
-  region with no line round it: results that differ a great deal are all accepted, and the reference is one
-  point in it, not its middle. A check's job is to say "this is not broken", which it can do. It cannot say
-  "this is as good as the film's". So set each mark as far from the accepted clips as the turned-down ones allow:
-  just short of the nearest clip the person turned down for that check, or, where they turned none down, well
-  clear of every accepted clip on the start's side. Do not set it midway through a thin gap, and do not move it
-  toward the reference because the reference reads well. A task is made hard by how much it asks for, not by
-  narrow marks.
-- **Enough:** between the start's reading and the least of the accepted clips, nearer the start, and beyond the
-  nearest clip turned down for too little where there is one.
-- **Too much:** just short of the first ladder step they did not mark right (`marks` in the answer), not midway.
-- **Zero:** `"zero"` in `expect` is the reading of the nearest clip they turned down for that check.
+- **A pass mark is the worst reading among the results the person accepted.** For "at least", the lowest
+  accepted reading; for "at most", the highest; for a range, both ends. The accepted results are the reference,
+  every clip the person said looks right, and every solver result they approved. A clip turned down for some
+  other check is not counted on either side for this one. Nothing is added as a margin and nothing is rounded
+  outward: the mark is a reading the person has said yes to.
+- A mark moves for one reason only: the person accepts a result that reads beyond it, and then it moves to that
+  reading. It is never moved toward the reference to make a task harder, and never outward to let a result
+  through that the person has not accepted.
+- Between the worst accepted reading and the nearest one turned down, the person has judged nothing. The mark
+  treats that stretch as not yet accepted. Where it is wide, show them steps inside it (step 8): each one they
+  accept moves the mark out to it.
+- Expect a good result nobody has seen to miss a check now and then: with some twenty marks, each set on the
+  outermost of the accepted results, a new one will often read just past one of them. That costs it one check's
+  weight, which is what the score is for. When the person accepts it, the mark moves and it passes.
 - Every check passes every accepted clip and every rejected clip whose reasons do not name it, and fails every
   clip rejected for it. A check whose measure cannot do that is rewritten (and tried again as in step 5).
 - Write each check into `task.json` with its line from `checks.md` as `description` (the format is in
@@ -793,7 +794,7 @@ Three things still apply at every level:
 - **never to lower a score**: a change is made because the person and the task disagree, never because a solver
   did well.
 
-**How scores are added up is not on this list.** No session changes a weight, the 0.9 line, the part credit or
+**How scores are added up is not on this list.** No session changes a weight, the 0.9 line or
 any other part of part 3 for a task, and none writes a check or moves a mark to get the same effect. When a
 result the person turned down is solved although every check agrees with them (the check for their reason fails,
 and the points lost are too few to matter), nothing in the task is wrong. Write one line in
