@@ -81,6 +81,17 @@ reading has to reach. A **solver** is an agent attempting the task.
 9. **Stop when a step brings nothing new, not after a count.** No step here has a fixed number of rounds.
 10. **Say so when a tool or a rule does not work as written.** Do not work round it silently.
 11. **Write every change down** in `<task>/changes.md` with what forced it.
+12. **An earlier task of the same film may be read, and what is taken from it is written down.** A second task
+    is written on the machine that holds the first, so its folder is there to read. Take from it only what is
+    about the film and not about that task's subject: the checks on what must stay (the objects kept, the cameras,
+    when each shot begins and ends, no helper shape left visible), the code that finds a named object or renders a
+    shot, and the list of spans already used. Copy those files into the new task and try each one again on the new
+    task's start and reference before relying on it. Take nothing about the subject: not its instruction or its
+    drafts, not its measures of the subject, not a pass mark, not the person's verdicts or clips. Those are settled
+    again from the person for this task. List every file taken, and from where, in `<task>/reused.md`; write
+    "nothing" there when nothing was. _(why: nobody can stop a session reading a folder beside its own, and
+    rewriting the same keep checks for every task is waste; but a pass mark or a sentence carried over was
+    settled for another subject by another set of verdicts, and a silent copy cannot be told from work)_
 
 ## 2. How to ask the person
 
