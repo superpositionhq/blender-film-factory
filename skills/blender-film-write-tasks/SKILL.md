@@ -733,7 +733,8 @@ when the instruction and the checks will not change again.
    whose reading lies nearest the pass mark. Say so under it ("the mildest one you turned down for this").
    Never show a step from further along a ladder or a clip built to make the fault plain: beside that, the
    answer to "would you turn a result down for this alone" is always yes, and every thing ends up mattering
-   most. Where there is no near miss, show no clip and let them answer from the words.
+   most. Where there is no near miss, show no clip and let them answer from the words. Nothing is built or
+   rendered for this page: it uses only clips the person has already judged.
    _(why: the page showed, for each thing, a clip made to push that one thing far. The person put seven of
    thirteen things in the top group and said afterwards that the clips were why)_ **Nothing on the page says weight, points, score, check, +10, 7 or 3**, and the session never
    explains the answers in those terms.
