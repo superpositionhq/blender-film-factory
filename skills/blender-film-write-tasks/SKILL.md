@@ -98,8 +98,14 @@ do not write a page of your own. One page at a time.
 
 **Whenever the person turns a clip down, ask what the film's version gets right on that point.** Always, not only
 when a check is hard to write. Give every clip that is not the film's own a `"compare"` (the film's own clip,
-labelled). When they say No, the page shows the film's version beside the one they turned down and asks one
-line: "What does the film's version get right there?" Until then the film's clip stays unmarked among the others.
+labelled). When they say No and have said what looks wrong, the page shows the film's version beside the one
+they turned down, quotes their own words back, and asks about that same point: "You said this is wrong with the
+other one: 'two distinct shapes'. On that same point, what does the film's version get right?" The question is
+always about the one thing they just named, never the film's version in general: a general question gets a
+general answer ("it looks more real") that says nothing about the fault. When you ask it yourself in the chat,
+or again later, ask it the same way, with their words quoted and both clips in front of them, and say in one
+line why they are being shown a clip they have already judged. Until then the film's clip stays unmarked among
+the others.
 Their answer is saved as `"right"`, beside what they found wrong (`"note"`), and both go into
 `examples/examples.jsonl` and `instruction_check/person_words.md` in their words.
 - What they found wrong says one way of failing. What the film's version gets right says what is wanted, and one

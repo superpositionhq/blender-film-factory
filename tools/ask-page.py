@@ -20,7 +20,9 @@ questions.json:
 
   yes_no   Yes / No, and with "note": true one short line for why. With "compare": {"file": "clips/film.mp4",
            "label": "The film's version"} a No opens a second part: that clip is shown beside the one turned down,
-           labelled, with one line: "What does the film's version get right there?" (saved as "right"). The compare
+           labelled, quotes back what the person said is wrong and asks, on that same point, what the film's version
+           gets right (saved as "right"). It asks only once they have said what is wrong. With --once the page
+           stays open after a No until that line is given. The compare
            clip stays hidden until the person has said No, so a page of unmarked clips stays unmarked while they
            judge. Give "compare" on every clip that is not the film's own.
   ladder   the clips play side by side in order, each with its own two buttons, "Looks right" and "Doesn't look
@@ -59,7 +61,7 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}.row{display:flex;flex-wrap:wr
 .clip .lab{font-size:13px;color:var(--mute);padding:4px 2px 0}
 .clip.yes{border-color:var(--ok)}.clip.no{border-color:var(--bad)}.clip .btns{margin-top:6px}.clip button{flex:1 1 auto;padding:6px 10px;font-size:14px}
 button.on.yes{background:var(--ok);border-color:var(--ok)}button.on.no{background:var(--bad);border-color:var(--bad)}.said{margin-top:12px;font-weight:600}
-.cmp{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.cmp .clip{flex:0 1 360px}.cmpq{flex:1 1 260px;min-width:0;font-weight:600}.cmpq input{font-weight:400}
+.cmp{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.cmp .clip{flex:0 1 360px}.cmpq{flex:1 1 260px;min-width:0;font-weight:600}.cmpq input{font-weight:400}.cmpq q{font-weight:400;font-style:italic}.cmpq div+div{margin-top:8px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 button{font:inherit;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
 button.on{background:var(--pick);border-color:var(--pick);color:#fff}
@@ -99,12 +101,14 @@ function draw(){const box=document.getElementById('qs');const keep=document.acti
       if(q.assume&&!a)h+=`<div class="hint">If you leave this, I will take: ${esc(q.assume)}</div>`;
       const no=q.kind==='yes_no'&&a&&a.answer==='No';
       if(q.note)h+=`<input type="text" data-note="${q.id}" placeholder="${no?'What looks wrong? A few words':'A few words on why (optional)'}" value="${esc((a||{}).note||'')}" onchange="save('${q.id}',(A['${q.id}']||{}).answer??null,this.value)">`;
-      if(no&&q.compare)h+=`<div class="cmp"><div class="clip">${media(q.compare)}<div class="lab">${esc(q.compare.label||"The film's version")}</div></div>
-        <div class="cmpq"><div>${esc(q.compare.ask||"What does the film's version get right there?")}</div>
-        <input type="text" data-note="r${q.id}" placeholder="A few words" value="${esc((a||{}).right||'')}" onchange="save('${q.id}','No',undefined,undefined,this.value)"></div></div>`}
+      if(no&&q.compare){const said=((a||{}).note||'').trim(),L=q.compare.label||"The film's version";
+        h+=`<div class="cmp"><div class="clip">${media(q.compare)}<div class="lab">${esc(L)}</div></div><div class="cmpq">`+
+        (said?`<div>You said this is wrong with the other one: <q>${esc(said)}</q></div><div>On that same point, what does ${esc(L.charAt(0).toLowerCase()+L.slice(1))} get right?</div>
+          <input type="text" data-note="r${q.id}" placeholder="On that point, the film's version..." value="${esc((a||{}).right||'')}" onchange="save('${q.id}','No',undefined,undefined,this.value)">`
+         :`<div>First say above, in a few words, what looks wrong with the other one. Then this asks what ${esc(L.charAt(0).toLowerCase()+L.slice(1))} gets right on that same point.</div>`)+`</div></div>`}}
     h+=`<div class="saved">${a&&a.ok?'Saved':a&&a.ok===false?'Not saved: is the session still running?':''}</div></section>`;return h}).join('');
   if(keep){const el=box.querySelector(`[data-note="${keep}"]`);if(el)el.focus()}
-  const done=Q.questions.filter(q=>A[q.id]&&A[q.id].answer!==null&&A[q.id].answer!==undefined).length;
+  const done=Q.questions.filter(q=>{const a=A[q.id];return a&&a.answer!==null&&a.answer!==undefined&&!(q.kind==='yes_no'&&q.compare&&a.answer==='No'&&!(a.right||'').trim())}).length;
   document.getElementById('foot').textContent=done===Q.questions.length?'All answered and saved. You can close this page.':`${done} of ${Q.questions.length} answered. Each answer is saved as you give it.`}
 for(const k in A)A[k].ok=true;draw();
 </script>'''
@@ -124,6 +128,12 @@ def main():
 
     def answers():
         return json.loads(out.read_text(encoding='utf-8')) if out.is_file() else {}
+
+    def complete(q, a):
+        """Answered in full: a No on a clip with a "compare" also needs what the film's version gets right."""
+        if a.get('answer') is None:
+            return False
+        return not (q.get('kind') == 'yes_no' and q.get('compare') and a['answer'] == 'No' and not (a.get('right') or '').strip())
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -165,7 +175,7 @@ def main():
                 a[body['id']]['marks'] = [m if m in ('yes', 'no') else None for m in body['marks']][:64]
             out.write_text(json.dumps(a, indent=1, ensure_ascii=False), encoding='utf-8')
             self.send(200, b'ok')
-            if once and all(a.get(i, {}).get('answer') is not None for i in ids):
+            if once and all(complete(q, a.get(q['id'], {})) for q in spec['questions']):
                 import threading
                 threading.Thread(target=server.shutdown, daemon=True).start()
 
@@ -176,7 +186,7 @@ def main():
     except KeyboardInterrupt:
         pass
     done = answers()
-    print(f"{sum(1 for i in ids if done.get(i, {}).get('answer') is not None)} of {len(ids)} answered")
+    print(f"{sum(1 for q in spec['questions'] if complete(q, done.get(q['id'], {})))} of {len(ids)} answered")
 
 
 if __name__ == '__main__':
