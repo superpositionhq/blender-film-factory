@@ -572,8 +572,8 @@ T regrade <task>       # only where the task and the person disagree
 - Expect a good result nobody has seen to miss a check now and then: with some twenty marks, each set on the
   outermost of the accepted results, a new one will often read just past one of them. That costs it one check's
   weight, which is what the score is for. When the person accepts it, the mark moves and it passes.
-- Every check passes every accepted clip and every rejected clip whose reasons do not name it, and fails every
-  clip rejected for it. A check whose measure cannot do that is rewritten (and tried again as in step 5).
+- Every check passes every accepted clip and fails every clip rejected for it. A clip rejected for another
+  reason may read either way on this check: nobody judged it for this. A check whose measure cannot do that is rewritten (and tried again as in step 5).
 - Write each check into `task.json` with its line from `checks.md` as `description` (the format is in
   [docs/task-check.md](../../docs/task-check.md)). Only a VALID task goes on. If the reference fails a check, the
   check is wrong: fix it so it asks exactly what its sentence asks. Never widen a mark to get a task through.
