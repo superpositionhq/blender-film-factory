@@ -444,24 +444,54 @@ When the run of step 7 has finished:
 3. Grade it. For every check it failed, record the reading, the pass mark, what it actually made, and a class:
    **hard** (understood, did not manage it), **unclear** (did something the words allow), **wrong check** (does
    what the sentence says and the check says not), **broken** (the environment or the grader failed).
-4. Show the person its clip beside the film's own, unmarked.
-5. Change only this:
+4. Show the person its clip beside the film's own, unmarked: yes or no, and a few words on what looks wrong. That
+   is all they are asked. They are never asked whether a reason of theirs belongs in the instruction.
+5. **From the record**, change only this:
 
    | Finding | Change |
    |---|---|
    | hard | nothing |
-   | wrong check | its measure or its pass mark; if no code can read the sentence fairly, take the check out (`cannot_measure`) |
-   | unclear | the wording of that one sentence, to what the person meant; a fresh reader; **and its check now reads the new words** (rule 3) before any new run |
+   | wrong check | its measure or its pass mark |
+   | unclear | the wording of that one sentence, to what the person meant; step 3 again in full; **and its check now reads the new words** (rule 3) before any new run |
    | broken | the environment or the grader |
-   | they reject it for something a sentence says and no check reads | a part added to that sentence's check |
-   | it passes everything and they reject it for a reason a check covers | that check's measure |
-   | they reject it for a reason outside the instruction | the order of changes (part 7): a sentence in their words when the reference shows it, then its check; otherwise written down |
 
-   Never add a check for something the instruction does not say, change a weight, or tighten a mark because the
-   solver did well. After a change to a check, run `T regrade`: it must list no disagreement.
-6. **After any change, and once the instruction and the checks match again (rule 3), run `T solve` again with a
-   new agent, and repeat from 1.** Stop when a run brings nothing
-   to change. Keep every run.
+6. **From the person's verdict**, the run is one of four cases:
+
+   | Case | What it means | Do |
+   |---|---|---|
+   | A. They and the task agree (accepted and solved, or turned down and not solved) | nothing is wrong | nothing |
+   | B. They turn it down for something a sentence says, and its check passed | the check is wrong or has no part for it | its pass mark, then its measure, then a part added (the order of changes, part 7) |
+   | C. They accept it and a check failed | the check is too strict | its pass mark, then its measure |
+   | D. They turn it down for something no sentence says | the instruction may be short of a sentence | the two tests below |
+
+   **Case D is decided by the session with two tests, both run and neither guessed:**
+
+   1. **Does the reference avoid the fault?** Look at the reference's clip for the thing they named, and once a
+      reading exists (test 2) read the reference with it. If the reference shows the same thing, stop here: the
+      reference is what is good, and the instruction cannot ask for more than it shows.
+   2. **Is there a check that passes every clip they accepted and fails this one?** Find out by building it: the
+      loop of step 5, on purpose-made test clips, then on the judged clips. A question to a model about the
+      picture counts only after its own trial (step 5). Do not reason about whether a check could exist, and do
+      not write the sentence first and hope.
+
+   Both yes: one sentence goes into the instruction in the person's own words from their reason, with its check
+   (level 4 of the order of changes; step 3 again in full). Either no: it is a **known gap**. Write one line in
+   `<task>/known_gaps.md` (what they said, on which clip, which test failed and what was tried) and tell the
+   person in one sentence: "I could not find a way to check for wide tips, so the exercise will not catch that."
+
+   Never change a weight or tighten a mark because the solver did well. After a change to a check, run
+   `T regrade`: it must list no disagreement that is not already in `scoring_cases.jsonl` (part 7) or
+   `known_gaps.md`.
+7. **After any change, and once the instruction and the checks match again (rule 3), run `T solve` again with a
+   new agent, and repeat from 1.**
+8. **The task is finished when a run is case A, or case D ending in a known gap.** Do not run again after that,
+   do not build more clips, and do not go back to turned-down clips that still score as solved: those are
+   scoring cases (part 7), written down and left. Keep every run. _(why: the aim is not a set of checks that
+   agrees with the person on every result that could ever be made. It is a task where the reference is solved,
+   the start scores nothing, a good result built another way is not failed, a plainly wrong one is not passed,
+   and everything the instruction asks for is checked. The person's verdicts are samples that find gross faults
+   in the checks. On one task, every turned-down clip that still scored as solved started another round of new
+   checks, and the work did not end)_
 
 ### Step 12. Hand the task over
 
@@ -469,12 +499,13 @@ Say to the person, in a few lines, what the task is and that it is finished on t
 everything that exists only on this machine and that nobody else could recreate.
 
 - the task folder: `task.json`, `start.blend`, `reference.blend`, `measures/`, `checks.md`, `changes.md`,
+  `known_gaps.md` (what the checks do not catch; it goes with the task to whoever reviews or buys it),
   `start_build/`, `check/`;
 - `instruction_check/` (sources, reader reports);
 - `examples/` with `examples.jsonl` and every judged `.blend` (clips can be rendered again; leave them out);
 - `ask/` (the questions and the person's answers);
 - `solver_runs/` (each run's prompt, record, answer, grade and `fairness.md`);
-- `tasks/<slug>/SPANS.md`, `spans_chosen.md`, `skipped.jsonl`.
+- `tasks/<slug>/SPANS.md`, `spans_chosen.md`, `skipped.jsonl`, `scoring_cases.jsonl`.
 
 Zip it as `tasks/<slug>/<task name>.bundle.zip` and tell the person where it is and where to send it. In
 contractor mode the session stops here.
