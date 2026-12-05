@@ -151,8 +151,16 @@ def partial(value, expect, thr, start):
     there is no number to measure the distance with, or when `"partial": false`."""
     # where credit is zero: "zero" in expect (the reading of the nearest result the person turned down for this
     # check) when the task gives one, else the start's reading
-    if is_num(expect.get('zero')):
-        start = expect['zero']
+    zero = expect.get('zero')
+    if is_num(zero) and is_num(start) and is_num(thr if not isinstance(thr, list) else None):
+        # never a zero nearer the pass mark than the start: the untouched start must earn nothing
+        start = zero if abs(thr - zero) >= abs(thr - start) else start
+    elif is_num(zero) and (not is_num(start) or isinstance(thr, list)):
+        if isinstance(thr, list) and is_num(start) and all(is_num(x) for x in thr):
+            near = thr[0] if start < thr[0] else thr[1]
+            start = zero if abs(near - zero) >= abs(near - start) else start
+        else:
+            start = zero
     if expect.get('partial') is False or not is_num(value) or not is_num(start):
         return 0.0
     op = expect.get('op')
