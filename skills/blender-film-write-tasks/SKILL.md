@@ -299,7 +299,7 @@ A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (pa
 sentence added after a verdict, a word changed after a solver run. Both readers read the whole instruction, never
 the new sentence alone, since a new sentence can pull against an old one. Then the check of the list in step 4 is
 run again by a fresh reader for every sentence that changed and its check, and once pass marks exist the fairness
-read of step 10 is run again too. Until all of that is done and every
+test of step 10 is made again for that sentence, on a new blind build. Until all of that is done and every
 finding is closed, nothing is re-proved, regraded or sent to a solver on the new wording, and the person is not
 told the wording passed. When telling the person, name every finding and what was done about it in a line each.
 _(why: a sentence was added after a verdict and one reader was run on it. The reader said the sentence could be
@@ -599,10 +599,26 @@ clip that fails: the measure reads how it was built, or the mark is too strict. 
 disagreement), and test each mark you moved with a clip placed beside it. Repeat until a round changes nothing.
 Then grade the set-aside solution, if there is one: it must pass.
 
-Then a **fairness read**: a fresh reader gets the instruction and each check as one sentence with its pass mark,
-and marks any check a solver could fail while doing what the instruction says. Fix the measure or the mark.
-Run it again, on the whole instruction and every check, whenever a sentence is added or reworded after this
-step or a pass mark moves: a new sentence with a check that has a pass mark is exactly what this read is for.
+Then the **fairness test**, which is made on real results and never by a reader. Take every result that was built
+from the instruction alone: the blind builds (step 6) and the solver runs. Score each, and for every check list
+the results that miss it and by how much. For each miss the person has not already judged, show them the clip
+with the usual question (part 2). They accept it: the check failed a good result, so the pass mark moves to that
+reading (step 9). They turn it down: the check did its job. A check that fails results built in different ways
+by different sessions, which the person then accepts, has a measure that reads how the thing was built: rewrite
+it (step 5). Write the list and what was done in `instruction_check/fairness_results.md`.
+
+**No reader is ever given a pass mark, a reading or any other number and asked whether it is fair.** A reader has
+not seen the scene. It cannot know how large 2 cm is beside the kettle, what a change of 0.07 a frame looks like,
+or what solvers build, so it invents a result and a number for it, and flags any loose word that stands beside a
+tight number. Readers compare words with words (steps 3 and 4). Whether a number is fair is settled by results.
+A reader's finding, here or anywhere, is a guess to test, and is not reported to the person as a result.
+_(why: three readers were given the pass marks as numbers and all three called nine checks unfair, each with an
+invented failing result. Ten real results built from the same instruction missed four of those nine checks once
+or never)_
+
+When a sentence is added or reworded after this step, results built from the old wording say nothing about that
+sentence's check: make one blind build on the new wording (step 6) and put it through this test. When only a
+pass mark moves, score the results already there again (`T regrade`): no new build is needed.
 
 ### Step 11. Read the solver run, fix, and run again
 
@@ -661,7 +677,7 @@ When the run of step 7 has finished:
      you will do on a yes, the clip beside it: "You said the flames leave the holes closer to horizontal than
      straight up. I will ask for that all the way from the holes to the bottom of the kettle, as in the film.
      OK?" Never ask where a "do not" applies.
-   - Then step 3 again in full on the wording that results, the step 4 match and the fairness read (step 10),
+   - Then step 3 again in full on the wording that results, the step 4 match and the fairness test (step 10),
      before anything is proved, regraded or run
    (level 4 of the order of changes; step 3 again in full). Either no: it is a **known gap**, and test 2 is a "no" only with the record step 5 asks for before
    giving up (five kinds of reading and the model's trial), never after one try. Write one line in
