@@ -240,8 +240,7 @@ reason no check covers:
 - the reference has the same thing they complained of: write it down; nothing scores it;
 - the remark cannot be read: ask them to finish it.
 
-**After this the instruction is frozen.** Later reasons outside it are written down and change nothing. The one
-exception is step 11.
+After this, changing the instruction is the fourth thing to try, not the first (part 7, the order of changes).
 
 ### Step 7. Start the isolated solver run
 
@@ -313,7 +312,7 @@ When the run of step 7 has finished:
    | broken | the environment or the grader |
    | they reject it for something a sentence says and no check reads | a part added to that sentence's check |
    | it passes everything and they reject it for a reason a check covers | that check's measure |
-   | they reject it for a reason outside the instruction | written down; nothing changes |
+   | they reject it for a reason outside the instruction | the order of changes (part 7): a sentence in their words when the reference shows it, then its check; otherwise written down |
 
    Never add a check for something the instruction does not say, change a weight, or tighten a mark because the
    solver did well. After a change to a check, regrade every judged clip: no verdict of the person may flip.
@@ -383,7 +382,7 @@ Only in admin mode. It starts from a task that has been through step 11, here or
    | accepts | pass | nothing |
    | rejects | fail, on a check that covers their reason | nothing: the task is hard there |
    | accepts | fail | that check's measure or pass mark; regrade everything |
-   | rejects | pass | the measure of the check that covers their reason; outside the instruction: written down |
+   | rejects | pass | the measure of the check that covers their reason; outside the instruction: the order of changes (part 7) |
    | rejects, and several solvers made the same mistake while following the instruction | the wording of that sentence; the runs are made again |
 
 7. **Difficulty.** Report the mean of the buyer's model's three runs. Where the standard accepts only tasks under
@@ -393,8 +392,34 @@ Only in admin mode. It starts from a task that has been through step 11, here or
 
 ## 7. When a step cannot be finished
 
-Change things in this order: a check's measure, its pass mark, the wording of a sentence, the span. Never weaken
-a task to get it through.
+**The order of changes.** When a verdict of the person and the task disagree, there is no
+change that is forbidden outright. There is an order. Try the first that would settle it, and go further down only
+when the ones above cannot:
+
+1. **a check's pass mark**;
+2. **what the check measures** (its measuring code);
+3. **the check itself** (a part added, a check added for a sentence nothing reads, or a check taken out);
+4. **the instruction** (a sentence reworded to what the person meant, or a sentence added in their words);
+5. **the span** (where the task starts and ends);
+6. **the task itself**: something that was not in the film's record at all, written new and only inspired by it.
+
+Each step down costs more and is needed less often. A change at 1 to 3 means regrading the clips already judged. A
+change at 4 also needs a fresh reader, and every solver run made so far no longer counts. A change at 5 starts the
+task again from the two scenes. A change at 6 is no longer a record of how the film was made: do it only with the
+person, and say so in `changes.md`.
+
+Three things still apply at every level:
+- **the reference is what is good**: nothing is added to the instruction that the reference does not show;
+- **a check scores only what the instruction says**: to score something new, the sentence goes in first (level 4),
+  then its check;
+- **never to lower a score**: a change is made because the person and the task disagree, never because a solver
+  did well.
+
+Prefer the higher levels strongly once pass marks exist, and say to the person in a line what was changed and what
+it cost. _(why an order and not a ban: a rule that the instruction could never change after the first clips left a
+solver's result scoring 1.0 that the person had turned down for a fault no sentence named)_
+
+Never weaken a task to get it through.
 
 | Where | What it means | Do |
 |---|---|---|

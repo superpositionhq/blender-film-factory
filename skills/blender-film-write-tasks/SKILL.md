@@ -558,8 +558,8 @@ the instruction, already approved, says what was asked. The examples exist to ge
 other results that are as good as the reference, so that the checks pass them too, and the results that are not,
 so that the checks fail them. When you show the person an example, the question is "is this as good as the
 finished version, for what you asked?", and their answer changes the checks. It changes the instruction in two
-cases only: when it shows the instruction says something the reference does not show (the reference read,
-section 4), and once, after the first clips, when it names something the instruction never said (below).
+cases: when it shows the instruction says something the reference does not show (the reference read,
+section 4), and when it names something the instruction never said, most readily after the first clips (below).
 
 **How an example is made and shown.** Build it by script from the reference (or the start), save it as
 `<task>/examples/<name>.blend`, and add one line to `<task>/examples/examples.jsonl`:
@@ -610,10 +610,34 @@ pass mark exists, so it costs a sentence, a check in words and its measuring cod
 - If a remark cannot be read (a sentence that stops, a word that could mean two things), ask them to finish it:
   one plain question about that clip.
 
-**After this window the instruction is frozen.** In phases B, D and E a new reason outside the instruction is
-written down in `<task>/changes.md` and changes nothing. The exception is phase F, and only as its table says.
-_(why one window: a person notices more every time they look. If every remark reopens the instruction it never
-settles, and it grows, remark by remark, into a description of the finished version)_
+**After this window, changing the instruction is the fourth thing to try, not the first.**
+
+**What to change, from most readily to least.** When a verdict of the person and the task disagree, there is no
+change that is forbidden outright. There is an order. Try the first that would settle it, and go further down only
+when the ones above cannot:
+
+1. **a check's pass mark**;
+2. **what the check measures** (its measuring code);
+3. **the check itself** (a part added, a check added for a sentence nothing reads, or a check taken out);
+4. **the instruction** (a sentence reworded to what the person meant, or a sentence added in their words);
+5. **the span** (where the task starts and ends);
+6. **the task itself**: something that was not in the film's record at all, written new and only inspired by it.
+
+Each step down costs more and is needed less often. A change at 1 to 3 means regrading the clips already judged. A
+change at 4 also needs a fresh reader, and every solver run made so far no longer counts. A change at 5 starts the
+task again from the two scenes. A change at 6 is no longer a record of how the film was made: do it only with the
+person, and say so in `changes.md`.
+
+Three things still apply at every level:
+- **the reference is what is good**: nothing is added to the instruction that the reference does not show;
+- **a check scores only what the instruction says**: to score something new, the sentence goes in first (level 4),
+  then its check;
+- **never to lower a score**: a change is made because the person and the task disagree, never because a solver
+  did well.
+
+Prefer the higher levels strongly once pass marks exist, and say to the person in a line what was changed and what
+it cost. _(why an order and not a ban: a rule that the instruction could never change after the first clips left a
+solver's result scoring 1.0 that the person had turned down for a fault no sentence named)_
 
 **A rejection counts only against the checks its reasons name.** When the person turns a clip down, record which
 checks their reasons point at (`"fails": [<check numbers>]` in its line of `examples.jsonl`). For every other
@@ -724,16 +748,7 @@ is. A rejection in the first clips that no point explains is a missing sentence 
 When a point and a verdict disagree, or the fairness read (section 7) marks a point unfair, change things in this
 order, and move down only when the step above cannot settle it:
 
-1. **The measurement.** The point reads the wrong thing (how something was built instead of what the viewer sees) or
-   has a bug: fix the code. Nothing the solver sees changes.
-2. **The pass mark.** Move it between the closest accepted and the closest rejected example on its quality.
-3. **A missing point.** A rejection no point explains gets a new point, only if the instruction already asks for that
-   outcome, stated or implied. Otherwise it would be a hidden preference: go to step 5.
-4. **The instruction's wording.** Change a word only where an artist doing in good faith what the instruction says could fail a
-   point ("close" becomes "almost touching"), or to remove a leak. Never add an ask here. The change goes through a
-   fresh reader (section 4) and to the person, and the affected examples are graded again.
-5. **The ask itself.** The verdicts show the person wants something the instruction never asked for. Only the person can
-   change the ask; it reopens the span: the new outcome goes into the instruction, then a point is written for it.
+Follow the order of changes above ("What to change, from most readily to least").
 
 At every step: never make a task easier to get agreement (section 5), and record each change with the examples that
 forced it in `<task>/changes.md`, so a later rerun can see why the instruction and the points are as they are. Which failure leads to which
@@ -796,7 +811,7 @@ session, before any other model is tried, and it needs no key the session does n
   | wrong check, and no code you can write reads the sentence fairly | take the check out and record it as `cannot_measure` (section 8); the sentence stays in the instruction, unscored |
   | unclear | the wording of that one sentence, so that it says what the person meant and nothing more. No new sentence and no new ask. It goes through a fresh reader |
   | broken | fix the environment or the grader |
-  | the person rejects the result for a reason no check covers | written in `changes.md`; nothing changes (the instruction is frozen) |
+  | the person rejects the result for a reason no sentence of the instruction covers | go down the order of changes: when the reference shows what they asked for, add one sentence in their words (level 4), then its check and measure; when it does not, write it down and change nothing |
   | the solver's result passes everything and the person rejects it for a reason a check covers | that check has a blind spot: its measuring code |
   | the person rejects it for something a sentence of the instruction says and no check reads | add a part to that sentence's check, or a check for that sentence if it has none |
 
@@ -833,7 +848,7 @@ Then read each result against the person's verdict:
 | accepts | pass | the task is fair to that way of doing it | nothing |
 | rejects | fail, on a check that covers their reason | the task is hard there, which is allowed | nothing |
 | accepts | fail | a point fits the bases and not this solution | the points (the order below); add the result as a base and push from it |
-| rejects | pass | a fault no example showed | the measuring code of the check that covers their reason; if no check covers it, it is written down and nothing scores it (the instruction is frozen) |
+| rejects | pass | a fault no example showed | the measuring code of the check that covers their reason; if no sentence covers it, go down the order of changes (a sentence in their words when the reference shows it) |
 | rejects, and several solvers made the same mistake while doing what the instruction says | either | the wording sends them the wrong way | the reference read again, then the wording of that sentence |
 
 After a change to the points, grade every solver result again. After a change to the instruction, the earlier runs
