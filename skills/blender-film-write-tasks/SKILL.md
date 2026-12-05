@@ -298,8 +298,8 @@ A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (pa
 **This step is run again in full whenever the instruction changes later**, at any step and for any reason: a
 sentence added after a verdict, a word changed after a solver run. Both readers read the whole instruction, never
 the new sentence alone, since a new sentence can pull against an old one. Then the check of the list in step 4 is
-run again by a fresh reader for every sentence that changed and its check, and once pass marks exist the fairness
-test of step 10 is made again for that sentence, on a new blind build. Until all of that is done and every
+run again by a fresh reader for every sentence that changed and its check, and the words of each check are matched to the new wording with no number in view (step 10). The pass marks
+are tested on the next result built from the new wording, not by a reader and not by a build made for the purpose. Until all of that is done and every
 finding is closed, nothing is re-proved, regraded or sent to a solver on the new wording, and the person is not
 told the wording passed. When telling the person, name every finding and what was done about it in a line each.
 _(why: a sentence was added after a verdict and one reader was run on it. The reader said the sentence could be
@@ -616,9 +616,14 @@ _(why: three readers were given the pass marks as numbers and all three called n
 invented failing result. Ten real results built from the same instruction missed four of those nine checks once
 or never)_
 
-When a sentence is added or reworded after this step, results built from the old wording say nothing about that
-sentence's check: make one blind build on the new wording (step 6) and put it through this test. When only a
-pass mark moves, score the results already there again (`T regrade`): no new build is needed.
+**When the instruction changes, the check that is made at once is the light one: words against words.** A fresh
+reader gets the instruction as it now stands and the checks in words, with no number in them (step 4), and says
+whether every thing described has a check, whether every check reads something described, and whether a check's
+words ask for more or other than the sentence does. That takes a minute and is done for every change. Nothing is
+built in Blender for a change of wording. The results that come next anyway (the next blind build, the next
+solver run) are made from the new wording and go through the fairness test above; until one has, write in
+`fairness_results.md` that the changed sentence's pass mark has not been tested on a result built from it.
+When only a pass mark moves, score the results already there again (`T regrade`).
 
 ### Step 11. Read the solver run, fix, and run again
 
