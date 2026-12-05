@@ -40,7 +40,16 @@ reading has to reach. A **solver** is an agent attempting the task.
    the change and passes the clips the person accepted. No solver run starts, and no result is graded, while a
    clause of the instruction has nothing reading it. If no measure can be written for a new clause after a real
    attempt, the clause does not go into the instruction: tell the person plainly that the checks cannot catch that
-   fault, and record it. _(why: a sentence was reworded to rule out a kind of movement the person had rejected, the
+   fault, and record it.
+
+   **The same the other way round: whenever a check changes in what it asks, the instruction must already say
+   it.** Moving a pass mark, or fixing how a measure reads, within what the sentence says needs no change to the
+   instruction. But a new part, a new limit (an upper mark where the sentence only says "some"), or a new condition
+   is something the solver must be told: if the instruction does not say it, either the sentence goes in first
+   (the order of changes, part 7) or the check does not get it. After every change to a check, read its line in
+   `checks.md` beside its sentence and ask: could a result that does what the sentence says now fail this check?
+   If yes, one of the two is wrong. The two are kept matched in both directions at every step, not once.
+   _(why: a sentence was reworded to rule out a kind of movement the person had rejected, the
    one reading tried for it did not work and was dropped, and a new solver run was started anyway. The description
    then asked for something no check could see)_
 4. **A check reads the result, never how it was built.** Another good solution, built another way, passes.
