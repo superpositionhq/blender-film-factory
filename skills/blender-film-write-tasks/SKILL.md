@@ -39,7 +39,15 @@ reading has to reach. A **solver** is an agent attempting the task.
    short sentences that say one thing. Do not split or join sentences to make the lists line up. "Does the
    instruction already say this?" is asked of everything it says, clause by clause, never of whole sentences.
    The one limit: a single thing asked for is not spread over several checks so that it counts for more, and the
-   main thing a direction asked for is one +10 check (part 3). **Whenever the instruction changes, at any step,
+   main thing a direction asked for is one +10 check (part 3).
+   **What a check has to catch is the plainly bad.** Checks do not draw the edge of good (step 9). So a statement
+   is covered when a result that plainly does not do it fails. Words about how natural a thing looks ("smoothly",
+   "soft", "like a real flame") often cannot be taken further than that, because the person accepts results that
+   share no single measurable feature. Such words stay in the instruction: they are true of the reference, they
+   are the person's, they help a solver, and a statement nothing reads can never fail anyone. They stay on two
+   conditions: the plainly bad version of the same thing is caught by some check (say which, in `checks.md`), and
+   what is left unread is in `known_gaps.md` with the record step 5 asks for. Anything concrete (where, how
+   many, what colour, reaches or does not reach) always has a check of its own. **Whenever the instruction changes, at any step,
    the instruction and the checks are matched again before anything else runs**: each new or changed clause has a
    part of a check that reads it, with a measure tried as in step 5, and that measure fails the clip that prompted
    the change and passes the clips the person accepted. No solver run starts, and no result is graded, while a
