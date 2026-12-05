@@ -391,6 +391,7 @@ check changes, cut it down to the least it can say while every check still reads
    satisfy every sentence that is left. Close every finding as step 3 says.
 7. **Show the person once**, the short version beside the full one: "This is what the other AI will be given.
    Is it still what you want?" Their answer is the last word; put back anything they miss.
+   Skip this confirmation when repeating this step during the blind-build review in step 6.
 8. Keep each round in `instruction_check/shorter/round_<n>/` (the draft, the three readers' tables, what was
    put back and why).
 
@@ -590,6 +591,11 @@ reason no check covers:
   on it, add its check and its measure. Tell them in a line what was added. Do not ask whether it is a requirement;
 - the reference has the same thing they complained of: write it down; nothing scores it;
 - the remark cannot be read: ask them to finish it.
+
+During this review the person judges the clips. The session writes any amendments from the person's words
+and runs the usual reader and measurement reviews. If a visual choice remains open, show the relevant clip
+and ask what looks right there. Once it is settled, proceed to the next builds. Do not ask the person to
+edit or reconfirm the description or approve a builder's nudge.
 
 After this, changing the instruction is the fourth thing to try, not the first (part 7, the order of changes).
 
