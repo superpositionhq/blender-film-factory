@@ -27,6 +27,9 @@
   python tools/task-check.py harbor <task> --out <dir> [--answer scene|script|both] [--solution f.py] [--no-verify]
                                                              the proved task as Harbor tasks: one folder where the solver
                                                              saves the scene, one where it hands in a bpy script
+  python tools/task-check.py bundle <task> [--out <file.zip>] one zip to send: the Harbor folders, the whole task folder,
+                                                             the film's task files, and the conversation and actions
+                                                             of every session that worked on the task. No Docker
   python tools/task-check.py leftovers <task>                what start.blend stores that nothing in its scene uses
                                                              (a finished material or animation left in the file)
   python tools/task-check.py separate <task> [--width 320] [--fresh] [--shared]
@@ -63,7 +66,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import card, check, cover, harbor, leftovers, moved, regrade, separate, solve, spans, tasks
+from . import bundle, card, check, cover, harbor, leftovers, moved, regrade, separate, solve, spans, tasks
 
 
 def opt(args, name):
@@ -214,6 +217,8 @@ def main(argv=None):
     if cmd == 'harbor':
         return harbor.run(args[1], opt(args, '--out'), answer=opt(args, '--answer') or 'both', solution=opt(args, '--solution'),
                           verify='--no-verify' not in args)
+    if cmd == 'bundle':
+        return bundle.run(args[1], out=opt(args, '--out'))
     if cmd == 'regrade':
         return regrade.run(args[1], fresh='--fresh' in args)
     if cmd == 'leftovers':

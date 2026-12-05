@@ -18,6 +18,12 @@ python3 tools/task-check.py split <task> --out <dir> # the solver's half: the in
 python3 tools/task_check/probe_tests/run.py          # the checker's own test, on scenes it builds itself
 ```
 
+**The bundle.** `bundle <task>` writes `tasks/<slug>/<task name>.bundle.zip` with `harbor/` (both Harbor folders,
+made by `harbor`), `task/` (the task folder), `film/` (the film's task files), `session/<id>/` (the rows of the
+film's recording for every session that named the task folder, and that agent's transcript files where they are
+still on the machine) and `MANIFEST.json`. Rendered pictures and clips are left out except those under `ask/` and each scene's `card.png`; so are caches and earlier bundles. It needs Blender
+and no Docker. Exit code 2 when the Harbor folders could not be made or the solution script does not solve the task.
+
 **Saved readings.** `check`, `grade` and `regrade` keep each reading in `readings.json` beside the pictures, with a
 stamp made from the scene file (size and time), the query, the start's object names and the code that reads it
 (`tools/blender/task_probe.py`; for a measure of the task's own, its file, every file in a subfolder of `measures/`

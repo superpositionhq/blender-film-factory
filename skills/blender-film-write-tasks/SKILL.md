@@ -498,20 +498,33 @@ When the run of step 7 has finished:
 
 ### Step 12. Hand the task over
 
-Say to the person, in a few lines, what the task is and that it is finished on their side. Then make the bundle:
-everything that exists only on this machine and that nobody else could recreate.
+Say to the person, in a few lines, what the task is and that it is finished on their side. Then:
 
-- the task folder: `task.json`, `start.blend`, `reference.blend`, `measures/`, `checks.md`, `changes.md`,
-  `known_gaps.md` (what the checks do not catch; it goes with the task to whoever reviews or buys it),
-  `start_build/`, `check/`;
-- `instruction_check/` (sources, reader reports);
-- `examples/` with `examples.jsonl` and every judged `.blend` (clips can be rendered again; leave them out);
-- `ask/` (the questions and the person's answers);
-- `solver_runs/` (each run's prompt, record, answer, grade and `fairness.md`);
-- `tasks/<slug>/SPANS.md`, `spans_chosen.md`, `skipped.jsonl`, `scoring_cases.jsonl`.
+```
+T bundle <task>        # one zip: tasks/<slug>/<task name>.bundle.zip. Needs no Docker.
+```
 
-Zip it as `tasks/<slug>/<task name>.bundle.zip` and tell the person where it is and where to send it. In
-contractor mode the session stops here.
+The zip holds:
+
+- `harbor/`: the task as Harbor tasks, one folder where the solver saves the scene and one where it hands in a
+  script. They are written here, on the machine the task was made on, so what is later built and run is exactly
+  what this session proved. Building the images and running a solver in them is admin mode (part 6);
+- `task/`: the whole task folder, which is everything that does not fit the Harbor layout and that nobody else
+  could recreate: `checks.md`, `changes.md`, `known_gaps.md` (what the checks do not catch), `start_build/`,
+  `check/`, `instruction_check/` (sources, reader reports, findings), `examples/` with every judged scene, `ask/`
+  (the questions and the person's answers), `solver_runs/` (each run's prompt, record, answer, grade and
+  `fairness.md`), `measures_trial/`;
+- `film/`: `SPANS.md`, `spans_chosen.md`, `skipped.jsonl`, `scoring_cases.jsonl`;
+- `session/`: what the person and the agent said and what the agent did, for every session that worked on the
+  task, from the film's recording, with the agent's own transcript. Tell the person in one sentence that the
+  conversation of this session goes with the task.
+
+Rendered pictures and clips are left out, since they can be made again from the scenes; the ones the person was
+shown (`ask/`) are kept. Do not build the zip by hand, and do not
+leave anything out of it. If the command says the Harbor folders have a problem, fix the task; never send a
+bundle without them.
+
+Tell the person where the zip is and where to send it. In contractor mode the session stops here.
 
 ## 5. What may run at the same time
 
@@ -533,7 +546,8 @@ read changes after all, that run does not count: say so and run it again.
 
 Only in admin mode. It starts from a task that has been through step 11, here or from a bundle.
 
-1. **Export.** `T harbor <task> --out tasks/<slug>/harbor` writes two Harbor tasks from the same instruction and
+1. **Export.** Use the `harbor/` folders from the bundle as they are. Only when a check or the instruction was
+   changed here, export again: `T harbor <task> --out tasks/<slug>/harbor` writes two Harbor tasks from the same instruction and
    checks: `-scene` (the solver saves the scene) and `-script` (the solver hands in one bpy script, which the
    verifier runs twice on fresh copies of the start; it must run and give the same result both times). The script
    form's hidden solution is the film's own steps as one script; the command runs and grades it, and it must say
