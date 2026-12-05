@@ -101,6 +101,35 @@ address. Each answer is saved to `answers.json` the moment it is given. Three ki
 ladder, a choice between named options. Nothing on the page they do not need, nothing to copy back to the chat, and
 do not write a page of your own. One page at a time.
 
+**The person says whether it looks right. Whether it does what was asked is not theirs to work out.** The
+question on a clip is "Does this look right to you?", never "does this meet the description" or "for what you
+asked". Nobody can keep twenty statements in mind over a two-second clip, and what they answer is whether it
+looks right whatever the question says. Their yes means "this looks right to me". It does not mean the clip did
+everything the instruction says.
+
+**So every judged clip is also read against the instruction, by a fresh reader, in the background.** The reader
+gets the instruction and frames of the clip (and the clip, for movement), not the person's verdict, not the
+checks and not the reference. For every statement about the result, clause by clause, it writes **done**, **not
+done** or **cannot tell**, with what it saw. Save it as `examples/statements/<clip>.md` and in the clip's line of
+`examples.jsonl` as `"statements"`. The person never sees it. Then there are three views of each clip, and where
+they differ says what to change:
+
+| The person | The reader, statement by statement | The checks | It means | Do |
+|---|---|---|---|---|
+| looks right | all done | pass | nothing is wrong; built another way, it is the fairness evidence | nothing |
+| looks right | all done | one fails | the check is wrong: it reads how the reference was built, or is too strict | its pass mark, then its measure |
+| looks right | one not done | either | **that statement asks for more than the person needs** | loosen the words to what the clips they accept have in common, in their words, with one direct question; its check follows the words. Do not build a reading for the stronger wording |
+| looks wrong | all done | pass | the instruction is short of something, or it is taste | step 11, case D: the two tests, or a known gap |
+| looks wrong | one not done | pass | the check for that statement reads too little | its pass mark, then its measure, then a part added |
+| looks wrong | one not done | fails | nothing is wrong | nothing |
+| either | cannot tell | either | the statement cannot be seen in the shots given, or is too loosely worded to see | reword it to something a viewer can see, or ask |
+
+When the reader and the person seem to disagree about the same thing, the person's eye decides what looks right
+and the reader decides only what the words say. _(why: a person accepted two flames that fanned outward nearly
+straight. The instruction said the flames "have some curve". Their yes was taken to mean those flames met the
+instruction, so a reading for curve was built over an hour, and it failed the flames they had accepted. A reader
+ticking the statements off against those two clips would have written "curve: not done" at once)_
+
 **Whenever the person turns a clip down, ask what the film's version gets right on that point.** Always, not only
 when a check is hard to write. Give every clip that is not the film's own a `"compare"` (the film's own clip,
 labelled). When they say No and have said what looks wrong, the page shows the film's version beside the one
@@ -448,19 +477,13 @@ picked in `builds/nudges.md`.
 
 **From the builds to the page.** As each build lands, open a frame. Drop a build that failed or is unfinished.
 From the rest keep about five: the ones that differ most from the reference and from each other, to the eye.
-Render clips for those only and show them on one page with the reference among them, unmarked: "Would you accept
-this in the film, for what you asked?", and after a No what looks wrong and what the film's version gets right
+Render clips for those only and show them on one page with the reference among them, unmarked: "Does this look
+right to you?", and after a No what looks wrong and what the film's version gets right
 on that point (part 2).
 
-**By then the checks exist, so apply them to the same builds before the person answers**, and set the two
-side by side when they have:
-
-| The person | The checks | It means |
-|---|---|---|
-| accept | pass | another good solution built another way: the fairness evidence |
-| accept | fail | a check reads how the reference was built, or is too strict: fix it now, before any pass mark |
-| turn down, for something the instruction says | pass | a check reads too little: fix it now |
-| turn down, for something it says nowhere | either | the window below |
+**By then the checks exist, so apply them to the same builds before the person answers**, have a reader tick
+the statements off against each (part 2), and set the three views side by side when they have answered. The
+table in part 2 says what each difference means. Anything it turns up is fixed now, before any pass mark.
 
 - **One build the person accepts, besides the reference, is enough to go on.** If a second is accepted, set it
   aside untouched (`examples/kept_out.json`) and grade it once after step 10.
@@ -523,8 +546,17 @@ T check <task>         # the start must score 0, the reference must be solved
 T regrade <task>       # only where the task and the person disagree
 ```
 
-- **Enough:** the reading of the less good of the accepted solutions, less the noise between two renders.
-- **Too much:** between the last ladder step they marked right and the first they did not (`marks` in the answer).
+- **A pass mark is put at the edge of plainly bad, never at the edge of good.** What looks right is a wide
+  region with no line round it: results that differ a great deal are all accepted, and the reference is one
+  point in it, not its middle. A check's job is to say "this is not broken", which it can do. It cannot say
+  "this is as good as the film's". So set each mark as far from the accepted clips as the turned-down ones allow:
+  just short of the nearest clip the person turned down for that check, or, where they turned none down, well
+  clear of every accepted clip on the start's side. Do not set it midway through a thin gap, and do not move it
+  toward the reference because the reference reads well. A task is made hard by how much it asks for, not by
+  narrow marks.
+- **Enough:** between the start's reading and the least of the accepted clips, nearer the start, and beyond the
+  nearest clip turned down for too little where there is one.
+- **Too much:** just short of the first ladder step they did not mark right (`marks` in the answer), not midway.
 - **Zero:** `"zero"` in `expect` is the reading of the nearest clip they turned down for that check.
 - Every check passes every accepted clip and every rejected clip whose reasons do not name it, and fails every
   clip rejected for it. A check whose measure cannot do that is rewritten (and tried again as in step 5).
@@ -569,8 +601,9 @@ When the run of step 7 has finished:
 3. Grade it. For every check it failed, record the reading, the pass mark, what it actually made, and a class:
    **hard** (understood, did not manage it), **unclear** (did something the words allow), **wrong check** (does
    what the sentence says and the check says not), **broken** (the environment or the grader failed).
-4. Show the person its clip beside the film's own, unmarked: yes or no, a few words on what looks wrong, and after
-   a No what the film's version gets right there (part 2). That is all they are asked. They are never asked whether a reason of theirs belongs in the instruction.
+4. Show the person its clip beside the film's own, unmarked: "Does this look right to you?", a few words on what
+   looks wrong, and after a No what the film's version gets right there (part 2). That is all they are asked.
+   Meanwhile a fresh reader ticks the statements off against the clip (part 2). They are never asked whether a reason of theirs belongs in the instruction.
 5. **From the record**, change only this:
 
    | Finding | Change |
@@ -580,7 +613,9 @@ When the run of step 7 has finished:
    | unclear | the wording of that one sentence, to what the person meant; step 3 again in full; **and its check now reads the new words** (rule 3) before any new run |
    | broken | the environment or the grader |
 
-6. **From the person's verdict**, the run is one of four cases:
+6. **From the three views (part 2)**, the run is one of these cases. Where the person says it looks right and
+   the reader finds a statement not done, that statement is loosened as part 2 says; that is not one of the four
+   below and it comes first.
 
    | Case | What it means | Do |
    |---|---|---|

@@ -11,7 +11,7 @@ questions.json. Nothing has to be copied, pasted or submitted. The session reads
 questions.json:
   {"title": "...", "why": "one or two sentences: why you are being asked",
    "questions": [
-     {"id": "1", "kind": "yes_no", "ask": "Would you accept this in the film, for what you asked?",
+     {"id": "1", "kind": "yes_no", "ask": "Does this look right to you?",
       "clips": [{"file": "clips/a.mp4"}], "note": true},
      {"id": "2", "kind": "ladder", "ask": "A few flames get taller from left to right. Which of these look right?",
       "clips": [{"file": "clips/s0.mp4", "label": "1"}, {"file": "clips/s1.mp4", "label": "2"}, ...]},
