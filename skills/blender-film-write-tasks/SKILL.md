@@ -593,7 +593,7 @@ solutions the person accepts.
 _(why first: three clips cost the person a few minutes, and they decide whether the rest is worth building. A
 task with one acceptable solution is found here, before thirty examples are made round it)_
 
-**New reasons from the first clips: one window, then the instruction is frozen.** The first time a person sees
+**New reasons from the first clips: the cheapest moment to add to the instruction.** The first time a person sees
 other attempts at what they asked for, they name things they never said, because until then they had only seen
 their own result. This is the one moment the instruction may gain something from a verdict, and it comes before any
 pass mark exists, so it costs a sentence, a check in words and its measuring code, and nothing is redone.
@@ -873,7 +873,7 @@ early only when nothing that can still change is among its inputs**; otherwise i
 | the two fresh readers of a draft (against the start, against the reference) | that draft | together |
 | building the whole solutions of phase A | the instruction and the start scene | once the instruction's questions are answered, while the checks are written in words and their measuring code is written and tried |
 | rendering the altered copies that try the measuring code | the reference | while the rest of the code is written |
-| the isolated solver run (F1) | the instruction and the start scene | as soon as the instruction is frozen (after the window that follows the first clips), while phases B to D go on. Its answer is graded when it has finished, by the checks as they stand then |
+| the isolated solver run (F1) | the instruction and the start scene | as soon as the instruction is settled (after the window that follows the first clips), while phases B to D go on. Its answer is graded when it has finished, by the checks as they stand then |
 | the solver's image of the Harbor export | the instruction and the start scene | at the same point |
 | regrading the clips already judged after a check changed | the checks and the clips | while the next clips are built |
 
