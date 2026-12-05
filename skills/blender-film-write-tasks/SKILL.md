@@ -119,7 +119,11 @@ Their answer is saved as `"right"`, beside what they found wrong (`"note"`), and
   (step 11, case D, after both tests), or it can show that a sentence already there has a check reading too
   little (case B: the check gets a part). The order of changes decides which.
 - Take it as they said it. Do not ask them to be more exact about a shape or an amount: "curves outward and then
-  up" is what a viewer sees; an angle or a length is a recipe for the film's own version.
+  up" is what a viewer sees; an angle or a length is a recipe for the film's own version. This is about what the
+  person is asked, not about what you measure: their loose word still gets a reading, built from what the film's
+  version does (step 5). And it does not stop the one question step 3 requires when a reading of their words
+  gives a picture they have already turned down: ask that with the two pictures, never as a request for a
+  number.
 _(why: a person turned down a result for looking like "two distinct shapes" and could not say more. Every question
 they had been asked was about a fault. Faults are without end; what the film's flame did right was one thing)_
 
@@ -328,8 +332,14 @@ No pass mark yet.
 clip can be measured. When the first reading does not work, do not stop and do not fall back on the clips the
 person happens to have judged. Make the test material the property needs, and iterate:
 
-1. **Say the property as a difference a viewer sees.** "The tip moves sideways while the flame's length stays the
-   same" against "the length changes while the tip stays over the same place".
+1. **Say the property as a difference a viewer sees, from the two clips in hand.** "The tip moves sideways while
+   the flame's length stays the same" against "the length changes while the tip stays over the same place". Do
+   not start from the dictionary meaning of the person's word ("curve" as distance from a straight line). Start
+   from what the reference does and what the turned-down result does, in numbers you already have: put the
+   readings of the checks nearest to it side by side for both, along the whole subject (the angle at every
+   height, the width at every height), and say the difference in those terms ("the angle rises steadily from the
+   holes to the kettle" against "it jumps to straight up and then to flat"). The first reading to try is usually
+   a new figure taken from data another check already reads.
 2. **Build test clips made for it.** Take each accepted solution and make versions with the fault put in on
    purpose, at several strengths, and versions without it: the same scene with only that one thing changed. Do it
    on every accepted solution, however differently they are built. These clips are yours; the person is not asked
@@ -372,6 +382,24 @@ after a number of tries. It changes course in two cases:
 3. Ask each clip three times. A clip that gets different answers fails the trial.
 4. Only for +7 and +3 checks, and all such questions together carry at most a fifth of the task's weight (step 4).
 5. Say in `changes.md` that the check is answered by a model and what was tried before it.
+
+**Giving up is the last step and has a record.** Something the person asked for leaves the instruction, or is
+written as a known gap, only when `measures_trial/<name>/NOTES.md` shows all of this:
+
+- the property said as in point 1, with the reference's and the turned-down result's figures side by side;
+- five different kinds of reading, each with its test clips, its figures and why it failed, or a reading that
+  worked on the test clips and disagreed with the person, with the question put to them and their answer;
+- the question to a model about the picture, with its trial.
+
+One failed reading is one failed reading. It is never a reason to take words out. **Taking a statement out is not
+a way to make the instruction and the checks match** (rule 3): when a reader says nothing reads a clause, the
+answer is the loop, and the next run waits for it. A step that would remove the person's words, or write a known
+gap, without that record is not done: go back into the loop. Then, with the record, show the person the ladder
+and say plainly that nothing checks this property; they decide.
+_(why: a person said the film's flames "have some curve to them". One reading was tried, how far the edge bows
+from a straight line; it failed; the words were taken out of the instruction and written down as a gap. The
+session's own reader had already measured the film's flame rising from 25 degrees at the holes to 60 under the
+kettle, and the check next to it already read the angle at every height)_
 
 If the model fails that trial too, show the person the ladder and say plainly that nothing checks this property.
 `cannot_measure` (part 7) is written only with the person, after they have seen what was tried, and it means the
@@ -586,8 +614,9 @@ When the run of step 7 has finished:
      OK?" Never ask where a "do not" applies.
    - Then step 3 again in full on the wording that results, the step 4 match and the fairness read (step 10),
      before anything is proved, regraded or run
-   (level 4 of the order of changes; step 3 again in full). Either no: it is a **known gap**. Write one line in
-   `<task>/known_gaps.md` (what they said, on which clip, which test failed and what was tried) and tell the
+   (level 4 of the order of changes; step 3 again in full). Either no: it is a **known gap**, and test 2 is a "no" only with the record step 5 asks for before
+   giving up (five kinds of reading and the model's trial), never after one try. Write one line in
+   `<task>/known_gaps.md` (what they said, on which clip, which test failed, and where the record is) and tell the
    person in one sentence: "I could not find a way to check for wide tips, so the exercise will not catch that."
 
    Never change a weight or tighten a mark because the solver did well. After a change to a check, run
