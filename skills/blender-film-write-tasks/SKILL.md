@@ -38,9 +38,9 @@ reading has to reach. A **solver** is an agent attempting the task.
    the instruction and the checks are matched again before anything else runs**: each new or changed clause has a
    part of a check that reads it, with a measure tried as in step 5, and that measure fails the clip that prompted
    the change and passes the clips the person accepted. No solver run starts, and no result is graded, while a
-   clause of the instruction has nothing reading it. If no measure can be written for a new clause after a real
-   attempt, the clause does not go into the instruction: tell the person plainly that the checks cannot catch that
-   fault, and record it.
+   clause of the instruction has nothing reading it. When a clause has no measure yet, run the loop of step 5
+   ("Building a measure is a loop") until it has one. A clause is given up as unmeasurable only with the person,
+   after they have seen what was tried.
 
    **The same the other way round: whenever a check changes in what it asks, the instruction must already say
    it.** Moving a pass mark, or fixing how a measure reads, within what the sentence says needs no change to the
@@ -241,8 +241,38 @@ A good measure:
    of the reference with its subject changed by hand the number moves; with something else changed it does not.
    Keep the trial in `measures_trial/`.
 
-No pass mark yet. A check no code can read after a real attempt is recorded as `cannot_measure` (part 7); its
-sentence stays in the instruction, unscored.
+No pass mark yet.
+
+**Building a measure is a loop, and the session runs it without the person.** Any property a viewer can see in a
+clip can be measured. When the first reading does not work, do not stop and do not fall back on the clips the
+person happens to have judged. Make the test material the property needs, and iterate:
+
+1. **Say the property as a difference a viewer sees.** "The tip moves sideways while the flame's length stays the
+   same" against "the length changes while the tip stays over the same place".
+2. **Build test clips made for it.** Take each accepted solution and make versions with the fault put in on
+   purpose, at several strengths, and versions without it: the same scene with only that one thing changed. Do it
+   on every accepted solution, however differently they are built. These clips are yours; the person is not asked
+   about them.
+3. **Look at them.** Open frames from each test clip yourself, side by side and in sequence, and confirm the fault
+   is plain in the ones meant to have it and absent in the others. A test clip that does not show the fault to
+   the eye is rebuilt.
+4. **Write a reading, run it on all of them, and look at where it is wrong.** For each clip it puts on the wrong
+   side, open the frames again and find what the number is really responding to. Change the reading, not the
+   clips. Use whatever picture analysis the job needs with what Blender ships (numpy): how each part of the picture
+   moves between frames and in which direction, how a shape's outline changes, the path a bright tip takes, how
+   often a change reverses, measured per part and not for the whole frame.
+5. **Repeat from 4** until one reading puts every with-fault clip on one side and every without-fault clip on the
+   other, on every accepted solution, and still passes rule 7. Then run it on the results the person turned down
+   for that fault: they must fall on the fault's side.
+6. **Only then show the person**, as one ladder on the page, to confirm the reading draws the line where their eye
+   does.
+
+Keep every attempt, its test clips and where it failed in `measures_trial/<check>/`. There is no number of tries
+after which this loop gives up. `cannot_measure` (part 7) is written only with the person, after they have seen
+what was tried, and it means the sentence comes out of the instruction. _(why: a session tried four readings of a
+swaying flame against the handful of clips the person had judged, found none separated them, and took the sentence
+out. It had never built a flame that swayed on purpose and one that did not, so it had nothing clean to test
+against, and the fault it could not measure was the one the person had just rejected a result for)_
 
 ### Step 6. The first clips: whole solutions built another way
 
