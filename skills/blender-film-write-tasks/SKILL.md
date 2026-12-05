@@ -254,7 +254,14 @@ def measure(q, tools):
 A good measure:
 
 1. reads one check;
-2. reads what a viewer sees or what is really in the scene, never object counts, names, modifiers or keyframes;
+2. **reads what the film's camera sees**, in the shots the instruction covers, for every check about how the
+   result looks: shape, size, colour, movement, how many, where. Something hidden behind another object in every
+   shot counts neither for nor against. A measure may hide an object to find its subject (the kettle, to locate
+   the flames), and then scores only the pixels the camera shows with everything back in place. The scene itself
+   is read for two things only: that the thing is really there in three dimensions and is not a flat picture
+   facing the camera (step 4), and that what had to stay is unchanged. Never object counts, names, modifiers or
+   keyframes. _(why: a check for a few flames standing too tall read the flame with the kettle taken away, counted
+   flames the camera never shows, and scored clips as very different that looked the same to the person)_
 3. finds its subject without the solver's names: by a name the start has, by place, by being new, by the pixels;
 4. returns numbers a person can picture, and contains no pass mark;
 5. gives the same number every time on any machine: fixed frames, render size and samples, no randomness, no GPU;
@@ -538,6 +545,15 @@ Three things still apply at every level:
   then its check;
 - **never to lower a score**: a change is made because the person and the task disagree, never because a solver
   did well.
+
+**How scores are added up is not on this list.** No session changes a weight, the 0.9 line, the part credit or
+any other part of part 3 for a task, and none writes a check or moves a mark to get the same effect. When a
+result the person turned down is solved although every check agrees with them (the check for their reason fails,
+and the points lost are too few to matter), nothing in the task is wrong. Write one line in
+`tasks/<slug>/scoring_cases.jsonl`: `{"task", "clip", "the person said", "checks failed", "weights", "score"}`.
+Tell the person in one sentence and go on. The cases from several tasks are read together by whoever keeps the
+scoring, and the scoring changes for every task at once or not at all. _(why: changing the sums until one
+turned-down clip falls under the line fits the scoring to that clip, and makes two tasks score differently)_
 
 Prefer the higher levels strongly once pass marks exist, and say to the person in a line what was changed and what
 it cost. _(why an order and not a ban: a rule that the instruction could never change after the first clips left a
