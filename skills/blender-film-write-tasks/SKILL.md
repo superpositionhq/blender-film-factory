@@ -96,6 +96,18 @@ address. Each answer is saved to `answers.json` the moment it is given. Three ki
 ladder, a choice between named options. Nothing on the page they do not need, nothing to copy back to the chat, and
 do not write a page of your own. One page at a time.
 
+**No answer is worked out from where the person clicked.** Every clip that needs an answer has its own buttons,
+and each button's text says what pressing it means for that clip ("Looks right", "Doesn't look right"). Never ask
+the person to click "the first one that..." or "the last one that...": a click on clip 1 can mean "this is the
+last good one" to them and "this is the first bad one" to the page. After each answer the page says in words what
+it recorded ("1 and 2 look right; 3 and 4 don't look right"), so a wrong reading is seen at once. A ladder works
+this way: the person answers each step for itself. In the question, say what changes along the row and in which
+direction ("A few flames get taller from left to right. Which of these look right?"), and with `"right"` and
+`"wrong"` give the buttons the property's own words where they are plainer ("Fine", "Too tall"). When the answers
+do not run in order (a "right" after a "doesn't"), the steps do not get steadily worse to their eye: the ladder
+or the reading behind it is wrong, and no pass mark is set from it. _(why: a person asked to "click the first
+clip that no longer looks right" could not tell whether clicking clip 1 accepted it or rejected it)_
+
 ## 3. How a task is scored (fixed; never decided in the session)
 
 - Each check has a weight from this table:
@@ -376,7 +388,8 @@ where too much could look wrong: faster until frantic, more of a second colour u
 three steps from one accepted solution, plus a handful of the faults a different method brings. Build nothing for
 "too little" (the start is that side) and nothing that only puts back a fault the person already named.
 
-Show them as ladders, one per quality, starting with the accepted solution: "Where does this stop looking right?"
+Show them as ladders, one per quality, starting with the accepted solution; the person answers each step for
+itself (part 2).
 Expect a handful. An unanswered ladder leaves that check without an upper mark and blocks nothing.
 
 ### Step 9. Set the pass marks and prove the task
@@ -388,7 +401,7 @@ T regrade <task>       # only where the task and the person disagree
 ```
 
 - **Enough:** the reading of the less good of the accepted solutions, less the noise between two renders.
-- **Too much:** between the last ladder step they accepted and the first they did not.
+- **Too much:** between the last ladder step they marked right and the first they did not (`marks` in the answer).
 - **Zero:** `"zero"` in `expect` is the reading of the nearest clip they turned down for that check.
 - Every check passes every accepted clip and every rejected clip whose reasons do not name it, and fails every
   clip rejected for it. A check whose measure cannot do that is rewritten (and tried again as in step 5).

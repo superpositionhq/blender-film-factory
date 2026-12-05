@@ -13,20 +13,25 @@ questions.json:
    "questions": [
      {"id": "1", "kind": "yes_no", "ask": "Would you accept this in the film, for what you asked?",
       "clips": [{"file": "clips/a.mp4"}], "note": true},
-     {"id": "2", "kind": "ladder", "ask": "Where does this stop looking right?",
+     {"id": "2", "kind": "ladder", "ask": "A few flames get taller from left to right. Which of these look right?",
       "clips": [{"file": "clips/s0.mp4", "label": "1"}, {"file": "clips/s1.mp4", "label": "2"}, ...]},
      {"id": "3", "kind": "choice", "ask": "...", "options": ["only the right one", "both"], "assume": "both",
       "clips": [...]}]}
 
   yes_no   Yes / No, and with "note": true one short line for why
-  ladder   the clips play side by side in order; the person clicks the first one that no longer looks right, or
-           "All of these look right"
+  ladder   the clips play side by side in order, each with its own two buttons, "Looks right" and "Doesn't look
+           right". The person answers each clip for itself, so no click has to be read as "this one and the ones
+           after it". Under the row the page says in words what it has recorded. "They all look right" answers the
+           whole row at once. "right" and "wrong" in the question replace the two button texts
+           (for example "right": "Fine", "wrong": "Too tall").
   choice   one of the options; "assume" is the answer the session will take if the person leaves it
 
 Clip paths are relative to questions.json. Pictures (.png, .jpg) work in place of clips.
 
-answers.json: {"<id>": {"answer": ..., "note": "...", "at": "<time>"}, ...}; a ladder's answer is the 1-based place
-of the first clip that no longer looks right, or 0 for "all look right".
+answers.json: {"<id>": {"answer": ..., "note": "...", "at": "<time>"}, ...}. A ladder also has "marks", one per clip
+in order ("yes", "no" or null while unanswered). Its "answer" stays null until every clip is marked; then it is the
+1-based place of the first clip marked "no", or 0 when all are "yes". Read "marks" too: a "yes" after a "no" means
+the steps do not get steadily worse to the person's eye, and the ladder or the reading behind it is wrong.
 """
 import json
 import mimetypes
@@ -38,8 +43,8 @@ from pathlib import Path
 PAGE = r'''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITLE__</title>
 <style>
-:root{--bg:#fbfaf7;--fg:#1c1b19;--mute:#6b675f;--line:#dcd8cf;--pick:#1f5fbf;--ok:#2e7d4f;--card:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#171614;--fg:#eceae4;--mute:#a09b90;--line:#35322c;--pick:#7fb0ff;--ok:#6fc18f;--card:#1f1e1b}}
+:root{--bg:#fbfaf7;--fg:#1c1b19;--mute:#6b675f;--line:#dcd8cf;--pick:#1f5fbf;--ok:#2e7d4f;--bad:#b3402e;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#171614;--fg:#eceae4;--mute:#a09b90;--line:#35322c;--pick:#7fb0ff;--ok:#6fc18f;--bad:#e2806c;--card:#1f1e1b}}
 body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px max(16px,env(safe-area-inset-right)) 80px max(16px,env(safe-area-inset-left))}
 main{max-width:1100px;margin:0 auto}h1{font-size:22px;margin:0 0 6px}.why{color:var(--mute);margin:0 0 28px;max-width:70ch}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:0 0 20px}
@@ -47,7 +52,8 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}.row{display:flex;flex-wrap:wr
 .clip{flex:1 1 240px;min-width:0;max-width:560px;border:2px solid transparent;border-radius:8px;padding:4px}
 .clip video,.clip img{width:100%;display:block;border-radius:5px;background:#000}
 .clip .lab{font-size:13px;color:var(--mute);padding:4px 2px 0}
-.ladder .clip{cursor:pointer}.clip.first{border-color:var(--pick)}.clip.out{opacity:.45}
+.clip.yes{border-color:var(--ok)}.clip.no{border-color:var(--bad)}.clip .btns{margin-top:6px}.clip button{flex:1 1 auto;padding:6px 10px;font-size:14px}
+button.on.yes{background:var(--ok);border-color:var(--ok)}button.on.no{background:var(--bad);border-color:var(--bad)}.said{margin-top:12px;font-weight:600}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 button{font:inherit;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
 button.on{background:var(--pick);border-color:var(--pick);color:#fff}
@@ -60,15 +66,27 @@ const Q=__QUESTIONS__;let A=__ANSWERS__;
 document.getElementById('why').textContent=Q.why||'';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function media(c){const u='/file/'+encodeURI(c.file);return /\.(png|jpe?g)$/i.test(c.file)?`<img src="${u}" alt="">`:`<video src="${u}" autoplay loop muted playsinline></video>`}
-async function save(id,answer,note){A[id]={answer,note:note??(A[id]||{}).note??''};draw();
-  try{const r=await fetch('/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,answer,note:A[id].note})});A[id].ok=r.ok}catch(e){A[id].ok=false}draw()}
+async function save(id,answer,note,marks){A[id]={answer,note:note??(A[id]||{}).note??''};if(marks)A[id].marks=marks;draw();
+  try{const r=await fetch('/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,answer,note:A[id].note,marks:marks||null})});A[id].ok=r.ok}catch(e){A[id].ok=false}draw()}
+const byId=id=>Q.questions.find(q=>q.id===id);
+function marksOf(q){const a=A[q.id]||{},n=(q.clips||[]).length;if(Array.isArray(a.marks)&&a.marks.length===n)return a.marks.slice();
+  if(typeof a.answer==='number')return Array.from({length:n},(_,i)=>a.answer===0||i+1<a.answer?'yes':'no');return Array(n).fill(null)}
+function ladderAnswer(m){if(m.some(x=>!x))return null;const i=m.indexOf('no');return i<0?0:i+1}
+function mark(id,i,v){const m=marksOf(byId(id));m[i]=v;save(id,ladderAnswer(m),undefined,m)}
+function markAll(id){const m=marksOf(byId(id)).map(()=>'yes');save(id,0,undefined,m)}
+function list(xs){return xs.length<2?xs.join(''):xs.slice(0,-1).join(', ')+' and '+xs[xs.length-1]}
+function said(q,m){const lab=i=>String((q.clips[i]||{}).label||i+1),y=[],n=[],u=[];m.forEach((x,i)=>(x==='yes'?y:x==='no'?n:u).push(lab(i)));
+  if(!y.length&&!n.length)return 'Nothing recorded yet. Answer under each clip.';
+  let t='Recorded: '+[y.length?list(y)+(y.length>1?' look':' looks')+' right':'',n.length?list(n)+(n.length>1?" don't":" doesn't")+' look right':''].filter(Boolean).join('; ')+'.';
+  if(u.length)t+=' Still to answer: '+list(u)+'.';return t}
 function draw(){const box=document.getElementById('qs');const keep=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.note:null;
   box.innerHTML=Q.questions.map((q,n)=>{const a=A[q.id];let h=`<section><h2>${n+1}. ${esc(q.ask)}</h2>`;
     const clips=(q.clips||[]);
-    if(q.kind==='ladder'){h+=`<div class="row ladder">`+clips.map((c,i)=>{const cls=a&&a.answer>0?(i+1===a.answer?'clip first':(i+1>a.answer?'clip out':'clip')):'clip';
-        return `<div class="${cls}" onclick="save('${q.id}',${i+1})">${media(c)}<div class="lab">${esc(c.label||i+1)}</div></div>`}).join('')+`</div>
-      <div class="hint">Click the first one that no longer looks right.</div>
-      <div class="btns"><button class="${a&&a.answer===0?'on':''}" onclick="save('${q.id}',0)">All of these look right</button></div>`}
+    if(q.kind==='ladder'){const m=marksOf(q),R=q.right||'Looks right',W=q.wrong||"Doesn't look right";
+      h+=`<div class="row ladder">`+clips.map((c,i)=>`<div class="clip ${m[i]||''}">${media(c)}<div class="lab">${esc(c.label||i+1)}</div>
+        <div class="btns"><button class="${m[i]==='yes'?'on yes':''}" onclick="mark('${q.id}',${i},'yes')">${esc(R)}</button><button class="${m[i]==='no'?'on no':''}" onclick="mark('${q.id}',${i},'no')">${esc(W)}</button></div></div>`).join('')+`</div>
+      <div class="btns"><button onclick="markAll('${q.id}')">They all look right</button></div>
+      <div class="said">${esc(said(q,m))}</div>`}
     else{h+=`<div class="row">`+clips.map((c,i)=>`<div class="clip">${media(c)}${c.label?`<div class="lab">${esc(c.label)}</div>`:''}</div>`).join('')+`</div><div class="btns">`;
       const opts=q.kind==='yes_no'?['Yes','No']:(q.options||[]);
       h+=opts.map(o=>`<button class="${a&&a.answer===o?'on':''}" onclick="save('${q.id}',${JSON.stringify(o).replace(/"/g,'&quot;')})">${esc(o)}</button>`).join('')+`</div>`;
@@ -131,6 +149,8 @@ def main():
             a = answers()
             a[body['id']] = dict(answer=body.get('answer'), note=str(body.get('note') or '')[:500],
                                  at=time.strftime('%Y-%m-%dT%H:%M:%S'))
+            if isinstance(body.get('marks'), list):
+                a[body['id']]['marks'] = [m if m in ('yes', 'no') else None for m in body['marks']][:64]
             out.write_text(json.dumps(a, indent=1, ensure_ascii=False), encoding='utf-8')
             self.send(200, b'ok')
             if once and all(a.get(i, {}).get('answer') is not None for i in ids):
