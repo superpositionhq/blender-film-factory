@@ -33,7 +33,16 @@ reading has to reach. A **solver** is an agent attempting the task.
    never asks for more than the reference shows.
 2. **The instruction says what the person said, in their words, and nothing else.** The session adds no outcome,
    no quality word, no quantity and no scope. It never describes the reference to make a loose word exact.
-3. **One sentence of the instruction is one check.** A check scores only what its sentence says.
+3. **One sentence of the instruction is one check, and every sentence has one, at all times.** A check scores only
+   what its sentence says, and reads everything its sentence says. **Whenever the instruction changes, at any step,
+   the instruction and the checks are matched again before anything else runs**: each new or changed clause has a
+   part of a check that reads it, with a measure tried as in step 5, and that measure fails the clip that prompted
+   the change and passes the clips the person accepted. No solver run starts, and no result is graded, while a
+   clause of the instruction has nothing reading it. If no measure can be written for a new clause after a real
+   attempt, the clause does not go into the instruction: tell the person plainly that the checks cannot catch that
+   fault, and record it. _(why: a sentence was reworded to rule out a kind of movement the person had rejected, the
+   one reading tried for it did not work and was dropped, and a new solver run was started anyway. The description
+   then asked for something no check could see)_
 4. **A check reads the result, never how it was built.** Another good solution, built another way, passes.
 5. **The person reacts; the session analyses.** The person is asked direct questions about things they can see.
    They are never asked to approve a document, weigh checks, or say whether a reason of theirs is a requirement.
@@ -321,7 +330,7 @@ When the run of step 7 has finished:
    |---|---|
    | hard | nothing |
    | wrong check | its measure or its pass mark; if no code can read the sentence fairly, take the check out (`cannot_measure`) |
-   | unclear | the wording of that one sentence, to what the person meant; no new sentence; a fresh reader |
+   | unclear | the wording of that one sentence, to what the person meant; a fresh reader; **and its check now reads the new words** (rule 3) before any new run |
    | broken | the environment or the grader |
    | they reject it for something a sentence says and no check reads | a part added to that sentence's check |
    | it passes everything and they reject it for a reason a check covers | that check's measure |
@@ -329,7 +338,8 @@ When the run of step 7 has finished:
 
    Never add a check for something the instruction does not say, change a weight, or tighten a mark because the
    solver did well. After a change to a check, regrade every judged clip: no verdict of the person may flip.
-6. **After any change, run `T solve` again with a new agent, and repeat from 1.** Stop when a run brings nothing
+6. **After any change, and once the instruction and the checks match again (rule 3), run `T solve` again with a
+   new agent, and repeat from 1.** Stop when a run brings nothing
    to change. Keep every run.
 
 ### Step 12. Hand the task over
