@@ -183,23 +183,32 @@ clip that no longer looks right" could not tell whether clicking clip 1 accepted
 
 ## 3. How a task is scored (fixed; never decided in the session)
 
-- Each check has a weight from this table:
+- Each check has a weight. It says how much the thing the check reads matters to the person:
 
-  | weight | the check is |
+  | weight | the thing the check reads |
   |---|---|
-  | +10 | the main thing one of the person's directions asked for: the one change without which nobody would say that direction had been done. One per direction |
-  | +7 | anything else the person said in so many words about the main subject |
-  | +3 | a qualifier on something already checked (how tight, what angle, how even), or anything on a secondary object |
+  | +10 | the person would turn a result down for this alone |
+  | +7 | it counts against a result, but they would not turn one down for this alone |
+  | +3 | a small thing: a qualifier on something already checked (how tight, what angle, how even), or anything on a secondary object |
   | -7 | something the instruction said to keep was changed |
   | -3 | a lesser fault the fix tends to bring with it |
 
+- **Weights are provisional until the task is handed over.** When the checks are first written (step 4) give
+  +10 to the main thing each of the person's directions asked for, +7 to anything else they said in so many
+  words about the main subject, +3 to qualifiers and secondary objects. That is enough to prove the task and
+  score the early runs: with a dozen checks, a weight moves a score very little. Do not patch them check by
+  check as the task changes.
+- **They are settled once, in step 12**, from the clips the person judged and one page where they say how much
+  each thing matters, and they are frozen with the task. A weight is never changed because of a score.
 - Score = (weight earned, less the weight of any error) / all the positive weight, from 0 to 1.
 - Every check earns all of its weight or none. There is no part credit: with many checks, a result that is
   nearly right already scores nearly full.
 - Solved: score 0.9 or more, every +10 check passes, no error of -7.
 - A check with several readings has `parts`: it passes when every part passes, and earns nothing until then.
 
-The checker does all of this. The person is never asked about any of it.
+The checker does the sums. The person is never shown a weight, a score, a pass mark or the word "check", and is
+never asked about any of them. They are asked one thing, in step 12 and in their own terms: how much each thing
+in the instruction matters.
 
 ## 4. The steps
 
@@ -311,7 +320,7 @@ and reported that the sentence had passed)_
 
 `<task>/checks.md`, from the instruction alone: a check for each thing asked for under "what is wanted", clause by
 clause, and one per keep line. For each: what a reviewer looks at and in which shot; what passes and what fails,
-in words, with no number; the words of the instruction it reads; its weight and row from part 3.
+in words, with no number; the words of the instruction it reads; its provisional weight (part 3).
 
 - Things that are one want seen from several sides (it leaves sideways, it curves, it does not go straight up)
   are parts of one check. Things that are different wants are different checks, whether or not they share a
@@ -705,7 +714,36 @@ When the run of step 7 has finished:
 
 ### Step 12. Hand the task over
 
-Say to the person, in a few lines, what the task is and that it is finished on their side. Then:
+**First settle how much each thing matters.** This is the last question the person is asked, and it is asked
+when the instruction and the checks will not change again.
+
+1. *Gather what their verdicts already show.* For each thing the instruction describes, go through every clip and
+   solver result they turned down: was this the only thing they named, or the only check not met (they turned a
+   result down for this alone)? Was it one of several? Or did nothing they saw ever have it wrong?
+2. *Propose an answer for each.* Turned down for it alone: "I would turn a result down for this alone". Named only
+   among other things: "It counts against a result, but not enough alone". A qualifier or a secondary object:
+   "A small thing". Where nothing they saw had it wrong there is no evidence, so propose from how they spoke of
+   it (the provisional weight) and say that nothing tested it.
+3. *Ask on one page* (`ask-page`, one `choice` question per thing, the proposal as `assume`). Each question is
+   the thing in the instruction's own words, the three answers above word for word, and under it the reason for
+   the proposal in a line, with the clip beside it where there is one: "You turned this one down, and this was
+   the only thing you named", or "No clip you saw had this wrong". They change any they disagree with and leave
+   the rest. **Nothing on the page says weight, points, score, check, +10, 7 or 3**, and the session never
+   explains the answers in those terms.
+4. *Write the weights from the answers*: the three answers are +10, +7 and +3, and a check takes the answer given
+   for the thing it reads. Errors keep -7 and -3 from the table. The checker needs at least two things of the
+   first kind and the errors to weigh less than half of the rest (`T validate`). If only one thing was put in
+   the first kind, ask which other thing they would most mind being wrong; never pick it for them.
+5. *Record and prove.* `weights.md`: each check, the answer, and the clip or words behind it. Then `T check` and
+   `T regrade`. From here the instruction, the checks and the weights are frozen. A change to any of them means
+   this step again, and every run that was to count is made again; scores from before are not mixed with scores
+   from after.
+
+_(why: weights were first given from the notes made during the film, days before the instruction took its final
+form. Ten of its fourteen lines came later, from answers and verdicts, and could never carry the top weight; the
+thing the person had turned down five results for carried less than one they had only mentioned)_
+
+Then say to the person, in a few lines, what the task is and that it is finished on their side. Then:
 
 ```
 T bundle <task>        # one zip: tasks/<slug>/<task name>.bundle.zip. Needs no Docker.
@@ -815,8 +853,8 @@ Three things still apply at every level:
 - **never to lower a score**: a change is made because the person and the task disagree, never because a solver
   did well.
 
-**How scores are added up is not on this list.** No session changes a weight, the 0.9 line or
-any other part of part 3 for a task, and none writes a check or moves a mark to get the same effect. When a
+**How scores are added up is not on this list.** No session changes the 0.9 line or any other part of part 3
+for a task, weights are set only by the person's answers in step 12, and none writes a check or moves a mark to get the same effect. When a
 result the person turned down is solved although every check agrees with them (the check for their reason fails,
 and the points lost are too few to matter), nothing in the task is wrong. Write one line in
 `tasks/<slug>/scoring_cases.jsonl`: `{"task", "clip", "the person said", "checks failed", "weights", "score"}`.
