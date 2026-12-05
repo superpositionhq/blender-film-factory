@@ -726,9 +726,16 @@ when the instruction and the checks will not change again.
    it (the provisional weight) and say that nothing tested it.
 3. *Ask on one page* (`ask-page`, one `choice` question per thing, the proposal as `assume`). Each question is
    the thing in the instruction's own words, the three answers above word for word, and under it the reason for
-   the proposal in a line, with the clip beside it where there is one: "You turned this one down, and this was
-   the only thing you named", or "No clip you saw had this wrong". They change any they disagree with and leave
-   the rest. **Nothing on the page says weight, points, score, check, +10, 7 or 3**, and the session never
+   the proposal in a line: "You turned a result down, and this was the only thing you named", or "No clip you
+   saw had this wrong". They change any they disagree with and leave the rest.
+   **The clip beside a question is what the person answers about, so it must be a near miss.** Show the mildest
+   result they turned down for that thing: the first step of its ladder that they marked wrong, or the result
+   whose reading lies nearest the pass mark. Say so under it ("the mildest one you turned down for this").
+   Never show a step from further along a ladder or a clip built to make the fault plain: beside that, the
+   answer to "would you turn a result down for this alone" is always yes, and every thing ends up mattering
+   most. Where there is no near miss, show no clip and let them answer from the words.
+   _(why: the page showed, for each thing, a clip made to push that one thing far. The person put seven of
+   thirteen things in the top group and said afterwards that the clips were why)_ **Nothing on the page says weight, points, score, check, +10, 7 or 3**, and the session never
    explains the answers in those terms.
 4. *Write the weights from the answers*: the three answers are +10, +7 and +3, and a check takes the answer given
    for the thing it reads. Errors keep -7 and -3 from the table. The checker needs at least two things of the
