@@ -33,21 +33,26 @@ reading has to reach. A **solver** is an agent attempting the task.
    never asks for more than the reference shows.
 2. **The instruction says what the person said, in their words, and nothing else.** The session adds no outcome,
    no quality word, no quantity and no scope. It never describes the reference to make a loose word exact.
-3. **Everything the instruction asks for is read by a check, and no check reads anything the instruction does not
-   ask for, at all times.** That is the whole rule. It does not matter how the words are cut up: one sentence can
-   say three things in three clauses, each read by its own check or by a part of one, and one check can read two
-   short sentences that say one thing. Do not split or join sentences to make the lists line up. "Does the
-   instruction already say this?" is asked of everything it says, clause by clause, never of whole sentences.
+3. **Every thing the instruction describes is read by a check, and no check reads anything the instruction does
+   not describe, at all times.** That is the whole rule. The unit is the thing described, not the sentence and
+   not the word. "Each flame fans outward and upward smoothly, as one soft shape" describes one thing, how the
+   flames run from the burner to the kettle, and it needs one check that reads that. It does not need a check
+   for "smoothly" and another for "soft": those words say how the thing looks when it is right, and they are
+   covered when a result that plainly does not do the thing fails. A reader who reports "nothing reads the word
+   X" has found nothing, unless X is a thing of its own. It becomes a thing of its own when the person turns a
+   result down for it; then it gets its reading (step 5).
+   One sentence can describe three things, each read by its own check or by a part of one, and one check can
+   read two short sentences that describe one thing. Do not split or join sentences to make the lists line up.
+   "Does the instruction already say this?" is asked of the things it describes, never of whole sentences.
    The one limit: a single thing asked for is not spread over several checks so that it counts for more, and the
    main thing a direction asked for is one +10 check (part 3).
-   **What a check has to catch is the plainly bad.** Checks do not draw the edge of good (step 9). So a statement
-   is covered when a result that plainly does not do it fails. Words about how natural a thing looks ("smoothly",
-   "soft", "like a real flame") often cannot be taken further than that, because the person accepts results that
-   share no single measurable feature. Such words stay in the instruction: they are true of the reference, they
-   are the person's, they help a solver, and a statement nothing reads can never fail anyone. They stay on two
-   conditions: the plainly bad version of the same thing is caught by some check (say which, in `checks.md`), and
-   what is left unread is in `known_gaps.md` with the record step 5 asks for. Anything concrete (where, how
-   many, what colour, reaches or does not reach) always has a check of its own. **Whenever the instruction changes, at any step,
+   **What a check has to catch is the plainly bad.** Checks do not draw the edge of good (step 9). So a thing is
+   covered when a result that plainly does not do it fails. Words about how natural it looks ("smoothly", "soft",
+   "like a real flame") stay in the instruction as the person said them: they are true of the reference, they
+   help a solver, and a word nothing reads can never fail anyone. Where the person has turned a result down for
+   such a word and no reading for it survives its trial, that is a line in `known_gaps.md` with the record step
+   5 asks for. Anything concrete (where, how many, what colour, reaches or does not reach) is a thing of its
+   own and always has a check. **Whenever the instruction changes, at any step,
    the instruction and the checks are matched again before anything else runs**: each new or changed clause has a
    part of a check that reads it, with a measure tried as in step 5, and that measure fails the clip that prompted
    the change and passes the clips the person accepted. No solver run starts, and no result is graded, while a
@@ -117,8 +122,8 @@ everything the instruction says.
 
 **So every judged clip is also read against the instruction, by a fresh reader, in the background.** The reader
 gets the instruction and frames of the clip (and the clip, for movement), not the person's verdict, not the
-checks and not the reference. For every statement about the result, clause by clause, it writes **done**, **not
-done** or **cannot tell**, with what it saw. Save it as `examples/statements/<clip>.md` and in the clip's line of
+checks and not the reference. For every thing the instruction describes about the result, it writes **done**,
+**not done** or **cannot tell**, with what it saw. Save it as `examples/statements/<clip>.md` and in the clip's line of
 `examples.jsonl` as `"statements"`. The person never sees it. Then there are three views of each clip, and where
 they differ says what to change:
 
@@ -323,8 +328,9 @@ in words, with no number; the words of the instruction it reads; its weight and 
   whether something looks good, and such questions carry at most a fifth of a task's weight.
 - What must stay is an error check on each thing the instruction said to keep.
 
-Check the list with a fresh reader, given the instruction and the list. It marks in the instruction every
-statement about the result, clause by clause, and names the check that reads each; any left unmarked has no check.
+Check the list with a fresh reader, given the instruction and the list. It marks in the instruction every thing
+described about the result (the thing, not each word that colours it) and names the check that reads each; any
+left unmarked has no check.
 It names for each check the words it reads; any check with none scores what was not asked. Then it answers for
 each check: could a result that does what the instruction says fail this? could one
 that does not do it pass? Either "yes" is a rewrite. Ask the person only where a check follows from their words
