@@ -154,7 +154,8 @@ def rubric(task, mode, limit):
             reading=m.get('field') if len(subs) == 1 else [s['measure'].get('field') for s in subs],
             pass_mark={k: v for k, v in e.items()} if len(subs) == 1 else [s['expect'] for s in subs],
             parts=len(subs),
-            part_credit='none: it passes or it does not'))
+            part_credit='none: it passes or it does not',
+            **({'tolerance': i['tolerance']} if i.get('tolerance') else {})))
     gates = [] if mode == 'scene' else [
         dict(id='G1', requirement=f'/app/out/solution.py exists and runs on a fresh copy of the start scene without an error within {limit} s'),
         dict(id='G2', requirement='run a second time on another fresh copy, the script leaves a scene that reads the same on every item')]
@@ -164,6 +165,26 @@ def rubric(task, mode, limit):
                 pass_threshold=float(task.get('pass_threshold', 0.9)),
                 solved='the score is at or above the pass threshold, every item of weight 10 passes, and no penalty of -7 or worse is tripped',
                 gates=gates, items=items)
+
+
+def scoring_text(task, mode):
+    """The rubric in words for the instruction, when the task asks for it ("print_rubric": true) and every item
+    states its tolerance in words ("tolerance"). The solver then knows every condition its answer is scored on."""
+    if not task.get('print_rubric'):
+        return ''
+    missing = [i['id'] for i in task['items'] if not (i.get('tolerance') or '').strip()]
+    if missing:
+        raise SystemExit('"print_rubric" needs a "tolerance" in words on every item; missing on ' + ', '.join(missing))
+    pos = sum(i['weight'] for i in task['items'] if i['weight'] > 0)
+    L = ['## How the result is scored', '',
+         'Every item below is measured on the result by a script and is met or not; there is no part credit. '
+         f'The score is the weight of the positive items that are met, less the weight of any error that happened, '
+         f'divided by {pos} (all the positive weight), and never below 0.'
+         + (' A script that does not run, or that gives a different result when run twice, scores 0.' if mode == 'script' else ''),
+         '', '| Item | Weight | What is asked | Met when |', '|---|---|---|---|']
+    for i in task['items']:
+        L.append(f"| {i['id']} | {'+' if i['weight'] > 0 else ''}{i['weight']} | {(i.get('description') or '').replace('|', '/')} | {i['tolerance'].replace('|', '/')} |")
+    return '\n'.join(L) + '\n\n'
 
 
 def toml(task, mode, meta, limit):
@@ -177,6 +198,8 @@ def toml(task, mode, meta, limit):
     if meta.get('id_prefix'):
         L.append(f"task_id = {q(meta['id_prefix'] + '-' + name)}")
     L.append('version = "1.0.0"')
+    if task.get('expert_time_estimate_hours'):
+        L.append(f"expert_time_estimate_hours = {task['expert_time_estimate_hours']}")
     for k in ('author_name', 'author_email', 'author_organization'):
         if meta.get(k):
             L.append(f'{k} = {q(meta[k])}')
@@ -218,8 +241,12 @@ def export(task, out, mode, meta, solution=None, limit=600):
                 'tests/checker/machine/lib'):
         (dest / sub).mkdir(parents=True)
     title = task.get('title') or task['name']
-    (dest / 'instruction.md').write_text(f"# {title}\n\n{task['instruction'].strip()}\n\n{DELIVER[mode].format(limit=limit)}\n",
-                                         encoding='utf-8')
+    (dest / 'instruction.md').write_text(f"# {title}\n\n{task['instruction'].strip()}\n\n{scoring_text(task, mode)}"
+                                         f"{DELIVER[mode].format(limit=limit)}\n", encoding='utf-8')
+    for pic in (d / 'check' / 'reference' / 'card.png', d / 'check' / 'card.png', d / 'card.png'):
+        if pic.is_file():
+            shutil.copy2(pic, dest / 'preview.png')      # a picture of the accepted result, for whoever lists the tasks
+            break
     (dest / 'task.toml').write_text(toml(task, mode, meta, limit), encoding='utf-8')
     (dest / 'environment' / 'Dockerfile').write_text(IMAGE + ENV_TAIL, encoding='utf-8')
     (dest / 'environment' / 'reset-task').write_text(RESET, encoding='utf-8')

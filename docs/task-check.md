@@ -244,6 +244,12 @@ to 1. **Solved**: the reward is 0.9 or more (`"pass_threshold"` in `task.json` s
 there is no part credit. A check with `parts` passes when every part passes. `"zero"` and `"partial"` in `expect` are
 read from older task files and ignored. `grade.json` gives each item's `value`, `passed` and `hit` (1 or 0).
 
+**Printing the rubric in the instruction.** With `"print_rubric": true` in `task.json` and a `"tolerance"` on every
+item (what is read and the limit, in words), the Harbor export adds a section "How the result is scored" to
+`instruction.md`: the formula and a row per item with its weight, what is asked and when it is met. The solver
+then knows every condition it is scored on. `rubric.json` carries the same `tolerance`. `"expert_time_estimate_hours"`
+in `task.json` goes into `task.toml`, and the reference's card picture is copied to the task folder as `preview.png`.
+
 **A script as the answer.** `grade <task> <script.py>` runs the script on a fresh copy of `start.blend`
 (`blender -b scene.blend --python`), twice. Gates: it runs without an error in time, and the second run reads the
 same on every measured item (numbers within 0.004 or 2 %). A failed gate gives reward 0; `grade.json` carries
