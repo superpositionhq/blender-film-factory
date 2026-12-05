@@ -24,6 +24,10 @@
                                                              one isolated attempt by a fresh headless agent in an empty
                                                              folder, given the instruction word for word: its record,
                                                              what it reached outside its folder, and its score
+  python tools/task-check.py solve <task> --nudge "<one line>" [--kind method|reading|unsaid] [--limit 900]
+                                                             a blind build: the same fresh agent with one line added,
+                                                             one pass, not graded, kept in <task>/builds/. Needs no
+                                                             checks. Material to show the person, never a solver run
   python tools/task-check.py harbor <task> --out <dir> [--answer scene|script|both] [--solution f.py] [--no-verify]
                                                              the proved task as Harbor tasks: one folder where the solver
                                                              saves the scene, one where it hands in a bpy script
@@ -213,7 +217,8 @@ def main(argv=None):
                          after=opt(args, '--after'), width=int(opt(args, '--width') or 320), fresh='--fresh' in args)
     if cmd == 'solve':
         return solve.run(args[1], agent=opt(args, '--agent'), answer=opt(args, '--answer') or 'scene',
-                         limit=int(opt(args, '--limit') or 7200), model=opt(args, '--model'))
+                         limit=opt(args, '--limit'), model=opt(args, '--model'), nudge=opt(args, '--nudge'),
+                         kind=opt(args, '--kind'))
     if cmd == 'harbor':
         return harbor.run(args[1], opt(args, '--out'), answer=opt(args, '--answer') or 'both', solution=opt(args, '--solution'),
                           verify='--no-verify' not in args)

@@ -18,6 +18,15 @@ Kept in <task>/solver_runs/<time>-<agent>/:
 
 This is the early check. The run that decides is made again in the task's container, where the agent cannot reach
 anything but the instruction and the start scene.
+
+  python tools/task-check.py solve <task> --nudge "<one line>" [--kind method|reading|unsaid] [--limit 900]
+
+A blind build, not a solver run: the same fresh agent, the same empty folder and the same instruction, with one
+line added that pushes it somewhere a solver might go by itself (build it another way, read a loose word another
+way, do something unusual where the instruction says nothing). It is told to make one complete pass and stop. It
+needs no checks and is not graded: it can run before any check exists. Kept in <task>/builds/<time>-<kind>/ with
+prompt.md, record.jsonl, outside.json, scene.blend and run.json (the nudge, the kind). A build is material to
+show the person and to try the checks on. It is never evidence that the task is fair or solvable.
 """
 import json
 import re
@@ -40,6 +49,10 @@ def which_agent():
     if os.environ.get('CODEX_HOME') or os.environ.get('CODEX_SANDBOX') or os.environ.get('CODEX_MANAGED_BY_NPM'):
         return 'codex'
     return 'claude' if shutil.which('claude') else 'codex' if shutil.which('codex') else None
+
+
+BUILD_TAIL = ('For this attempt only: {nudge}\nMake one complete pass that does everything asked, look at a rendered '
+              'frame once to see that it is there, and stop. Do not spend time polishing.')
 
 
 def prompt_for(task, mode, work, exe, limit):
@@ -115,10 +128,18 @@ def outside(record, forbidden, work):
     return found
 
 
-def run(task_dir, agent=None, answer='scene', limit=7200, model=None):
+def run(task_dir, agent=None, answer='scene', limit=None, model=None, nudge=None, kind=None):
     task = tasks.load(task_dir)
+    build = bool(nudge and nudge.strip())
+    limit = int(limit or (900 if build else 7200))
+    if build:
+        answer = 'scene'
+        if not (task.get('instruction') or '').strip():
+            raise SystemExit('a build needs the instruction in task.json')
+        if not (task['_dir'] / 'start.blend').is_file():
+            raise SystemExit('a build needs start.blend')
     saved = task['_dir'] / 'check' / 'result.json'
-    if not saved.is_file() or json.loads(saved.read_text(encoding='utf-8')).get('verdict') != 'VALID':
+    if not build and (not saved.is_file() or json.loads(saved.read_text(encoding='utf-8')).get('verdict') != 'VALID'):
         raise SystemExit('prove the task first: task-check.py check must say VALID')
     if answer not in harbor.DELIVER:
         raise SystemExit('--answer is scene or script')
@@ -130,11 +151,14 @@ def run(task_dir, agent=None, answer='scene', limit=7200, model=None):
     root = d.parent.parent.parent                                   # <BFF_ROOT>
     film = root / 'films' / d.parent.name
     forbidden = [p for p in (root, d, film, check.REPO.resolve()) if p.is_absolute() and len(p.parts) > 2]
-    out = d / 'solver_runs' / f"{time.strftime('%Y%m%d-%H%M%S')}-{agent}-{answer}"
+    out = (d / 'builds' / f"{time.strftime('%Y%m%d-%H%M%S')}-{kind or 'nudge'}" if build
+           else d / 'solver_runs' / f"{time.strftime('%Y%m%d-%H%M%S')}-{agent}-{answer}")
     out.mkdir(parents=True)
     work = Path(tempfile.mkdtemp(prefix='task-solve-')).resolve()
     shutil.copy2(d / 'start.blend', work / 'scene.blend')
     prompt = prompt_for(task, answer, work, exe, limit)
+    if build:
+        prompt += '\n' + BUILD_TAIL.format(nudge=nudge.strip()) + '\n'
     (out / 'prompt.md').write_text(prompt, encoding='utf-8')
     cmd = command(agent, prompt, work, model, forbidden)
     print(f'{agent} is working in {work} (limit {limit} s); its record goes to {out}', flush=True)
@@ -153,6 +177,7 @@ def run(task_dir, agent=None, answer='scene', limit=7200, model=None):
     reward, solved, gates = None, None, None
     if thing.is_file():
         shutil.copy2(thing, out / thing.name)
+    if thing.is_file() and not build:
         if answer == 'scene':
             g = check.grade(task, out / thing.name, out / 'grade')
         else:
@@ -162,9 +187,13 @@ def run(task_dir, agent=None, answer='scene', limit=7200, model=None):
     info = dict(agent=agent, model=model, answer=answer, seconds=seconds, exit_code=code, timed_out=timed_out,
                 handed_in=thing.is_file(), counts=not found, outside=len(found), reward=reward, solved=solved,
                 gates_passed=gates, work_folder=str(work))
+    if build:
+        info.update(build=True, nudge=nudge.strip(), kind=kind, counts=False,
+                    note='a blind build with a nudge: not a solver run, not graded, no evidence of fairness')
     (out / 'run.json').write_text(json.dumps(info, indent=1), encoding='utf-8')
     print(f"finished in {seconds} s (exit {code}{', timed out' if timed_out else ''}); "
-          + (f"reward {reward}{' SOLVED' if solved else ''}" if thing.is_file() else 'nothing handed in'))
+          + ('a build, not graded' if build and thing.is_file() else
+             f"reward {reward}{' SOLVED' if solved else ''}" if thing.is_file() else 'nothing handed in'))
     if found:
         print(f'THIS RUN DOES NOT COUNT: the record names {len(found)} place(s) outside the solver\'s folder (outside.json)')
     else:

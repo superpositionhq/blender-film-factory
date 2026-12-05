@@ -18,6 +18,12 @@ python3 tools/task-check.py split <task> --out <dir> # the solver's half: the in
 python3 tools/task_check/probe_tests/run.py          # the checker's own test, on scenes it builds itself
 ```
 
+**Blind builds.** `solve <task> --nudge "<one line>" [--kind method|reading|unsaid] [--limit 900]` runs the same
+fresh headless agent as `solve`, with the instruction, the start and that one line, told to make one pass. It
+needs no proved task and grades nothing. Kept in `<task>/builds/<time>-<kind>/` (`prompt.md`, `record.jsonl`,
+`outside.json`, `scene.blend`, `run.json` with the nudge). A build is material to show the person and to try
+checks on; `run.json` marks it as not counting as a solver run.
+
 **The bundle.** `bundle <task>` writes `tasks/<slug>/<task name>.bundle.zip` with `harbor/` (both Harbor folders,
 made by `harbor`), `task/` (the task folder), `film/` (the film's task files), `session/<id>/` (the rows of the
 film's recording for every session that named the task folder, and that agent's transcript files where they are

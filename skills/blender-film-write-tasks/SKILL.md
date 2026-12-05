@@ -215,6 +215,13 @@ A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (pa
 2. **Draft it**: what is wrong now, then what is wanted, then what to keep, then the closing line (everything is
    made in the scene, no placeholder shapes left visible, the file still opens and renders).
    - Only what a viewer sees. No method, setting, tool or value the person did not say.
+   - **Say what is wanted, not what is not.** "The flames curve outward and up", never "the flames do not shoot
+     straight up". A "do not" names one way of being wrong, leaves open where it applies and what to do instead,
+     and tells the solver about a mistake it has not made. When the person's words hold both a wanted thing and a
+     "do not" ("they have some curve to them, they do not shoot vertically upwards"), use the wanted thing and
+     leave the "do not" out: its check reads the wanted thing. When they gave only a "do not", do not ask them
+     where it applies; ask what the film's version does there (part 2) and write that. Keep lines ("leave the
+     kettle as it is") are the one place a "do not" belongs.
    - Name what the start already has by the name it has there. Never name something the solver must add.
    - Nothing about checks, and nothing about how the answer is handed in.
    - Every "wanted" sentence and keep line names its source in `instruction_check/sources.md`: the direction and
@@ -375,18 +382,72 @@ against, and the fault it could not measure was the one the person had just reje
 readings of "tips too wide" all responded to widened test flames and all read the rejected flame as narrow: the
 person had meant something else, and one question would have found that at the second reading)_
 
-### Step 6. The first clips: whole solutions built another way
+### Step 6. The first clips: blind builds
 
-Build three or so whole solutions from the start, each by a different method from the reference and from each
-other, with their own code, each doing everything the instruction asks. Show their clips on the page with the
-reference among them, unmarked: "Would you accept this in the film, for what you asked?"
+What the person sees first is attempts made **without knowing the answer**. A solution you build yourself comes
+out like the reference, because you have seen it, and a copy of the reference with one thing changed keeps the
+reference's shape. Neither shows the faults a solver brings. So the first clips come from blind builders: the
+same fresh agent as the solver run, given the instruction, the start and one line that pushes it somewhere a
+solver might go by itself.
 
-- **One the person accepts, besides the reference, is enough to go on.** If a second is accepted, set it aside
-  untouched (`examples/kept_out.json`) and grade it once after step 10.
-- If none is accepted, read their reasons. Reasons the instruction covers: your builds were poor, build again.
-  Reasons it does not cover: see the window below, then build again.
+```
+T solve <task> --nudge "<one line>" --kind method|reading|unsaid
+```
+
+It needs no checks. **Start the builds the moment step 3 is settled, one at a time, in the background, and write
+the checks and measures (steps 4 and 5) meanwhile.** Never several at once: the person's machine is theirs. Each
+is one pass with a time limit, so six fit inside the time steps 4 and 5 take.
+
+**The nudges come from three lists, never from what the reference looks like.** Write the candidates and what was
+picked in `builds/nudges.md`.
+
+1. **Built another way** (`method`). The ways Blender makes something a viewer sees: a mesh; curves; a volume;
+   particles or hair; a material on simple geometry; geometry nodes. Cross off the way the reference was made
+   and any that cannot make the subject. Nudge: "Build the flames as a volume." Take the two furthest from the
+   reference's way.
+2. **Read another way** (`reading`). The readers of step 3 listed the words two artists would read differently
+   and what each reading looks like. Nudge: "Read 'slightly' as barely at all." Take the two words whose readings
+   look most different on screen.
+3. **Where the instruction says nothing** (`unsaid`). A fresh reader goes down this list of what a viewer can
+   notice about the subject and marks each "said" or "not said" by the instruction: overall shape; width and
+   proportions; size; how many; spacing; where it is; colour; brightness; how see-through; edges; how it moves;
+   how fast; how regular or varied; whether it reads as one piece; how it meets what it touches. Rank the "not
+   said" ones: first those plain to see in the main shot that also read differently between the start and the
+   reference (`start_build/differences.md`), since the film's maker changed them and nobody asked for it. Nudge:
+   "Do everything asked. Nothing is said about width, overall shape or how even the sizes are: on those, do not
+   do the ordinary thing." Two or three things to a builder, two builders. The builder never sees the reference,
+   so it cannot steer toward it or away from it.
+
+**From the builds to the page.** As each build lands, open a frame. Drop a build that failed or is unfinished.
+From the rest keep about five: the ones that differ most from the reference and from each other, to the eye.
+Render clips for those only and show them on one page with the reference among them, unmarked: "Would you accept
+this in the film, for what you asked?", and after a No what looks wrong and what the film's version gets right
+on that point (part 2).
+
+**By then the checks exist, so apply them to the same builds before the person answers**, and set the two
+side by side when they have:
+
+| The person | The checks | It means |
+|---|---|---|
+| accept | pass | another good solution built another way: the fairness evidence |
+| accept | fail | a check reads how the reference was built, or is too strict: fix it now, before any pass mark |
+| turn down, for something the instruction says | pass | a check reads too little: fix it now |
+| turn down, for something it says nowhere | either | the window below |
+
+- **One build the person accepts, besides the reference, is enough to go on.** If a second is accepted, set it
+  aside untouched (`examples/kept_out.json`) and grade it once after step 10.
+- If none is accepted and their reasons are all things the instruction says, the builds were poor: run two more
+  with other nudges.
+- A build is never a solver run. It was nudged, so it says nothing about whether the task is fair or can be done
+  from the instruction alone. That is step 7.
+- You may still build a whole solution yourself when the blind builds leave a way of making it untried. Say in
+  `how` that you built it.
+_(why: on one task every fault that mattered, flames too tall, tips like candles, a few large spikes, a drum
+under a bowl, first appeared in a solver run at the very end, one run at a time. No copy of the reference with
+one thing changed had shown any of them)_
+
 - Every clip the person judges, here and later, is one line in `examples/examples.jsonl`:
-  `{"name", "quality", "base", "end": "base | high | method_fault | aimed | solver", "how", "verdict": "yes | no", "words", "fails": [check numbers]}`,
+  `{"name", "quality", "base", "end": "base | high | method_fault | aimed | build | solver", "how", "nudge", "verdict": "yes | no", "words", "right", "fails": [check numbers]}`,
   with its scene saved as `examples/<name>.blend`. Show clips for anything that moves, shuffled, with no scores
   and no names that hint at the answer. The session never answers for the person.
 - `fails` is the checks their reasons name.
@@ -418,7 +479,8 @@ they stand then. Do not start a solver any other way, and never write its prompt
 
 The pass mark for "enough" of each quality needs no clips (step 9). Build clips only for "too much", and only
 where too much could look wrong: faster until frantic, more of a second colour until it is all that colour. Two or
-three steps from one accepted solution, plus a handful of the faults a different method brings. Build nothing for
+three steps from one accepted solution. This is the one job copies of the reference with one thing changed are
+good for: placing a pass mark. They are not how faults are found (step 6). Build nothing for
 "too little" (the start is that side) and nothing that only puts back a fault the person already named.
 
 Show them as ladders, one per quality, starting with the accepted solution; the person answers each step for
@@ -567,7 +629,7 @@ still change.
 | Step | Reads only | May start |
 |---|---|---|
 | the two readers of step 3 | the draft | together |
-| building the whole solutions of step 6 | the instruction, the start | when step 3's questions are answered, alongside steps 4 and 5 |
+| the blind builds of step 6, one at a time | the instruction, the start | when step 3 is settled, alongside steps 4 and 5 |
 | rendering the trial copies of step 5 | the reference | while the other measures are written |
 | the solver run of step 7 | the instruction, the start | when the instruction is frozen, alongside steps 8 to 10 |
 | regrading judged clips after a check changes | the checks, the clips | while the next clips are built |
