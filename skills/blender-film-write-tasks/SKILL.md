@@ -222,7 +222,8 @@ A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (pa
 **This step is run again in full whenever the instruction changes later**, at any step and for any reason: a
 sentence added after a verdict, a word changed after a solver run. Both readers read the whole instruction, never
 the new sentence alone, since a new sentence can pull against an old one. Then the check of the list in step 4 is
-run again by a fresh reader for every sentence that changed and its check. Until all of that is done and every
+run again by a fresh reader for every sentence that changed and its check, and once pass marks exist the fairness
+read of step 10 is run again too. Until all of that is done and every
 finding is closed, nothing is re-proved, regraded or sent to a solver on the new wording, and the person is not
 told the wording passed. When telling the person, name every finding and what was done about it in a line each.
 _(why: a sentence was added after a verdict and one reader was run on it. The reader said the sentence could be
@@ -432,6 +433,8 @@ Then grade the set-aside solution, if there is one: it must pass.
 
 Then a **fairness read**: a fresh reader gets the instruction and each check as one sentence with its pass mark,
 and marks any check a solver could fail while doing what the instruction says. Fix the measure or the mark.
+Run it again, on the whole instruction and every check, whenever a sentence is added or reworded after this
+step or a pass mark moves: a new sentence with a check that has a pass mark is exactly what this read is for.
 
 ### Step 11. Read the solver run, fix, and run again
 
