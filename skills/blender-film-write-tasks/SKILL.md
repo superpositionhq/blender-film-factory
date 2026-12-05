@@ -435,7 +435,13 @@ A good measure:
    of the reference with its subject changed by hand the number moves; with something else changed it does not.
    Keep the trial in `measures_trial/`.
 
-No pass mark yet.
+**A provisional pass mark, so the check can say met or not met from the first clip on.** Rule 7 has already
+read the measure on the reference and on a copy of the reference with the subject changed by hand, and the
+start gives a third reading. Put the provisional mark midway between the reference's reading and the nearest of
+those bad ones (the hand-changed copy, or the start where the start can be read). Write it in
+`measures_trial/<check>/provisional.json` with the three readings it came from. It is a working line, not the
+task's pass mark: it exists so that step 6 can record a prediction before the person answers. Step 9 replaces
+every one of them with a mark from the results the person accepted.
 
 **Building a measure is a loop, and the session runs it without the person.** Any property a viewer can see in a
 clip can be measured. When the first reading does not work, do not stop and do not fall back on the clips the
@@ -531,8 +537,8 @@ solver might go by itself.
 T solve <task> --nudge "<one line>" --kind method|reading|unsaid
 ```
 
-It needs no checks. **Start the builds the moment step 3 is settled, one at a time, in the background, and write
-the checks and measures (steps 4 and 5) meanwhile.** Never several at once: the person's machine is theirs. Each
+It needs no checks. **Start the builds the moment the instruction has been through step 4a, one at a time, in
+the background, and write the measures (step 5) meanwhile.** Never several at once: the person's machine is theirs. Each
 is one pass with a time limit, so six fit inside the time steps 4 and 5 take.
 
 **The nudges come from three lists, never from what the reference looks like.** Write the candidates and what was
@@ -561,14 +567,39 @@ Render clips for those only and show them on one page with the reference among t
 right to you?", and after a No what looks wrong and what the film's version gets right
 on that point (part 2).
 
-**By then the checks exist, so apply them to the same builds before the person answers**, have a reader tick
-the statements off against each (part 2), and set the three views side by side when they have answered. The
-table in part 2 says what each difference means. Anything it turns up is fixed now, before any pass mark.
+**Predict before the person answers.** By then the checks exist, each with its provisional mark (step 5). Before
+the page is shown, read every clip on it and write `builds/predictions/<page>.json`: for each clip and each
+check, the reading, the provisional mark, and met or not met; and for each clip which things the checks say are
+wrong with it. Have a reader tick the statements off against each clip too (part 2). Nothing in this file is
+changed after the person has answered.
+
+**Then compare, fault by fault.** When they have answered, write `builds/predictions/<page>.md`: one row per clip
+with what the person named, which checks said not met, and for each thing they named whether its own check
+said so. A clip the person and the checks both turn down for different reasons is not agreement: the check for
+the thing they named passed, and that is a blind spot. Sort every row into one of four:
+
+| The person | The check for that thing | It means |
+|---|---|---|
+| names a fault | not met | the check caught it; nothing to do |
+| names a fault | met | blind spot: the measure cannot see it, or the provisional mark is on the wrong side of it. Fix the measure (step 5) or move the mark to between this clip and the reference |
+| names a fault no check is about | none | the one window, below |
+| accepts the clip | not met | the check reads how it was built, or the provisional mark is too tight |
+
+This comparison is what a round of clips is for. It is made on every round, whether or not the person accepted
+anything: **clips they turn down test whether the checks catch what they reject, and need no accepted clip to
+do it.** An accepted clip is needed for one other thing only, to show that the checks pass a good result built
+differently.
 
 - **One build the person accepts, besides the reference, is enough to go on.** If a second is accepted, set it
   aside untouched (`examples/kept_out.json`) and grade it once after step 10.
-- If none is accepted and their reasons are all things the instruction says, the builds were poor: run two more
-  with other nudges.
+- **Build another round only while the last one taught something.** A round taught something when the person
+  named a fault nobody had named, or a prediction was wrong. Run two more with other nudges after such a round.
+  When a round brings neither (every fault was named before and every prediction was right), more blind builds
+  are dice: stop. If nothing besides the reference has been accepted by then, get accepted results the other
+  ways and say in `changes.md` that no blind build was accepted: a whole solution you build yourself by another
+  method (below), and the steps of step 8 that the person still marks right, which are accepted results beside
+  the reference. Until one of those is accepted, the task has not been shown to pass a good result built
+  differently, and the hand-over says so.
 - A build is never a solver run. It was nudged, so it says nothing about whether the task is fair or can be done
   from the instruction alone. That is step 7.
 - You may still build a whole solution yourself when the blind builds leave a way of making it untried. Say in
@@ -633,6 +664,10 @@ T check <task>         # the start must score 0, the reference must be solved
 T regrade <task>       # only where the task and the person disagree
 ```
 
+- These marks replace the provisional ones of step 5, for every check. Where the reference is still the only
+  accepted result for a check, its mark would be the reference's own reading, which nothing else can meet: keep
+  the provisional mark for that check, say so in `checks.md`, and show the person steps toward it (step 8) so
+  that an accepted reading can take its place.
 - **A pass mark is the worst reading among the results the person accepted.** For "at least", the lowest
   accepted reading; for "at most", the highest; for a range, both ends. The accepted results are the reference,
   every clip the person said looks right, and every solver result they approved. A clip turned down for some
