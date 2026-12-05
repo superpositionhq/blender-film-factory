@@ -464,7 +464,11 @@ what the instruction said to keep.
 
 **How a task is scored is the same for every task, and is not decided in the session.** The score is the weight
 earned by the checks that pass, plus part credit for the +7 and +3 checks that nearly pass, less the weight of any
-error, over all the positive weight. A main check (+10) earns all of its weight or none. A task is solved when its
+error, over all the positive weight. A main check (+10) earns all of its weight or none. **The score can never be
+higher than the share of the main checks that pass**: with four main checks, missing one caps the score at 0.75
+and missing two at 0.5. _(why: each main check is the thing one of the person's directions asked for, so a result
+that did three of four has done at most three quarters of the task, however many small checks it also passes. On
+the weighted sum alone a flame that missed a main thing still scored 0.89)_ A task is solved when its
 score is 0.9 or more, every main check passes, and nothing that had to stay was changed (no error of -7).
 _(why the last two: a flame that failed three checks, two of them main ones, scored 0.93 on the weighted sum alone,
 and the person had turned it down)_ The weights follow the table below. A session
@@ -510,8 +514,10 @@ Rules every item meets:
 - **Every check is pass or fail, and the +7 and +3 checks also give part credit.** The pass mark is a number in `expect`
   (`{"op": ">=", "value": 0.4}`, or `between` two numbers), placed with the help of the person's verdicts on
   examples (section 6) or stated by the instruction. Never a number that only happens to fit the reference. A check
-  that does not pass still earns part credit by how close its reading is to the pass mark: nothing at the start's
-  reading, three quarters just short of the pass mark, in steps of a quarter. The checker works this out; no bands
+  that does not pass still earns part credit by how close its reading is to the pass mark: nothing at the zero
+  reading, three quarters just short of the pass mark, in steps of a quarter. **The zero reading is the reading of
+  the nearest result the person turned down for that check** (`"zero"` in `expect`), so a result as poor as one they
+  rejected earns nothing for it; where they turned nothing down for that check, it is the start's reading. The checker works this out; no bands
   are written by hand and none come from the person. A yes-or-no check earns all or nothing. Each graded scene
   therefore reports, per check, the reading, pass or fail and the credit, and for the task its score from 0 to 1 and whether it is solved
   (a score of 0.9 or more). _(why: the person's verdicts say where right begins;

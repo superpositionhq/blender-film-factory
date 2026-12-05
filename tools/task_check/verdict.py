@@ -149,6 +149,10 @@ def partial(value, expect, thr, start):
     reading, 1 at the pass mark, rounded down to a level (so at most 0.75). The scale is the distance from the
     start's reading to the pass mark. Past the far end of a `between`, credit falls by the same scale. 0 when
     there is no number to measure the distance with, or when `"partial": false`."""
+    # where credit is zero: "zero" in expect (the reading of the nearest result the person turned down for this
+    # check) when the task gives one, else the start's reading
+    if is_num(expect.get('zero')):
+        start = expect['zero']
     if expect.get('partial') is False or not is_num(value) or not is_num(start):
         return 0.0
     op = expect.get('op')
@@ -239,7 +243,8 @@ KEEP = -7          # an error of this size or worse (something that had to stay 
 
 
 def reward(items, scored, threshold=PASS_THRESHOLD):
-    """max(0, (earned positive weight + negative weight that was hit) / all positive weight), 0..1.
+    """max(0, (earned positive weight + negative weight that was hit) / all positive weight), 0..1, and never above
+    the share of the main checks (+10) that pass.
     An item that could not be measured counts as not met (positive) or not happened (negative).
     Returns (reward, solved, pending). solved = the reward is at or above the pass threshold (0.9 unless the task
     sets "pass_threshold"), every main check (+10) passes, and no error of -7 or worse has happened.
@@ -254,7 +259,14 @@ def reward(items, scored, threshold=PASS_THRESHOLD):
         total += hit * i['weight']
         if (i['weight'] >= MAIN and hit < 1.0) or (i['weight'] <= KEEP and hit > 0.0):
             blocked = True
-    value = round(max(0.0, total / pos), 4) if pos else 0.0
+    value = max(0.0, total / pos) if pos else 0.0
+    # a result cannot score above the share of the main checks it passes: each main check is the thing one of the
+    # person's directions asked for, so doing three of four is at most three quarters of the task
+    mains = [i for i in items if i['weight'] >= MAIN]
+    if mains:
+        done = sum(1 for i in mains if (scored[i['id']]['hit'] or 0.0) >= 1.0)
+        value = min(value, done / len(mains))
+    value = round(value, 4)
     return value, value >= threshold - 1e-9 and not blocked and not pending, pending
 
 

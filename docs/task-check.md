@@ -214,11 +214,12 @@ worse than everything called right. Exit code 0 when every note is seen, 3 when 
 ## Reward and verdict
 
 `reward = max(0, (weight earned by positive items + weight lost to negative items) / all positive weight)`, from 0
-to 1. **Solved**: the reward is 0.9 or more (`"pass_threshold"` in `task.json` sets another mark), every item of weight
+to 1, and never above the share of the +10 items that pass (three of four passing caps it at 0.75). **Solved**: the reward is 0.9 or more (`"pass_threshold"` in `task.json` sets another mark), every item of weight
 +10 passes, and no error of -7 or worse has happened.
 
 **Pass or fail, and part credit.** A measured positive item passes or not against its pass mark. An item of weight
-+10 earns all of it or nothing. A +7 or +3 item that does not pass earns part credit by distance: 0 at the start's reading, rising to 0.75 just short of the pass mark, rounded
++10 earns all of it or nothing. A +7 or +3 item that does not pass earns part credit by distance: 0 at the zero reading (`"zero"` in `expect` when given: the reading of the
+nearest result the person turned down for that check; otherwise the start's reading), rising to 0.75 just short of the pass mark, rounded
 down to a quarter (past the far end of a `between`, credit falls by the same scale). No part credit without a
 number at the start, for a yes-or-no item, or with `"partial": false` in `expect`. `grade.json` gives each item's
 `value`, `passed` and `hit` (the credit).
