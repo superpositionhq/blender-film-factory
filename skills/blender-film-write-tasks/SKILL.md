@@ -308,7 +308,8 @@ A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (pa
 sentence added after a verdict, a word changed after a solver run. Both readers read the whole instruction, never
 the new sentence alone, since a new sentence can pull against an old one. Then the check of the list in step 4 is
 run again by a fresh reader for every sentence that changed and its check, and the words of each check are matched to the new wording with no number in view (step 10). The pass marks
-are tested on the next result built from the new wording, not by a reader and not by a build made for the purpose. Until all of that is done and every
+are tested on the next result built from the new wording, not by a reader and not by a build made for the purpose.
+Then step 4a is run again, so the changed wording is cut back to the least it can say. Until all of that is done and every
 finding is closed, nothing is re-proved, regraded or sent to a solver on the new wording, and the person is not
 told the wording passed. When telling the person, name every finding and what was done about it in a line each.
 _(why: a sentence was added after a verdict and one reader was run on it. The reader said the sentence could be
@@ -340,6 +341,46 @@ It names for each check the words it reads; any check with none scores what was 
 each check: could a result that does what the instruction says fail this? could one
 that does not do it pass? Either "yes" is a rewrite. Ask the person only where a check follows from their words
 without being said in them.
+
+### Step 4a. Say no more than is needed
+
+The instruction as settled in step 3 says everything the person said. A solver handed all of it has little to
+work out. So before anything is built or run from the instruction, and again every time the instruction or a
+check changes, cut it down to the least it can say while every check still reads something it says.
+
+1. **Keep the full wording.** Save the settled instruction as `instruction_check/instruction_full.txt`. It and
+   `sources.md` stay the record of what the person said. The shorter wording is what the solver gets.
+2. **Draft the shortest version.** One sentence for everything the real thing settles by being real ("the
+   flame looks and moves as a real one does"), naming the properties it covers and no more. One plain sentence
+   for each thing that is a choice of this film and not a fact about the real thing: those are the things a
+   knowledgeable solver could do otherwise and still be right. Shorten "what is wrong" to a line. Leave the keep
+   list and the closing line as they are. Add no number, method or tool, and say nothing the person did not say:
+   the short version says less than they did, never something else.
+3. **Three fresh readers at once, words against words.** Each gets the draft and the checks in words, with no
+   number in them (step 10 says why). For each check it gives: the words of the draft the check reads, or
+   "none"; whether a result that does what the draft says, and that someone who knows the real thing would call
+   right, could still fail what the check asks; whether that result is a likely way to do the job or far-fetched;
+   and the fewest words that would close it.
+4. **Two of three.** A check counts as not covered only when at least two readers say a likely result fails it,
+   or two say no words read it. One reader alone is noise: three readers of one draft disagree on about a third
+   of the checks. For each check not covered, put back the fewest words, taken from the person's own
+   (`sources.md`).
+5. **Read again with three new readers. Stop when no check is flagged by two.** At most three rounds. Each
+   round's words pull the draft back toward the full one, so a check still flagged after three rounds gets its
+   sentence from the full wording and the loop ends.
+6. **Then the readers of step 3 on the result**: against the start, and against the reference, which must
+   satisfy every sentence that is left. Close every finding as step 3 says.
+7. **Show the person once**, the short version beside the full one: "This is what the other AI will be given.
+   Is it still what you want?" Their answer is the last word; put back anything they miss.
+8. Keep each round in `instruction_check/shorter/round_<n>/` (the draft, the three readers' tables, what was
+   put back and why).
+
+Run it again, from the wording then in force, whenever a sentence is added, reworded or taken out, and whenever
+a check is added, taken out or made to read something else. Nothing is built, graded or sent to a solver on a
+wording that has not been through it.
+_(why: the first task's instruction ran to ten lines of what was wanted. Cut to one line it left five of
+thirteen checks with nothing to read, the five where the film was a choice and not just realism. Put back by
+this loop it came to six lines, passed the readers, and the buyer's model scored lower on it than on the ten)_
 
 ### Step 5. Write the measure for each check
 
@@ -632,6 +673,7 @@ words ask for more or other than the sentence does. That takes a minute and is d
 built in Blender for a change of wording. The results that come next anyway (the next blind build, the next
 solver run) are made from the new wording and go through the fairness test above; until one has, write in
 `fairness_results.md` that the changed sentence's pass mark has not been tested on a result built from it.
+The wording is then cut back again by step 4a, which is also words against words and builds nothing.
 When only a pass mark moves, score the results already there again (`T regrade`).
 
 ### Step 11. Read the solver run, fix, and run again
@@ -686,12 +728,13 @@ When the run of step 7 has finished:
    than straight up"), and its check reads the wider thing. Add a new statement only when nothing there is about
    the same want. Either way it is in the person's own words, with its check or part.
    - **Nothing the person said is cut to make the wording easier.** A "do not" of theirs is said as the wanted
-     thing inside the widened statement; its meaning stays.
+     thing inside the widened statement; its meaning stays. (Step 4a alone shortens the wording, and it does so
+     by its own loop with the person's yes at the end; run it again after this change.)
    - Where widening goes past their words (how far the statement now reaches), ask one direct question with what
      you will do on a yes, the clip beside it: "You said the flames leave the holes closer to horizontal than
      straight up. I will ask for that all the way from the holes to the bottom of the kettle, as in the film.
      OK?" Never ask where a "do not" applies.
-   - Then step 3 again in full on the wording that results, the step 4 match and the fairness test (step 10),
+   - Then step 3 again in full on the wording that results, the step 4 match, step 4a and the fairness test (step 10),
      before anything is proved, regraded or run
    (level 4 of the order of changes; step 3 again in full). Either no: it is a **known gap**, and test 2 is a "no" only with the record step 5 asks for before
    giving up (five kinds of reading and the model's trial), never after one try. Write one line in
@@ -787,7 +830,8 @@ still change.
 | Step | Reads only | May start |
 |---|---|---|
 | the two readers of step 3 | the draft | together |
-| the blind builds of step 6, one at a time | the instruction, the start | when step 3 is settled, alongside steps 4 and 5 |
+| the three readers of a round of step 4a | the draft, the checks in words | together |
+| the blind builds of step 6, one at a time | the instruction, the start | when step 4a is done, alongside step 5 |
 | rendering the trial copies of step 5 | the reference | while the other measures are written |
 | the solver run of step 7 | the instruction, the start | when the instruction is frozen, alongside steps 8 to 10 |
 | regrading judged clips after a check changes | the checks, the clips | while the next clips are built |
