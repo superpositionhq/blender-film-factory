@@ -237,7 +237,7 @@ worse than everything called right. Exit code 0 when every note is seen, 3 when 
 ## Reward and verdict
 
 `reward = max(0, (weight earned by positive items + weight lost to negative items) / all positive weight)`, from 0
-to 1, and never above the share of the +10 items that pass (three of four passing caps it at 0.75). **Solved**: the reward is 0.9 or more (`"pass_threshold"` in `task.json` sets another mark), every item of weight
+to 1. **Solved**: the reward is 0.9 or more (`"pass_threshold"` in `task.json` sets another mark), every item of weight
 +10 passes, and no error of -7 or worse has happened.
 
 **Pass or fail, and part credit.** A measured positive item passes or not against its pass mark. An item of weight

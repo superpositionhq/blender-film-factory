@@ -198,7 +198,6 @@ clip that no longer looks right" could not tell whether clicking clip 1 accepted
 - A +7 or +3 check that does not pass earns part credit by distance from its pass mark, in quarters up to three
   quarters. Credit is zero at the reading of the nearest result the person turned down for that check, or at the
   start's reading, whichever is nearer the pass mark.
-- **The score is never higher than the share of the +10 checks that pass.** Three of four caps it at 0.75.
 - Solved: score 0.9 or more, every +10 check passes, no error of -7.
 - A check with several readings has `parts`: it passes when every part passes, and until then earns the average
   credit of the parts the start did not already meet.
