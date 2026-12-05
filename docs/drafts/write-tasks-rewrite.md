@@ -1,5 +1,4 @@
-<!-- DRAFT. Not installed. A rewrite of skills/blender-film-write-tasks/SKILL.md as one procedure, with a contractor
-     mode (default) and an admin mode. It replaces the installed skill only when its owner says so. -->
+<!-- Installed as skills/blender-film-write-tasks/SKILL.md on 2026-12-04. Kept here as the draft it was made from. -->
 
 # Writing a film's tasks
 
@@ -164,7 +163,9 @@ A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (pa
    - *Against the start.* Given the instruction, the person's directions in their words, and the start as rendered
      (the clip too when the instruction says anything about movement). It lists: (1) methods or values the person
      did not say; (2) anything about checks or limits on how to work; (3) asks left out or added; (4) words two
-     artists would read differently; (5) statements about the start the picture contradicts.
+     artists would read differently; (5) statements about the start the picture contradicts. Tell it that the
+     keep list and the closing line are part of the ask and not findings. A reader always finds some loose word
+     (kind 4); do not wait for a reader that finds nothing at all.
    - *Against the reference.* Given only the instruction and the reference (clip, and stills from two other
      angles). It lists every sentence the reference does not satisfy.
 4. **Act on the findings.** Reword and send to a new reader for as long as findings of kinds 1, 2 and 5 are new and
@@ -184,6 +185,9 @@ its sentence; its weight and row from part 3.
 - A check that could only pass on the start as a whole becomes an error of the same size (+7 becomes -7).
 - Every result scored from a picture also has a check that the thing is really in the scene, seen from another
   side, and is not a flat picture facing the camera.
+- Checks are measured. A model may be asked one plain fact a picture shows ("is the cup on the table"), never
+  whether something looks good, and such questions carry at most a fifth of a task's weight.
+- What must stay is an error check on each thing the instruction said to keep.
 
 Check the list: every sentence has a check; every check has a sentence; and a fresh reader, given the instruction
 and the list, answers for each check: could a result that does what the instruction says fail this? could one
@@ -229,7 +233,11 @@ reference among them, unmarked: "Would you accept this in the film, for what you
   untouched (`examples/kept_out.json`) and grade it once after step 10.
 - If none is accepted, read their reasons. Reasons the instruction covers: your builds were poor, build again.
   Reasons it does not cover: see the window below, then build again.
-- Record each in `examples/examples.jsonl` with `verdict`, `words`, and `fails` (the checks their reasons name).
+- Every clip the person judges, here and later, is one line in `examples/examples.jsonl`:
+  `{"name", "quality", "base", "end": "base | high | method_fault | aimed | solver", "how", "verdict": "yes | no", "words", "fails": [check numbers]}`,
+  with its scene saved as `examples/<name>.blend`. Show clips for anything that moves, shuffled, with no scores
+  and no names that hint at the answer. The session never answers for the person.
+- `fails` is the checks their reasons name.
   **A rejection counts only against the checks its reasons name**; for every other check that clip counts as good.
 
 **The one window.** Seeing other attempts for the first time, the person names things they never said. For each
@@ -276,7 +284,9 @@ T check <task>         # the start must score 0, the reference must be solved
 - **Zero:** `"zero"` in `expect` is the reading of the nearest clip they turned down for that check.
 - Every check passes every accepted clip and every rejected clip whose reasons do not name it, and fails every
   clip rejected for it. A check whose measure cannot do that is rewritten (and tried again as in step 5).
-- Write each check into `task.json` with its line from `checks.md` as `description`. Only a VALID task goes on.
+- Write each check into `task.json` with its line from `checks.md` as `description` (the format is in
+  [docs/task-check.md](../../docs/task-check.md)). Only a VALID task goes on. If the reference fails a check, the
+  check is wrong: fix it so it asks exactly what its sentence asks. Never widen a mark to get a task through.
 - Regrade every judged clip. Report accepted and rejected separately.
 
 ### Step 10. Aim at the checks' blind spots
