@@ -18,7 +18,11 @@ questions.json:
      {"id": "3", "kind": "choice", "ask": "...", "options": ["only the right one", "both"], "assume": "both",
       "clips": [...]}]}
 
-  yes_no   Yes / No, and with "note": true one short line for why
+  yes_no   Yes / No, and with "note": true one short line for why. With "compare": {"file": "clips/film.mp4",
+           "label": "The film's version"} a No opens a second part: that clip is shown beside the one turned down,
+           labelled, with one line: "What does the film's version get right there?" (saved as "right"). The compare
+           clip stays hidden until the person has said No, so a page of unmarked clips stays unmarked while they
+           judge. Give "compare" on every clip that is not the film's own.
   ladder   the clips play side by side in order, each with its own two buttons, "Looks right" and "Doesn't look
            right". The person answers each clip for itself, so no click has to be read as "this one and the ones
            after it". Under the row the page says in words what it has recorded. "They all look right" answers the
@@ -28,7 +32,8 @@ questions.json:
 
 Clip paths are relative to questions.json. Pictures (.png, .jpg) work in place of clips.
 
-answers.json: {"<id>": {"answer": ..., "note": "...", "at": "<time>"}, ...}. A ladder also has "marks", one per clip
+answers.json: {"<id>": {"answer": ..., "note": "...", "right": "...", "at": "<time>"}, ...}; "note" is what the person
+found wrong, "right" what they said the film's version gets right on that point. A ladder also has "marks", one per clip
 in order ("yes", "no" or null while unanswered). Its "answer" stays null until every clip is marked; then it is the
 1-based place of the first clip marked "no", or 0 when all are "yes". Read "marks" too: a "yes" after a "no" means
 the steps do not get steadily worse to the person's eye, and the ladder or the reading behind it is wrong.
@@ -54,6 +59,7 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}.row{display:flex;flex-wrap:wr
 .clip .lab{font-size:13px;color:var(--mute);padding:4px 2px 0}
 .clip.yes{border-color:var(--ok)}.clip.no{border-color:var(--bad)}.clip .btns{margin-top:6px}.clip button{flex:1 1 auto;padding:6px 10px;font-size:14px}
 button.on.yes{background:var(--ok);border-color:var(--ok)}button.on.no{background:var(--bad);border-color:var(--bad)}.said{margin-top:12px;font-weight:600}
+.cmp{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.cmp .clip{flex:0 1 360px}.cmpq{flex:1 1 260px;min-width:0;font-weight:600}.cmpq input{font-weight:400}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 button{font:inherit;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
 button.on{background:var(--pick);border-color:var(--pick);color:#fff}
@@ -66,8 +72,8 @@ const Q=__QUESTIONS__;let A=__ANSWERS__;
 document.getElementById('why').textContent=Q.why||'';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function media(c){const u='/file/'+encodeURI(c.file);return /\.(png|jpe?g)$/i.test(c.file)?`<img src="${u}" alt="">`:`<video src="${u}" autoplay loop muted playsinline></video>`}
-async function save(id,answer,note,marks){A[id]={answer,note:note??(A[id]||{}).note??''};if(marks)A[id].marks=marks;draw();
-  try{const r=await fetch('/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,answer,note:A[id].note,marks:marks||null})});A[id].ok=r.ok}catch(e){A[id].ok=false}draw()}
+async function save(id,answer,note,marks,right){A[id]={answer,note:note??(A[id]||{}).note??'',right:right??(A[id]||{}).right??''};if(marks)A[id].marks=marks;draw();
+  try{const r=await fetch('/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,answer,note:A[id].note,right:A[id].right,marks:marks||null})});A[id].ok=r.ok}catch(e){A[id].ok=false}draw()}
 const byId=id=>Q.questions.find(q=>q.id===id);
 function marksOf(q){const a=A[q.id]||{},n=(q.clips||[]).length;if(Array.isArray(a.marks)&&a.marks.length===n)return a.marks.slice();
   if(typeof a.answer==='number')return Array.from({length:n},(_,i)=>a.answer===0||i+1<a.answer?'yes':'no');return Array(n).fill(null)}
@@ -91,7 +97,11 @@ function draw(){const box=document.getElementById('qs');const keep=document.acti
       const opts=q.kind==='yes_no'?['Yes','No']:(q.options||[]);
       h+=opts.map(o=>`<button class="${a&&a.answer===o?'on':''}" onclick="save('${q.id}',${JSON.stringify(o).replace(/"/g,'&quot;')})">${esc(o)}</button>`).join('')+`</div>`;
       if(q.assume&&!a)h+=`<div class="hint">If you leave this, I will take: ${esc(q.assume)}</div>`;
-      if(q.note)h+=`<input type="text" data-note="${q.id}" placeholder="A few words on why (optional)" value="${esc((a||{}).note||'')}" onchange="save('${q.id}',(A['${q.id}']||{}).answer??null,this.value)">`}
+      const no=q.kind==='yes_no'&&a&&a.answer==='No';
+      if(q.note)h+=`<input type="text" data-note="${q.id}" placeholder="${no?'What looks wrong? A few words':'A few words on why (optional)'}" value="${esc((a||{}).note||'')}" onchange="save('${q.id}',(A['${q.id}']||{}).answer??null,this.value)">`;
+      if(no&&q.compare)h+=`<div class="cmp"><div class="clip">${media(q.compare)}<div class="lab">${esc(q.compare.label||"The film's version")}</div></div>
+        <div class="cmpq"><div>${esc(q.compare.ask||"What does the film's version get right there?")}</div>
+        <input type="text" data-note="r${q.id}" placeholder="A few words" value="${esc((a||{}).right||'')}" onchange="save('${q.id}','No',undefined,undefined,this.value)"></div></div>`}
     h+=`<div class="saved">${a&&a.ok?'Saved':a&&a.ok===false?'Not saved: is the session still running?':''}</div></section>`;return h}).join('');
   if(keep){const el=box.querySelector(`[data-note="${keep}"]`);if(el)el.focus()}
   const done=Q.questions.filter(q=>A[q.id]&&A[q.id].answer!==null&&A[q.id].answer!==undefined).length;
@@ -149,6 +159,8 @@ def main():
             a = answers()
             a[body['id']] = dict(answer=body.get('answer'), note=str(body.get('note') or '')[:500],
                                  at=time.strftime('%Y-%m-%dT%H:%M:%S'))
+            if isinstance(body.get('right'), str) and body['right'].strip():
+                a[body['id']]['right'] = body['right'][:500]
             if isinstance(body.get('marks'), list):
                 a[body['id']]['marks'] = [m if m in ('yes', 'no') else None for m in body['marks']][:64]
             out.write_text(json.dumps(a, indent=1, ensure_ascii=False), encoding='utf-8')

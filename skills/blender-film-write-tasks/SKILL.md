@@ -96,6 +96,22 @@ address. Each answer is saved to `answers.json` the moment it is given. Three ki
 ladder, a choice between named options. Nothing on the page they do not need, nothing to copy back to the chat, and
 do not write a page of your own. One page at a time.
 
+**Whenever the person turns a clip down, ask what the film's version gets right on that point.** Always, not only
+when a check is hard to write. Give every clip that is not the film's own a `"compare"` (the film's own clip,
+labelled). When they say No, the page shows the film's version beside the one they turned down and asks one
+line: "What does the film's version get right there?" Until then the film's clip stays unmarked among the others.
+Their answer is saved as `"right"`, beside what they found wrong (`"note"`), and both go into
+`examples/examples.jsonl` and `instruction_check/person_words.md` in their words.
+- What they found wrong says one way of failing. What the film's version gets right says what is wanted, and one
+  such statement rules out many ways of failing. Use it first.
+- It is the person's own words about what is wanted, so it can be the source of a sentence in the instruction
+  (step 11, case D, after both tests), or it can show that a sentence already there has a check reading too
+  little (case B: the check gets a part). The order of changes decides which.
+- Take it as they said it. Do not ask them to be more exact about a shape or an amount: "curves outward and then
+  up" is what a viewer sees; an angle or a length is a recipe for the film's own version.
+_(why: a person turned down a result for looking like "two distinct shapes" and could not say more. Every question
+they had been asked was about a fault. Faults are without end; what the film's flame did right was one thing)_
+
 **No answer is worked out from where the person clicked.** Every clip that needs an answer has its own buttons,
 and each button's text says what pressing it means for that clip ("Looks right", "Doesn't look right"). Never ask
 the person to click "the first one that..." or "the last one that...": a click on clip 1 can mean "this is the
@@ -447,8 +463,8 @@ When the run of step 7 has finished:
 3. Grade it. For every check it failed, record the reading, the pass mark, what it actually made, and a class:
    **hard** (understood, did not manage it), **unclear** (did something the words allow), **wrong check** (does
    what the sentence says and the check says not), **broken** (the environment or the grader failed).
-4. Show the person its clip beside the film's own, unmarked: yes or no, and a few words on what looks wrong. That
-   is all they are asked. They are never asked whether a reason of theirs belongs in the instruction.
+4. Show the person its clip beside the film's own, unmarked: yes or no, a few words on what looks wrong, and after
+   a No what the film's version gets right there (part 2). That is all they are asked. They are never asked whether a reason of theirs belongs in the instruction.
 5. **From the record**, change only this:
 
    | Finding | Change |
