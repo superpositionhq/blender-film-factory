@@ -1,0 +1,424 @@
+<!-- DRAFT. Not installed. A rewrite of skills/blender-film-write-tasks/SKILL.md as one procedure, with a contractor
+     mode (default) and an admin mode. It replaces the installed skill only when its owner says so. -->
+
+# Writing a film's tasks
+
+A task gives another agent one stretch of this film's real work to do again: a scene to start from and a written
+description, and nothing else. Checks then score what that agent hands back. Tasks are written after the film is
+finished, from how it was really made.
+
+Tasks live outside the film, in `<BFF_ROOT>/tasks/<slug>/<task name>/`. Use this skill and the blender-film-factory
+tools only. `T` below is `python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py`.
+
+**Two modes.**
+
+- **Contractor mode (the default).** Everything in parts 1 to 5. It runs on the person's own machine with the
+  agent they already use. It needs no Docker, no container and no key beyond the agent's own sign-in. It ends with
+  a bundle sent to the factory's owners.
+- **Admin mode.** Part 6, done by the factory's owners on their own machine after a bundle arrives, or straight
+  after part 5 when the person writing the task is an admin. It adds the container, the Harbor export and the runs
+  by the buyer's model. Do part 6 only when the person says they are working in admin mode or the machine config
+  has `"role": "admin"`. In contractor mode, never start it and never tell the person it is missing.
+
+Words used here: the **person** directed the film. The **instruction** is the text the solver is given. The
+**start** and the **reference** are the two scenes. A **check** is one thing that is scored; its **measure** is the
+code that reads it; a **reading** is the number that code gives for one scene; its **pass mark** is the line the
+reading has to reach. A **solver** is an agent attempting the task.
+
+## 1. Rules that apply at every step
+
+1. **The reference is what is good.** The person accepted it. Nothing later reopens that, and the instruction
+   never asks for more than the reference shows.
+2. **The instruction says what the person said, in their words, and nothing else.** The session adds no outcome,
+   no quality word, no quantity and no scope. It never describes the reference to make a loose word exact.
+3. **One sentence of the instruction is one check.** A check scores only what its sentence says.
+4. **A check reads the result, never how it was built.** Another good solution, built another way, passes.
+5. **The person reacts; the session analyses.** The person is asked direct questions about things they can see.
+   They are never asked to approve a document, weigh checks, or say whether a reason of theirs is a requirement.
+6. **Nothing waits on the person's patience.** Every step has a result without them where that is possible, and
+   what they are shown is short.
+7. **The session does not solve the task and does not brief the solver.** It knows the answer.
+8. **How a task is scored is fixed (part 3).** The session writes checks, measures and pass marks, and nothing
+   else about scoring.
+9. **Stop when a step brings nothing new, not after a count.** No step here has a fixed number of rounds.
+10. **Say so when a tool or a rule does not work as written.** Do not work round it silently.
+11. **Write every change down** in `<task>/changes.md` with what forced it.
+
+## 2. How to ask the person
+
+The person knows the film and nothing about tasks, checks or solvers.
+
+- **Say once, in two sentences, why you are asking.** "I am turning your notes on the flame into an exercise for
+  another AI: it gets the scene as it was before those notes and has to fix it from a written description. A few
+  things in your notes could be read two ways, and I want the description to say what you meant."
+- **Use the film's words.** "The close-up of the flame", "the finished version", "the other AI". Never "scope",
+  "span", "instruction", "reference", "check", "verdict", "outcome" or a direction's row number.
+- **One question, one decision, about something they can see**, with the picture or clip beside it. Quote their
+  own words back when the question is about something they said.
+- **Say what you will do if they just say yes.** "The flame is also in these three wider shots. I will ask for it
+  to look right in all of them. OK?"
+- **Ask only what changes what you will write.** Where the record answers it, do not ask.
+- **Number the questions.**
+- **Never ask for approval of a page.** Find the real decisions in it and ask those. When they are answered, say in
+  a line or two that it is settled and where the file is.
+- **When an answer contradicts one they gave before, point it out and let them correct it.** "You accepted this
+  one, with every other flame removed, and turned down the 16-tongue one for its gaps. Did you mean that?" Act on
+  the answer only after they reply. _(why: one mis-click removed a whole check before it was corrected)_
+
+**Questions with clips or pictures go on the factory's page**, the same in every agent:
+
+```
+python3 <BFF_ROOT>/blender-film-factory/tools/ask-page.py <task>/ask/<name>/questions.json
+```
+
+It prints an address on this machine; open it in the agent's browser pane if there is one, and give the person the
+address. Each answer is saved to `answers.json` the moment it is given. Three kinds of question: yes or no, a
+ladder, a choice between named options. Nothing on the page they do not need, nothing to copy back to the chat, and
+do not write a page of your own. One page at a time.
+
+## 3. How a task is scored (fixed; never decided in the session)
+
+- Each check has a weight from this table:
+
+  | weight | the check is |
+  |---|---|
+  | +10 | the main thing one of the person's directions asked for: the one change without which nobody would say that direction had been done. One per direction |
+  | +7 | anything else the person said in so many words about the main subject |
+  | +3 | a qualifier on something already checked (how tight, what angle, how even), or anything on a secondary object |
+  | -7 | something the instruction said to keep was changed |
+  | -3 | a lesser fault the fix tends to bring with it |
+
+- Score = (weight earned, less the weight of any error) / all the positive weight, from 0 to 1.
+- A +10 check earns all of its weight or none.
+- A +7 or +3 check that does not pass earns part credit by distance from its pass mark, in quarters up to three
+  quarters. Credit is zero at the reading of the nearest result the person turned down for that check, or at the
+  start's reading, whichever is nearer the pass mark.
+- **The score is never higher than the share of the +10 checks that pass.** Three of four caps it at 0.75.
+- Solved: score 0.9 or more, every +10 check passes, no error of -7.
+- A check with several readings has `parts`: it passes when every part passes, and until then earns the average
+  credit of the parts the start did not already meet.
+
+The checker does all of this. The person is never asked about any of it.
+
+## 4. The steps
+
+Do them in this order. Part 5 says which may overlap.
+
+### Step 1. Pick the spans
+
+```
+T spans <BFF_ROOT>/films/<slug>
+```
+
+writes `tasks/<slug>/SPANS.md`: every step in order with the direction it served, the person's directions and
+verdicts in their words, and the runs (neighbouring steps on one direction, with the scene saved before and after).
+
+A **span** is the stretch between two scenes. It is a task when: every step in it was directed by the person; the
+person accepted where it ends (a verdict after its last step and before the subject changed again); it asks for at
+least two things a viewer would notice or took several steps; and at least three checks can be written for it.
+
+1. Group the directions by subject: two are one subject when one cannot be fixed and judged without the other.
+2. For each subject list its runs and the verdict after each.
+3. **Join the runs of one subject.** Prefer one task for everything the person directed on a subject, from before
+   its first run to its accepted last. A late run alone starts from a scene where most of the work is done.
+4. **A task whose reference is close to its start is too easy.** Look at both side by side. If most of what makes
+   the reference right is already in the start, join more runs or drop it.
+5. Too small alone and not joinable: widen over neighbouring runs (everything directed inside is then part of the
+   ask), or drop it.
+6. Write `tasks/<slug>/spans_chosen.md`: each span, its steps, its directions, the accepting verdict, why it ends
+   there; and each run left out, with why.
+7. Tell the person which spans you chose in a few lines; ask only if a choice is really open.
+
+A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (part 7). Fewer tasks is fine.
+
+### Step 2. Make the two scenes and prove the start is clean
+
+- The reference is always a scene the film saved.
+- The start is a scene the film saved (`T snapshot <film> <task name> --start <step> --reference <step>`), or, for
+  joined runs, a scene **built forwards**: `T snapshot <film> <task name> --reference <step> --leave-out <the
+  subject's steps>` runs the film's own step scripts in order without the subject's steps. Never make a start by
+  taking the finished scene and putting things back: a `.blend` file keeps data nothing uses, and the finished
+  material stays inside it.
+- `T leftovers <task>` must say START CLEAN.
+- Compare the two scenes object by object and write `start_build/differences.md`. An object no left-out step
+  touched must read the same in both; one that does not was made differently by the rebuild (a step that is not
+  repeatable): give it the film's own shape with `tools/blender/take_from_reference.py` and note it.
+- Render the start and look: the fault the person named must be there.
+- **A difference the person's directions do not cover** is one question to them: ask for it too, or have the start
+  already carry it. Say which you would pick.
+
+### Step 3. Settle the instruction
+
+1. **Ask the person** whatever their recorded directions leave open: which objects and which shots their words
+   cover; what must stay as it is; which of two things they said at different times counts; and, for a loose word
+   where two readings would look different on screen, a few more of their own words (an open question, never
+   sentences to confirm).
+2. **Draft it**: what is wrong now, then what is wanted, then what to keep, then the closing line (everything is
+   made in the scene, no placeholder shapes left visible, the file still opens and renders).
+   - Only what a viewer sees. No method, setting, tool or value the person did not say.
+   - Name what the start already has by the name it has there. Never name something the solver must add.
+   - Nothing about checks, and nothing about how the answer is handed in.
+   - Every "wanted" sentence and keep line names its source in `instruction_check/sources.md`: the direction and
+     the person's words. A sentence with no source comes out or becomes a question.
+3. **Two fresh readers, at the same time.**
+   - *Against the start.* Given the instruction, the person's directions in their words, and the start as rendered
+     (the clip too when the instruction says anything about movement). It lists: (1) methods or values the person
+     did not say; (2) anything about checks or limits on how to work; (3) asks left out or added; (4) words two
+     artists would read differently; (5) statements about the start the picture contradicts.
+   - *Against the reference.* Given only the instruction and the reference (clip, and stills from two other
+     angles). It lists every sentence the reference does not satisfy.
+4. **Act on the findings.** Reword and send to a new reader for as long as findings of kinds 1, 2 and 5 are new and
+   fewer. A finding that comes back after its own rewording goes to the person. Where the reference does not show
+   what a sentence asks, settle it with the person now: their words change to what the reference shows, or that
+   part comes out. Never leave it for later clips.
+5. The instruction is settled when every question is answered and a reader finds nothing of kinds 1, 2 and 5. It
+   is not yet frozen: step 6 has one window.
+
+### Step 4. Write the checks in words
+
+`<task>/checks.md`, from the instruction alone. One check per sentence under "what is wanted", and one per keep
+line. For each: what a reviewer looks at and in which shot; what passes and what fails, in words, with no number;
+its sentence; its weight and row from part 3.
+
+- A sentence the start already half meets is still one check, with parts.
+- A check that could only pass on the start as a whole becomes an error of the same size (+7 becomes -7).
+- Every result scored from a picture also has a check that the thing is really in the scene, seen from another
+  side, and is not a flat picture facing the camera.
+
+Check the list: every sentence has a check; every check has a sentence; and a fresh reader, given the instruction
+and the list, answers for each check: could a result that does what the instruction says fail this? could one
+that does not do it pass? Either "yes" is a rewrite. Ask the person only where a check follows from their words
+without being said in them.
+
+### Step 5. Write the measure for each check
+
+Each task carries its own measuring code, in `<task>/measures/<name>.py`:
+
+```python
+def measure(q, tools):
+    """The check's sentence. What this reads, on what, in which shot, in what unit."""
+    return [{"at": "mid", "gap_cm": 1.4}]
+```
+
+`tools` gives `bpy`, `scene`, `np`, `pick`, `shot_list`, `camera_of`, `frames_of`, `render_still`, `render_mask`,
+`read_picture`, `hsv_of`, `pictures` and `exclude` (the start's object names). Use it in an item with
+`"measure": {"probe": "script", "file": "measures/<name>.py", "field": "gap_cm"}`, or under `"parts"`.
+
+A good measure:
+
+1. reads one check;
+2. reads what a viewer sees or what is really in the scene, never object counts, names, modifiers or keyframes;
+3. finds its subject without the solver's names: by a name the start has, by place, by being new, by the pixels;
+4. returns numbers a person can picture, and contains no pass mark;
+5. gives the same number every time on any machine: fixed frames, render size and samples, no randomness, no GPU;
+6. says so when it cannot read (`{"found": false}`), never a guessed zero;
+7. **is tried before it is trusted**: on the start and the reference the readings differ the right way; in a copy
+   of the reference with its subject changed by hand the number moves; with something else changed it does not.
+   Keep the trial in `measures_trial/`.
+
+No pass mark yet. A check no code can read after a real attempt is recorded as `cannot_measure` (part 7); its
+sentence stays in the instruction, unscored.
+
+### Step 6. The first clips: whole solutions built another way
+
+Build three or so whole solutions from the start, each by a different method from the reference and from each
+other, with their own code, each doing everything the instruction asks. Show their clips on the page with the
+reference among them, unmarked: "Would you accept this in the film, for what you asked?"
+
+- **One the person accepts, besides the reference, is enough to go on.** If a second is accepted, set it aside
+  untouched (`examples/kept_out.json`) and grade it once after step 10.
+- If none is accepted, read their reasons. Reasons the instruction covers: your builds were poor, build again.
+  Reasons it does not cover: see the window below, then build again.
+- Record each in `examples/examples.jsonl` with `verdict`, `words`, and `fails` (the checks their reasons name).
+  **A rejection counts only against the checks its reasons name**; for every other check that clip counts as good.
+
+**The one window.** Seeing other attempts for the first time, the person names things they never said. For each
+reason no check covers:
+
+- the reference shows what they asked for: add one sentence to the instruction in their words, run a fresh reader
+  on it, add its check and its measure. Tell them in a line what was added. Do not ask whether it is a requirement;
+- the reference has the same thing they complained of: write it down; nothing scores it;
+- the remark cannot be read: ask them to finish it.
+
+**After this the instruction is frozen.** Later reasons outside it are written down and change nothing. The one
+exception is step 11.
+
+### Step 7. Start the isolated solver run
+
+As soon as the instruction is frozen:
+
+```
+T solve <task>
+```
+
+It starts the agent's own command line, headless, in a new empty folder with only the start scene in it, and gives
+it the instruction word for word. Let it run in the background; its answer is graded in step 11 by the checks as
+they stand then. Do not start a solver any other way, and never write its prompt.
+
+### Step 8. Where "too much" begins
+
+The pass mark for "enough" of each quality needs no clips (step 9). Build clips only for "too much", and only
+where too much could look wrong: faster until frantic, more of a second colour until it is all that colour. Two or
+three steps from one accepted solution, plus a handful of the faults a different method brings. Build nothing for
+"too little" (the start is that side) and nothing that only puts back a fault the person already named.
+
+Show them as ladders, one per quality, starting with the accepted solution: "Where does this stop looking right?"
+Expect a handful. An unanswered ladder leaves that check without an upper mark and blocks nothing.
+
+### Step 9. Set the pass marks and prove the task
+
+```
+T separate <task>      # every measure on every judged clip, the start and the reference
+T check <task>         # the start must score 0, the reference must be solved
+```
+
+- **Enough:** the reading of the less good of the accepted solutions, less the noise between two renders.
+- **Too much:** between the last ladder step they accepted and the first they did not.
+- **Zero:** `"zero"` in `expect` is the reading of the nearest clip they turned down for that check.
+- Every check passes every accepted clip and every rejected clip whose reasons do not name it, and fails every
+  clip rejected for it. A check whose measure cannot do that is rewritten (and tried again as in step 5).
+- Write each check into `task.json` with its line from `checks.md` as `description`. Only a VALID task goes on.
+- Regrade every judged clip. Report accepted and rejected separately.
+
+### Step 10. Aim at the checks' blind spots
+
+Build a few clips meant to pass every check while looking wrong, and a few meant to look right while failing one.
+The person says yes or no. A wrong-looking clip that passes: that check's measure has a blind spot. A right-looking
+clip that fails: the measure reads how it was built, or the mark is too strict. Fix, regrade everything (no earlier
+verdict may flip), and test each mark you moved with a clip placed beside it. Repeat until a round changes nothing.
+Then grade the set-aside solution, if there is one: it must pass.
+
+Then a **fairness read**: a fresh reader gets the instruction and each check as one sentence with its pass mark,
+and marks any check a solver could fail while doing what the instruction says. Fix the measure or the mark.
+
+### Step 11. Read the solver run, fix, and run again
+
+When the run of step 7 has finished:
+
+1. `outside.json` in its folder must be empty. Anything in it means the run does not count: run again.
+2. **Read the whole record before the score** and write `solver_runs/<run>/fairness.md`: what the solver took the
+   task to be, set beside the instruction; where it hesitated, guessed or went back, and on which sentence; what
+   stopped it that was not the task.
+3. Grade it. For every check it failed, record the reading, the pass mark, what it actually made, and a class:
+   **hard** (understood, did not manage it), **unclear** (did something the words allow), **wrong check** (does
+   what the sentence says and the check says not), **broken** (the environment or the grader failed).
+4. Show the person its clip beside the film's own, unmarked.
+5. Change only this:
+
+   | Finding | Change |
+   |---|---|
+   | hard | nothing |
+   | wrong check | its measure or its pass mark; if no code can read the sentence fairly, take the check out (`cannot_measure`) |
+   | unclear | the wording of that one sentence, to what the person meant; no new sentence; a fresh reader |
+   | broken | the environment or the grader |
+   | they reject it for something a sentence says and no check reads | a part added to that sentence's check |
+   | it passes everything and they reject it for a reason a check covers | that check's measure |
+   | they reject it for a reason outside the instruction | written down; nothing changes |
+
+   Never add a check for something the instruction does not say, change a weight, or tighten a mark because the
+   solver did well. After a change to a check, regrade every judged clip: no verdict of the person may flip.
+6. **After any change, run `T solve` again with a new agent, and repeat from 1.** Stop when a run brings nothing
+   to change. Keep every run.
+
+### Step 12. Hand the task over
+
+Say to the person, in a few lines, what the task is and that it is finished on their side. Then make the bundle:
+everything that exists only on this machine and that nobody else could recreate.
+
+- the task folder: `task.json`, `start.blend`, `reference.blend`, `measures/`, `checks.md`, `changes.md`,
+  `start_build/`, `check/`;
+- `instruction_check/` (sources, reader reports);
+- `examples/` with `examples.jsonl` and every judged `.blend` (clips can be rendered again; leave them out);
+- `ask/` (the questions and the person's answers);
+- `solver_runs/` (each run's prompt, record, answer, grade and `fairness.md`);
+- `tasks/<slug>/SPANS.md`, `spans_chosen.md`, `skipped.jsonl`.
+
+Zip it as `tasks/<slug>/<task name>.bundle.zip` and tell the person where it is and where to send it. In
+contractor mode the session stops here.
+
+## 5. What may run at the same time
+
+Start a slow step as soon as everything it reads is settled. A step may start early only when nothing it reads can
+still change.
+
+| Step | Reads only | May start |
+|---|---|---|
+| the two readers of step 3 | the draft | together |
+| building the whole solutions of step 6 | the instruction, the start | when step 3's questions are answered, alongside steps 4 and 5 |
+| rendering the trial copies of step 5 | the reference | while the other measures are written |
+| the solver run of step 7 | the instruction, the start | when the instruction is frozen, alongside steps 8 to 10 |
+| regrading judged clips after a check changes | the checks, the clips | while the next clips are built |
+
+Never together: two pages of questions; a pass mark before the verdicts it rests on. If something a running step
+read changes after all, that run does not count: say so and run it again.
+
+## 6. Admin mode: container, Harbor, and the buyer's model
+
+Only in admin mode. It starts from a task that has been through step 11, here or from a bundle.
+
+1. **Export.** `T harbor <task> --out tasks/<slug>/harbor` writes two Harbor tasks from the same instruction and
+   checks: `-scene` (the solver saves the scene) and `-script` (the solver hands in one bpy script, which the
+   verifier runs twice on fresh copies of the start; it must run and give the same result both times). The script
+   form's hidden solution is the film's own steps as one script; the command runs and grades it, and it must say
+   SOLVED.
+2. **Build both images.** `docker build --platform linux/amd64` on `environment/` and on `tests/`. The verifier's
+   build runs `check` inside the image and fails unless the start scores 0 and the reference is solved there.
+   When it fails, a reading differs in that environment: fix the measure, export again. Never move a pass mark to
+   get a build through.
+3. **In the verifier image, grade and keep the output of:** the reference three times (same verdict on every
+   check); every judged clip (each check still agrees with the person; a mark set from another machine's readings
+   is set again from these); a result that does what is asked but changes something kept (that penalty only); an
+   answer the verifier cannot use: missing, will not open, a script that errors or never ends (0 with a reason,
+   never a hang or part credit); the reference saved under a new name and reopened (same score).
+4. **One sealed run by the model the task was written with**, in the solver's image, where it can reach nothing
+   but the instruction and the start scene. Read it as in step 11. This is the fairness run that counts.
+5. **The buyer's model.** Run the model the delivery standard names, in the harness and at the effort it names,
+   set explicitly. Three runs; keep all three whatever they score; report their mean. Run any baseline models the
+   standard names beside them. A run spoiled by the environment or the grader is fixed and run again and is never
+   a low score.
+6. **Read every run** as in step 11, and show the person the clips blind. Then:
+
+   | The person | The checks | Change |
+   |---|---|---|
+   | accepts | pass | nothing |
+   | rejects | fail, on a check that covers their reason | nothing: the task is hard there |
+   | accepts | fail | that check's measure or pass mark; regrade everything |
+   | rejects | pass | the measure of the check that covers their reason; outside the instruction: written down |
+   | rejects, and several solvers made the same mistake while following the instruction | the wording of that sentence; the runs are made again |
+
+7. **Difficulty.** Report the mean of the buyer's model's three runs. Where the standard accepts only tasks under
+   a given mean, a task over it is not delivered as it stands. Making it harder means a wider span or more joined
+   runs, never a stricter check.
+8. Keep the two Harbor folders, every run's record and grade, and the person's verdicts together.
+
+## 7. When a step cannot be finished
+
+Change things in this order: a check's measure, its pass mark, the wording of a sentence, the span. Never weaken
+a task to get it through.
+
+| Where | What it means | Do |
+|---|---|---|
+| the start already shows what is asked | the start is too late | join earlier runs or pick an earlier start |
+| the reference fails something the person asked for | wrong reference | end the span at the round they accepted |
+| the film does not build without the subject's steps | the steps depend on each other | use the single runs, or a wider span |
+| a finding survives its own rewording | the trouble is in what is asked | the person |
+| the person accepts none of the whole solutions, for reasons the instruction covers | the builds are poor | build again, differently |
+| no code reads a check | it cannot be measured | `cannot_measure`; fewer than three checks left: skip the span |
+| the checks keep disagreeing with new clips | the measures read the wrong thing | rewrite them from the sentence, not from the clips |
+| solver runs keep bringing changes | the instruction is unclear at its core | tell the person; widen or drop the span |
+
+A span that does not become a task is one line in `tasks/<slug>/skipped.jsonl`:
+`{"span", "directions", "ask", "reason": "too_small | no_verdict | cannot_measure | start_already_right | reference_does_not_meet_it | does_not_build_without_it | instruction_not_settled", "detail"}`.
+Never drop one silently, and never bend one into a task by checking something easier than what was asked.
+
+## 8. What must never reach the solver
+
+The solver gets the instruction and the start scene. The checks, the measures, the reference, the examples, the
+readers' reports, the film and its step scripts never reach it. The start has nothing of the answer in it
+(`leftovers`), and the instruction says nothing of the checks.
+
+## 9. When a task comes back from review
+
+A reviewer reads `CARD.md` and asks: does each check follow from the instruction; would another good solution pass
+each; is anything counted twice or scored from something the instruction never says. Fix what they name under
+these rules, run `check` again, and say in one line what changed.
