@@ -216,6 +216,10 @@ clip that no longer looks right" could not tell whether clicking clip 1 accepted
   words about the main subject, +3 to qualifiers and secondary objects. That is enough to prove the task and
   score the early runs: with a dozen checks, a weight moves a score very little. Do not patch them check by
   check as the task changes.
+- The rules about how the weights balance (at least two +10 checks, at least one error, the errors together
+  under half of the positive weight) are rules of the delivered rubric. Before hand-over the checker only warns
+  about them: they never stop a task being proved or a solver being run. Do not regroup checks, move a check
+  to the other side or change a weight to quiet that warning before step 12.
 - **They are settled once, in step 12**, from the clips the person judged and one page where they say how much
   each thing matters, and they are frozen with the task. A weight is never changed because of a score.
 - Score = (weight earned, less the weight of any error) / all the positive weight, from 0 to 1.
@@ -374,7 +378,12 @@ in words, with no number; the words of the instruction it reads; its provisional
   side, and is not a flat picture facing the camera.
 - Checks are measured. A model may be asked one plain fact a picture shows ("is the cup on the table"), never
   whether something looks good, and such questions carry at most a fifth of a task's weight.
-- What must stay is an error check on each thing the instruction said to keep.
+- What must stay is an error check on each thing the instruction said to keep. Keep those few: one check for
+  the objects and effects that had to stay, one for the cameras and when each shot begins and ends, each with a
+  part per thing. A scene with a lot to keep otherwise ends with more error weight than work.
+- Something the person asked for is never an error check, even when a result can get it wrong in an ugly way:
+  a result that fails it loses that thing's credit. Errors are for what was already right and got broken, and
+  for faults the fix tends to bring with it.
 
 Check the list with a fresh reader, given the instruction and the list. It marks in the instruction every thing
 described about the result (the thing, not each word that colours it) and names the check that reads each; any

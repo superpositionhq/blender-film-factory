@@ -240,6 +240,10 @@ worse than everything called right. Exit code 0 when every note is seen, 3 when 
 to 1. **Solved**: the reward is 0.9 or more (`"pass_threshold"` in `task.json` sets another mark), every item of weight
 +10 passes, and no error of -7 or worse has happened.
 
+**The weight rules are checked at hand-over.** `validate` and `check` only warn when a task has fewer than two
++10 items, no negative item, or negative weights adding up to half the positive weights or more: weights are
+provisional until the task is handed over. `harbor` and `bundle` refuse a task that breaks any of the three.
+
 **Pass or fail.** Every measured item passes or not against its pass mark and earns all of its weight or none;
 there is no part credit. A check with `parts` passes when every part passes. `"zero"` and `"partial"` in `expect` are
 read from older task files and ignored. `grade.json` gives each item's `value`, `passed` and `hit` (1 or 0).

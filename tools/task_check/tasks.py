@@ -60,9 +60,13 @@ def selector_names(item):
     return names
 
 
-def validate(task):
-    """(errors, warnings) from the task file alone."""
+def validate(task, final=False):
+    """(errors, warnings) from the task file alone. The three rules about how the weights balance (two +10 items,
+    one negative item, negatives under half the positives) are rules of the delivered rubric. Weights are
+    provisional until the task is handed over, so before then (final=False) those three are warnings and do not stop
+    a task being proved or a solver being run on it. The export for hand-over passes final=True and they are errors."""
     err, warn = [], []
+    balance = err if final else []
     if task.get('schema') != SCHEMA:
         err.append(f'schema must be {SCHEMA!r}')
     for key in ('name', 'title', 'instruction'):
@@ -177,11 +181,13 @@ def validate(task):
     pos = [i for i in items if isinstance(i.get('weight'), int) and i['weight'] > 0]
     neg = [i for i in items if isinstance(i.get('weight'), int) and i['weight'] < 0]
     if sum(1 for i in pos if i['weight'] == 10) < 2:
-        err.append('at least 2 items of weight +10 (what decides whether the task is done)')
+        balance.append('at least 2 items of weight +10 (what decides whether the task is done)')
     if not neg:
-        err.append('at least 1 negative item (an error that would spoil the result, such as breaking what was right)')
+        balance.append('at least 1 negative item (an error that would spoil the result, such as breaking what was right)')
     if pos and sum(-i['weight'] for i in neg) >= 0.5 * sum(i['weight'] for i in pos):
-        err.append('the negative weights must add up to less than half the positive weights')
+        balance.append('the negative weights must add up to less than half the positive weights')
+    if not final:
+        warn += ['before hand-over, when the weights are settled: ' + b for b in balance]
     judged = sum(abs(i['weight']) for i in pos + neg if 'judge' in i)
     if pos and judged > JUDGE_SHARE * sum(i['weight'] for i in pos):
         err.append(f"judge items carry {judged} of {sum(i['weight'] for i in pos)} points: no more than "
