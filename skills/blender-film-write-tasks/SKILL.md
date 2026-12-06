@@ -108,6 +108,13 @@ The person knows the film and nothing about tasks, checks or solvers.
   to look right in all of them. OK?"
 - **Ask only what changes what you will write.** Where the record answers it, do not ask.
 - **Number the questions.**
+- **Every time you hand the person something to look at, say first where things stand, in one or two lines and in
+  their terms.** How many of the four things are done before the other AI gets its real try, which are left, and
+  what this page settles. "Three of four done. Left: one fault you named that my measuring still misses. This
+  page tests the fix." After the real try has started: "The other AI is working (about 40 minutes). Meanwhile
+  this page ...". After it: what its result showed and whether that was the last step. Never leave them
+  answering pages with no idea how many are left. _(why: a person answered nine pages over seven hours with no
+  sign of how near the end was)_
 - **Never ask for approval of a page.** Find the real decisions in it and ask those. When they are answered, say in
   a line or two that it is settled and where the file is.
 - **When an answer contradicts one they gave before, point it out and let them correct it.** "You accepted this
@@ -224,6 +231,22 @@ in the instruction matters.
 ## 4. The steps
 
 Do them in this order. Part 5 says which may overlap.
+
+**The first aim is a real solver run on checks you can trust enough.** Steps 1 to 6 exist to get there, and they
+are not where the checks are finally judged: a solver working alone from the instruction brings the faults that
+matter, and no clip made before it does. So do not polish the checks on round after round of blind builds. Keep
+`<task>/ready.md` from step 5 on, with these four lines and "yes" or "not yet, because ..." against each:
+
+1. The untouched start scores 0 and the reference scores 1 (`T check` says VALID, on the provisional marks).
+2. Every fault the person has named on a clip has a check that said "not met" on that clip.
+3. No check says "not met" on a clip the person accepted.
+4. The last page of clips named no fault that was new, and no prediction on it was wrong.
+
+**The moment all four say yes, start the solver run (step 7).** Do not wait for an accepted alternative, a ladder
+or a tidier measure: write in `ready.md` what has not been shown (for example "no result built another way has
+been accepted") and go. What is still open is worked on while the solver runs. The solver's result is then the
+test of the checks (step 11), and it is read the same way as every clip: prediction first, the person's answer,
+fault by fault.
 
 ### Step 1. Pick the spans
 
@@ -632,7 +655,8 @@ After this, changing the instruction is the fourth thing to try, not the first (
 
 ### Step 7. Start the isolated solver run
 
-As soon as the instruction is frozen:
+As soon as the four lines of `ready.md` say yes (the top of part 4). The checks go into `task.json` with their
+provisional marks so that `T check` can prove the task; step 9 sets the marks again later. Then:
 
 ```
 T solve <task>
