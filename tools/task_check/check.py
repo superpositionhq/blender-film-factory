@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import judge, tasks, verdict
+from . import isolation, judge, tasks, verdict
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / 'machine' / 'lib'))
@@ -65,7 +65,7 @@ def stamps(task, blend, exclude, queries):
     return out
 
 
-def measure(blend, task, work, exclude, with_shots=True, fresh=False):
+def measure(blend, task, work, exclude, with_shots=True, fresh=False, isolated=False, grader_graphics=False):
     """Run the probe on one .blend. Returns its output with 'values': one reduced value per measured item.
 
     Readings are kept in <work>/readings.json with a stamp each (see stamps). A reading whose stamp has not changed
@@ -103,8 +103,15 @@ def measure(blend, task, work, exclude, with_shots=True, fresh=False):
         (work / 'queries.json').write_text(json.dumps({'exclude': exclude, 'task_dir': str(task['_dir']), 'queries': q_todo, 'shots': s_todo}, indent=1), encoding='utf-8')
         if (work / 'probe.json').is_file():
             (work / 'probe.json').unlink()
-        r = subprocess.run([exe, '-b', str(blend), '--python', str(PROBE), '--', str(work / 'queries.json'),
-                            str(work / 'probe.json'), str(work)], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        args = [str(blend), '--python', str(PROBE), '--', str(work / 'queries.json'),
+                str(work / 'probe.json'), str(work)]
+        if isolated:
+            # Only the submitted scene, the trusted probe and measurement code are readable.
+            # Grading a new scene has no reason to open the reference or earlier viewing footage.
+            r = isolation.run_blender(exe, args, work, [blend, PROBE, task['_dir'] / 'measures'], timeout=1800,
+                                      grader_graphics=grader_graphics)
+        else:
+            r = subprocess.run([exe, '-b', *args], capture_output=True, text=True, encoding='utf-8', errors='replace')
         (work / 'blender.log').write_text((r.stdout or '') + (r.stderr or ''), encoding='utf-8')
         if not (work / 'probe.json').is_file():
             raise SystemExit(f'the probe did not finish on {blend}:\n' + ((r.stdout or '') + (r.stderr or ''))[-1500:])
@@ -192,7 +199,7 @@ def check(task, answers=None, fresh=False):
 RUN_ANSWER = REPO / 'tools' / 'blender' / 'run_answer.py'
 
 
-def run_script(task, script, out_dir, tag, limit=600):
+def run_script(task, script, out_dir, tag, limit=600, isolated=False):
     """Run a solver's script on a fresh copy of the task's start scene. Returns (result .blend or None, info)."""
     import time
     exe = bffroot.blender()
@@ -206,8 +213,22 @@ def run_script(task, script, out_dir, tag, limit=600):
     result = work / 'result.blend'
     t0 = time.time()
     try:
-        r = subprocess.run([exe, '-b', str(scene), '--python-exit-code', '3', '--python', str(RUN_ANSWER), '--', str(mine), str(result)],
-                           capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=limit)
+        if isolated:
+            # Submitted code writes only to this disposable room. Import just the regular result.
+            import tempfile
+            with tempfile.TemporaryDirectory(prefix='task-answer-') as directory:
+                room = Path(directory).resolve()
+                shutil.copy2(scene, room / scene.name)
+                shutil.copy2(mine, room / mine.name)
+                args = [str(room / scene.name), '--python-exit-code', '3', '--python', str(RUN_ANSWER),
+                        '--', str(room / mine.name), str(room / result.name)]
+                r = isolation.run_blender(exe, args, room, [RUN_ANSWER], timeout=limit)
+                if r.returncode == 0:
+                    isolation.copy_regular(room / result.name, result)
+        else:
+            r = subprocess.run([exe, '-b', str(scene), '--python-exit-code', '3', '--python', str(RUN_ANSWER),
+                                '--', str(mine), str(result)], capture_output=True, text=True,
+                               encoding='utf-8', errors='replace', timeout=limit)
         log, code, timed_out = (r.stdout or '') + (r.stderr or ''), r.returncode, False
     except subprocess.TimeoutExpired as e:
         log, code, timed_out = str(e.stdout or '') + str(e.stderr or ''), 124, True
@@ -227,22 +248,22 @@ def same_reading(a, b):
     return a == b
 
 
-def grade_script(task, script, out_dir, answers=None, limit=600):
+def grade_script(task, script, out_dir, answers=None, limit=600, isolated=False, grader_graphics=False):
     """Score a solver's script: run it twice on fresh copies of the start scene, grade the first result, and
     require the second to read the same on every measured item. A script that does not run, or that gives two
     different results, earns 0 (the gates). Writes grade.json and reward.json like grade()."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     gates = {}
-    a, gates['runs'] = run_script(task, script, out_dir, 'a', limit)
+    a, gates['runs'] = run_script(task, script, out_dir, 'a', limit, isolated)
     detail = None
     if a:
-        detail = grade(task, a, out_dir, answers)
-        b, second = run_script(task, script, out_dir, 'b', limit)
+        detail = grade(task, a, out_dir, answers, isolated=isolated, grader_graphics=grader_graphics)
+        b, second = run_script(task, script, out_dir, 'b', limit, isolated)
         base = json.loads((task['_dir'] / 'check' / 'result.json').read_text(encoding='utf-8'))
         differ = []
         if b:
-            again = measure(b, task, out_dir / 'candidate_b', base['start_objects'], with_shots=False)
+            again = measure(b, task, out_dir / 'candidate_b', base['start_objects'], with_shots=False, isolated=isolated, grader_graphics=grader_graphics)
             first = {}
             for i in detail['items']:
                 for one in (i.get('parts') or [i]):
@@ -266,7 +287,7 @@ def grade_script(task, script, out_dir, answers=None, limit=600):
     return detail
 
 
-def grade(task, blend, out_dir, answers=None, fresh=False):
+def grade(task, blend, out_dir, answers=None, fresh=False, isolated=False, grader_graphics=False):
     """Score a candidate scene. Writes grade.json always, and reward.json once nothing waits for a judge."""
     d = task['_dir']
     saved = d / 'check' / 'result.json'
@@ -276,7 +297,7 @@ def grade(task, blend, out_dir, answers=None, fresh=False):
     if base['verdict'] == 'INVALID':
         raise SystemExit('the task is INVALID: it cannot grade anything')
     out_dir = Path(out_dir)
-    cand = measure(blend, task, out_dir / 'candidate', base['start_objects'], fresh=fresh)
+    cand = measure(blend, task, out_dir / 'candidate', base['start_objects'], fresh=fresh, isolated=isolated, grader_graphics=grader_graphics)
     answers, reasons = judge.ask(task, out_dir / 'candidate', cand['shots'], answers)
     sc = score(task, cand, base['start_values'], base['reference_values'], answers)
     reward, solved, pending = verdict.reward(task['items'], sc, float(task.get('pass_threshold', verdict.PASS_THRESHOLD)))

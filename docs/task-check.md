@@ -264,8 +264,16 @@ same on every measured item (numbers within 0.004 or 2 %). A failed gate gives r
 starts the agent's command line headless in a new empty folder outside the film root, holding only the start scene,
 and gives it the instruction word for word plus the hand-in lines. It writes `<task>/solver_runs/<time>-<agent>-<answer>/`:
 `prompt.md`, `record.jsonl`, the answer, `grade/`, `run.json` and `outside.json` (every action in the record that
-names a path under the film root, the task or the film, or searches the whole disk). The agent runs as the same
-user and could reach those files, so a run with anything in `outside.json` is marked `"counts": false`. No Docker.
+names a path under the film root, the task or the film, or searches the whole disk). The solver receives a private workspace and a Blender tool. The tool has no network access and can write only in
+that workspace. A nonempty outside-access audit, a missing submission or an incomplete grade excludes the run.
+Submitted Python runs in a second disposable workspace. The measurement worker can read the submission and
+the trusted measurement code. macOS uses a native deny-by-default worker. Other hosts require a Codex CLI
+with permission-profile sandbox support. A platform that cannot enforce its profile fails the operation.
+
+To retry a submitted answer with the same isolation, run `grade <task> <submission> --out <new-directory> --isolated`.
+On macOS a trusted operator can add `--grader-graphics` to a solve or isolated grade for a task whose authored renderer needs the local
+window and application registration services. Only the measurement worker gets that access. The solver
+and the process that executes its submitted Python use the original policy.
 
 **Harbor.** `harbor <task> --out <dir> [--answer scene|script|both] [--solution f.py] [--no-verify]` writes one
 Harbor task per way of answering: `instruction.md`, `task.toml`, `environment/`, `data/input_files/`, `solution/`,

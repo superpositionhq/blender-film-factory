@@ -7,7 +7,7 @@
   python tools/task-check.py regrade <task> [--fresh]        score every judged clip and solver result again and say
                                                              only where the task and the person disagree (REGRADE.md)
   python tools/task-check.py card <task>                     write CARD.md again from the last result
-  python tools/task-check.py grade <task> <scene.blend | script.py> --out <dir> [--answers f.json] [--fresh]
+  python tools/task-check.py grade <task> <scene.blend | script.py> --out <dir> [--answers f.json] [--fresh] [--isolated] [--grader-graphics]
                                                              score another scene, or a script (run twice on fresh
                                                              copies of the start; it must run and give the same result
                                                              both times): <dir>/grade.json and, once every
@@ -20,7 +20,7 @@
   python tools/task-check.py moved <film> [--thread <name>] [--before <step> --after <step>] [--out <dir>] [--width 320]
                                                              for each direction a person gave: which measurements read
                                                              differently before and after the work (MOVED.md)
-  python tools/task-check.py solve <task> [--agent claude|codex] [--answer scene|script] [--limit 7200] [--model m]
+  python tools/task-check.py solve <task> [--agent claude|codex] [--answer scene|script] [--limit 7200] [--model m] [--grader-graphics]
                                                              one isolated attempt by a fresh headless agent in an empty
                                                              folder, given the instruction word for word: its record,
                                                              what it reached outside its folder, and its score
@@ -218,7 +218,7 @@ def main(argv=None):
     if cmd == 'solve':
         return solve.run(args[1], agent=opt(args, '--agent'), answer=opt(args, '--answer') or 'scene',
                          limit=opt(args, '--limit'), model=opt(args, '--model'), nudge=opt(args, '--nudge'),
-                         kind=opt(args, '--kind'))
+                         kind=opt(args, '--kind'), grader_graphics='--grader-graphics' in args)
     if cmd == 'harbor':
         return harbor.run(args[1], opt(args, '--out'), answer=opt(args, '--answer') or 'both', solution=opt(args, '--solution'),
                           verify='--no-verify' not in args)
@@ -268,6 +268,9 @@ def main(argv=None):
         target = Path(args[2]).resolve()
         grader = check.grade_script if target.suffix == '.py' else check.grade
         extra = {} if target.suffix == '.py' else {'fresh': '--fresh' in args}
+        if '--grader-graphics' in args and '--isolated' not in args:
+            raise SystemExit('--grader-graphics requires --isolated')
+        extra.update(isolated='--isolated' in args, grader_graphics='--grader-graphics' in args)
         g = grader(task, target, Path(out).resolve(), read_json(opt(args, '--answers')), **extra)
         for name, gate in (g.get('gates') or {}).items():
             ok = gate.get('ran') and gate.get('same', True)

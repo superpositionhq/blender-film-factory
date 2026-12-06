@@ -10,8 +10,7 @@ Kept in <task>/solver_runs/<time>-<agent>/:
   prompt.md      exactly what the agent was given
   record.jsonl   everything the agent did, as its command line reports it
   outside.json   every place in the record that names a path under the film root, the task or the film, and every
-                 search of the whole disk: the agent could reach those files on this machine, so this is how a run
-                 that looked at them is known. A run with anything here does not count.
+                 search of the whole disk: the process boundary blocks private files. A run that names these paths in an action is excluded.
   the answer     scene.blend or solution.py as the agent left it
   grade/         the answer scored by the task's checks
   run.json       agent, seconds, exit code, whether the run counts, the reward
@@ -36,7 +35,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import check, harbor, tasks
+from . import check, harbor, isolation, tasks
 
 SEARCHES = (r'\bfind\s+/(?:\s|$)', r'\bfind\s+~', r'\bfind\s+/Users\b', r'\bfind\s+/home\b', r'\bmdfind\b', r'\blocate\s',
             r'\bfind\s+[A-Za-z]:\\', r'Get-ChildItem\s+-Path\s+[A-Za-z]:\\\s')
@@ -58,10 +57,10 @@ BUILD_TAIL = ('For this attempt only: {nudge}\nMake one complete pass that does 
 def prompt_for(task, mode, work, exe, limit):
     scene = work / 'scene.blend'
     if mode == 'scene':
-        tail = (f'The scene is `{scene}`. Blender 5.2 is at `{exe}` and runs without a display (`-b`). Work in any way '
+        tail = (f'The scene is `{scene}`. Use the factory_blender tool to run Blender 5.2 headlessly. Its args are Blender command-line arguments. Work in any way '
                 f'you like, inside the folder `{work}` only. Save your result to `{scene}`.')
     else:
-        tail = (f'The scene is `{scene}`. Blender 5.2 is at `{exe}` and runs without a display (`-b`). Work inside the '
+        tail = (f'The scene is `{scene}`. Use the factory_blender tool to run Blender 5.2 headlessly. Its args are Blender command-line arguments. Work inside the '
                 f'folder `{work}` only. Hand in one Python script, `{work / "solution.py"}`. It will be run as '
                 f'`blender -b scene.blend --python solution.py` on a fresh copy of the scene, and the scene as your '
                 f'script leaves it is what is judged; nothing you save yourself is looked at. The script must finish '
@@ -71,18 +70,7 @@ def prompt_for(task, mode, work, exe, limit):
 
 
 def command(agent, prompt, work, model, forbidden):
-    if agent == 'claude':
-        deny = [f'{tool}(/{p}/**)' for p in forbidden for tool in ('Read', 'Edit', 'Write', 'Glob', 'Grep')]
-        settings = json.dumps({'permissions': {'deny': deny}})
-        cmd = ['claude', '-p', prompt, '--output-format', 'stream-json', '--verbose', '--permission-mode', 'bypassPermissions',
-               '--settings', settings, '--strict-mcp-config', '--no-chrome', '--no-session-persistence',
-               '--setting-sources', 'project', '--disable-slash-commands']   # none of the person's own skills, hooks or connectors
-        return cmd + (['--model', model] if model else [])
-    if agent == 'codex':
-        cmd = ['codex', 'exec', '--skip-git-repo-check', '--json', '--ephemeral', '--ignore-user-config', '-C', str(work),
-               '--dangerously-bypass-approvals-and-sandbox']
-        return cmd + (['-m', model] if model else []) + [prompt]
-    raise SystemExit(f'unknown agent {agent!r}: claude or codex')
+    return isolation.solver_command(agent, prompt, work, model, check.bffroot.blender())
 
 
 def strings(x):
@@ -128,7 +116,21 @@ def outside(record, forbidden, work):
     return found
 
 
-def run(task_dir, agent=None, answer='scene', limit=None, model=None, nudge=None, kind=None):
+def blender_tool_unavailable(record):
+    """Distinguish a controller that cancelled every tool call from an attempted Blender solution."""
+    responses = []
+    for line in record.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        item = event.get('item') or {}
+        if event.get('type') == 'item.completed' and item.get('server') == 'factory_blender' and item.get('tool') == 'blender':
+            responses.append(item)
+    return bool(responses) and all(row.get('error') and row.get('result') is None for row in responses)
+
+
+def run(task_dir, agent=None, answer='scene', limit=None, model=None, nudge=None, kind=None, grader_graphics=False):
     task = tasks.load(task_dir)
     build = bool(nudge and nudge.strip())
     limit = int(limit or (900 if build else 7200))
@@ -175,28 +177,37 @@ def run(task_dir, agent=None, answer='scene', limit=None, model=None, nudge=None
     (out / 'outside.json').write_text(json.dumps(found, indent=1, ensure_ascii=False), encoding='utf-8')
     thing = work / ('scene.blend' if answer == 'scene' else 'solution.py')
     reward, solved, gates = None, None, None
-    if thing.is_file():
-        shutil.copy2(thing, out / thing.name)
-    if thing.is_file() and not build:
-        if answer == 'scene':
-            g = check.grade(task, out / thing.name, out / 'grade')
-        else:
-            g = check.grade_script(task, out / thing.name, out / 'grade')
-            gates = g.get('gates_passed')
-        reward, solved = g['reward'], g['solved']
+    handed_in = False
+    grade_error = "Blender access failed before any tool result was received." if blender_tool_unavailable(record) else None
+    try:
+        if thing.is_file() and code == 0 and not timed_out:
+            isolation.copy_regular(thing, out / thing.name)
+            handed_in = True
+        if handed_in and not build and not found and not grade_error:
+            if answer == 'scene':
+                g = check.grade(task, out / thing.name, out / 'grade', isolated=True, grader_graphics=grader_graphics)
+            else:
+                g = check.grade_script(task, out / thing.name, out / 'grade', isolated=True, grader_graphics=grader_graphics)
+                gates = g.get('gates_passed')
+            reward, solved = g['reward'], g['solved']
+    except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired, SystemExit) as exc:
+        grade_error = str(exc)
     info = dict(agent=agent, model=model, answer=answer, seconds=seconds, exit_code=code, timed_out=timed_out,
-                handed_in=thing.is_file(), counts=not found, outside=len(found), reward=reward, solved=solved,
-                gates_passed=gates, work_folder=str(work))
+                handed_in=handed_in, counts=handed_in and not found and grade_error is None,
+                outside=len(found), reward=reward, solved=solved, grading_error=grade_error,
+                gates_passed=gates, work_folder=str(work), isolated=True)
     if build:
         info.update(build=True, nudge=nudge.strip(), kind=kind, counts=False,
                     note='a blind build with a nudge: not a solver run, not graded, no evidence of fairness')
     (out / 'run.json').write_text(json.dumps(info, indent=1), encoding='utf-8')
     print(f"finished in {seconds} s (exit {code}{', timed out' if timed_out else ''}); "
-          + ('a build, not graded' if build and thing.is_file() else
-             f"reward {reward}{' SOLVED' if solved else ''}" if thing.is_file() else 'nothing handed in'))
+          + ('a build, not graded' if build and handed_in else
+             f"reward {reward}{' SOLVED' if solved else ''}" if handed_in else 'nothing handed in'))
     if found:
         print(f'THIS RUN DOES NOT COUNT: the record names {len(found)} place(s) outside the solver\'s folder (outside.json)')
     else:
         print('the record names nothing outside the solver\'s folder')
     print(out)
-    return 0
+    if grade_error:
+        print("Isolated grading did not finish:", grade_error)
+    return 0 if handed_in and not grade_error else 1
