@@ -92,6 +92,27 @@ reading has to reach. A **solver** is an agent attempting the task.
     "nothing" there when nothing was. _(why: nobody can stop a session reading a folder beside its own, and
     rewriting the same keep checks for every task is waste; but a pass mark or a sentence carried over was
     settled for another subject by another set of verdicts, and a silent copy cannot be told from work)_
+13. **The session uses its eyes to make the checks, and the person makes the final call.** The session can look at
+    frames, and so can a fresh viewer it starts. Vision never scores a result: the checks are measurements. But
+    everything the session builds while writing the task is looked at before it goes any further: a test clip, a
+    blind build, a ladder step, a solution built another way, the drawing of what a measure found, a solver's
+    result. For each, three fresh viewers, each alone, say whether it plainly has the thing in question, plainly
+    does not, or is unclear.
+    - *Plain either way:* settled without the person. A test clip that does not show its fault is rebuilt. A build
+      that plainly fails something the instruction says is knocked out. A measure that calls a plainly bad clip
+      fine, or a plainly good one bad, is changed and tried again. A try that plainly does not work is dropped
+      and the next one made.
+    - *Unclear, or the viewers split:* this is what the person is for.
+    The person is shown what has come through that, for the final call: the candidates that look right to the
+    viewers, and the unclear ones. They are never shown every attempt. "Plainly" means all three viewers gave the
+    same answer; two against one is unclear. A viewer saying a clip looks right never makes it accepted: only the
+    person accepts a result, and pass marks are set only from what they accepted. Every clip knocked out is one
+    line in `examples/knocked_out.jsonl` (the clip, what the viewers said, the sheet they saw), and the status
+    line says how many were knocked out, so the person can ask to see any of them. A knocked-out clip is still a
+    test of the checks: its prediction is compared with what the viewers said, marked as the viewers' answer and
+    not the person's.
+    _(why: a person was shown page after page of attempts, most of which anyone could see were wrong, and asked
+    for a verdict on each)_
 
 ## 2. How to ask the person
 
@@ -528,11 +549,13 @@ starts. Use that at three points, and keep each sheet and each answer in `measur
   the drawing misses what a viewer sees (fix what it reads) or it finds it and something else moves the number
   (height, speed, brightness, how much of it there is). For each such thing, build a pair that differs only in
   that and require the reading to stay on the same side for both.
-- *Before the person is asked anything about this thing.* Three fresh viewers answer first, each alone, from the
-  sheet and one plain question of fact. Where all three agree, that is the working answer and the person is not
-  asked. Only the clips the viewers split on go to the person, together on one page, each with "does this one
-  have it?". Their answers are labels: write them in `measures_trial/<check>/labelled.json` with the clip, and
-  run every later reading on all of them at once.
+- *Before the person is asked anything about this thing* (rule 13). Three fresh viewers answer first, each alone,
+  from the sheet and one plain question of fact. Where all three agree, that is the working answer: use it to
+  knock a reading out or keep it, and try again, without the person. The person gets one page when a reading
+  has come through all of that: the clips the viewers split on and the reading's line among them, each with
+  "does this one have it?". Their answers are the final call and are labels: write them in
+  `measures_trial/<check>/labelled.json` beside the viewers' answers (kept apart), and run every later reading
+  on all of them at once.
 
 The person is asked for labels on clips, never to look at an experiment, approve a reading or decide what the
 checks should do about it. A measure that is still being worked on is the session's work: say in the status line
@@ -636,7 +659,9 @@ picked in `builds/nudges.md`.
    so it cannot steer toward it or away from it.
 
 **From the builds to the page.** As each build lands, open a frame. Drop a build that failed or is unfinished.
-From the rest keep about five: the ones that differ most from the reference and from each other, to the eye.
+Put the rest through rule 13: a build three viewers each say plainly fails something the instruction asks for
+is knocked out and recorded, with the checks' prediction beside what the viewers said. From what is left keep
+about five: the ones that differ most from the reference and from each other, to the eye.
 Render clips for those only and show them on one page with the reference among them, unmarked: "Does this look
 right to you?", and after a No what looks wrong and what the film's version gets right
 on that point (part 2).
