@@ -514,6 +514,32 @@ person happens to have judged. Make the test material the property needs, and it
 6. **Only then show the person**, as one ladder on the page, to confirm the reading draws the line where their eye
    does.
 
+**Look before you measure, and look before you ask.** The session can see pictures, and so can a fresh reader it
+starts. Use that at three points, and keep each sheet and each answer in `measures_trial/<check>/looking/`:
+
+- *Before the first reading.* Put frames of a result the person accepted and one they turned down for this thing
+  side by side, unlabelled, a strip of frames in order for anything that moves. Give three fresh viewers the
+  person's own words and the two sheets, and ask which one has the thing and what in the picture told them.
+  When they pick the right one, what they say they looked at is the list of readings to try, in their order.
+  When they cannot, the difference is not in those frames: change the frames (another moment, another shot,
+  the subject alone) before writing any code.
+- *After every reading.* Draw what the reading found on the frame it read: the edge it traced, the patch it
+  counted, the points it compared. Open that picture for every clip the reading put on the wrong side. Either
+  the drawing misses what a viewer sees (fix what it reads) or it finds it and something else moves the number
+  (height, speed, brightness, how much of it there is). For each such thing, build a pair that differs only in
+  that and require the reading to stay on the same side for both.
+- *Before the person is asked anything about this thing.* Three fresh viewers answer first, each alone, from the
+  sheet and one plain question of fact. Where all three agree, that is the working answer and the person is not
+  asked. Only the clips the viewers split on go to the person, together on one page, each with "does this one
+  have it?". Their answers are labels: write them in `measures_trial/<check>/labelled.json` with the clip, and
+  run every later reading on all of them at once.
+
+The person is asked for labels on clips, never to look at an experiment, approve a reading or decide what the
+checks should do about it. A measure that is still being worked on is the session's work: say in the status line
+that it is and what is left, and carry on without them. _(why: a session tried a dozen readings of steam that
+looked enclosed, showed the person a page after most of them, and then asked whether to go on with a gap. Three
+viewers given the question had agreed with the person on seven of nine clips without the person being there)_
+
 Keep every attempt, its test clips and where it failed in `measures_trial/<check>/`. The loop does not give up
 after a number of tries. It changes course in two cases:
 
@@ -539,19 +565,26 @@ after a number of tries. It changes course in two cases:
 4. Only for +7 and +3 checks, and all such questions together carry at most a fifth of the task's weight (step 4).
 5. Say in `changes.md` that the check is answered by a model and what was tried before it.
 
-**Giving up is the last step and has a record.** Something the person asked for leaves the instruction, or is
-written as a known gap, only when `measures_trial/<name>/NOTES.md` shows all of this:
+**A thing the instruction asks for is never handed over unchecked.** There is no "known gap" for something the
+person asked for and turned a result down for: the task waits and the loop goes on. Do not ask the person
+whether to go on with a gap. `known_gaps.md` is only for what the instruction does not say (step 11).
+
+**Giving up is the last step and has a record.** Something the person asked for leaves the instruction only when
+`measures_trial/<name>/NOTES.md` shows all of this:
 
 - the property said as in point 1, with the reference's and the turned-down result's figures side by side;
 - five different kinds of reading, each with its test clips, its figures and why it failed, or a reading that
   worked on the test clips and disagreed with the person, with the question put to them and their answer;
 - the question to a model about the picture, with its trial.
 
+- the three looks above, with the sheets: what the viewers said told the clips apart, the drawing of what each
+  reading found, and the labelled clips.
+
 One failed reading is one failed reading. It is never a reason to take words out. **Taking a statement out is not
 a way to make the instruction and the checks match** (rule 3): when a reader says nothing reads a clause, the
-answer is the loop, and the next run waits for it. A step that would remove the person's words, or write a known
-gap, without that record is not done: go back into the loop. Then, with the record, show the person the ladder
-and say plainly that nothing checks this property; they decide.
+answer is the loop, and the next run waits for it. A step that would remove the person's words without that record is not done: go back into the loop. Then, with
+the record, show the person the ladder and say plainly that nothing checks this property; the only thing they
+are asked is whether those words stay in the description, and while they stay the task is not handed over.
 _(why: a person said the film's flames "have some curve to them". One reading was tried, how far the edge bows
 from a straight line; it failed; the words were taken out of the instruction and written down as a gap. The
 session's own reader had already measured the film's flame rising from 25 degrees at the holes to 60 under the
