@@ -290,9 +290,11 @@ def export(task, out, mode, meta, solution=None, limit=600):
     return dest, note
 
 
-def run(task_dir, out, answer='both', solution=None, verify=True):
+def run(task_dir, out, answer='both', solution=None, verify=True, final=False):
+    """final=True is the export for hand-over (the bundle): the rules on how the weights balance count there.
+    Before hand-over the export is a working one, for trying the script form or a container run, and they only warn."""
     task = tasks.load(task_dir)
-    errors, _ = tasks.validate(task, final=True)        # the delivered rubric: the weight rules count here
+    errors, _ = tasks.validate(task, final=final)
     if errors:
         raise SystemExit('the task file has errors (task-check.py validate): ' + '; '.join(errors[:3]))
     saved = task['_dir'] / 'check' / 'result.json'

@@ -236,6 +236,15 @@ in the instruction matters.
 
 Do them in this order. Part 5 says which may overlap.
 
+**The task that is delivered is the one answered with a bpy script.** A task is saved in two forms from the same
+instruction and checks: the solver hands in one bpy script, which is run on a fresh copy of the start scene, or
+the solver saves the scene. Both go into the bundle. The script form is the one tested all the way through:
+every solver run of step 7 and step 11, the sealed run and the buyer's model's runs (part 6) are script-form
+runs, and the task is finished when a script-form run ends it (step 11). The scene form is kept beside it and
+run only when someone asks for it. Blind builds (step 6) save the scene, since they are only material to look
+at. _(why: the buyer asked for Blender work written as bpy code; a task proved only on saved scenes had not
+been tested in the form that is delivered)_
+
 **The first aim is a real solver run on checks you can trust enough.** Steps 1 to 6 exist to get there, and they
 are not where the checks are finally judged: a solver working alone from the instruction brings the faults that
 matter, and no clip made before it does. So do not polish the checks on round after round of blind builds. Keep
@@ -668,11 +677,15 @@ As soon as the four lines of `ready.md` say yes (the top of part 4). The checks 
 provisional marks so that `T check` can prove the task; step 9 sets the marks again later. Then:
 
 ```
-T solve <task>
+T solve <task>          # the answer is one bpy script (the default); --answer scene only when asked for
 ```
 
 It starts the agent's own command line, headless, in a new empty folder with only the start scene in it, and gives
-it the instruction word for word. Let it run in the background; its answer is graded in step 11 by the checks as
+it the instruction word for word. The script it hands in is run twice on fresh copies of the start. A script
+that errors, or that leaves a different scene the second time, scores 0: that is the solver's result, not a
+fault of the run, unless the error is in the environment (Blender missing, the scene not there).
+Before the first run, see that the film's own steps, run as one script, score 1 in this form
+(`T harbor <task> --answer script --out <a scratch folder>` runs them and must say SOLVED); if they do not, the script form is broken, not the solver. Let it run in the background; its answer is graded in step 11 by the checks as
 they stand then. Do not start a solver any other way, and never write its prompt.
 
 ### Step 8. Where "too much" begins
@@ -951,10 +964,10 @@ Only in admin mode. It starts from a task that has been through step 11, here or
    is set again from these); a result that does what is asked but changes something kept (that penalty only); an
    answer the verifier cannot use: missing, will not open, a script that errors or never ends (0 with a reason,
    never a hang or part credit); the reference saved under a new name and reopened (same score).
-4. **One sealed run by the model the task was written with**, in the solver's image, where it can reach nothing
+4. **One sealed run by the model the task was written with**, on the `-script` task, in the solver's image, where it can reach nothing
    but the instruction and the start scene. Read it as in step 11. This is the fairness run that counts.
-5. **The buyer's model.** Run the model the delivery standard names, in the harness and at the effort it names,
-   set explicitly. Three runs; keep all three whatever they score; report their mean. Run any baseline models the
+5. **The buyer's model.** Run the model the delivery standard names, on the `-script` task, in the harness and
+   at the effort it names, set explicitly. Three runs; keep all three whatever they score; report their mean. Run any baseline models the
    standard names beside them. A run spoiled by the environment or the grader is fixed and run again and is never
    a low score.
 6. **Read every run** as in step 11, and show the person the clips blind. Then:

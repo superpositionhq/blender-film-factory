@@ -88,7 +88,7 @@ def run(task_dir, out=None):
     tmp = Path(tempfile.mkdtemp(prefix='task-bundle-'))
     try:
         try:
-            code = harbor.run(d, tmp / 'harbor')
+            code = harbor.run(d, tmp / 'harbor', final=True)
             if code:
                 manifest['harbor_problem'] = 'the solution script did not solve the task when run here: see the command output'
         except SystemExit as e:
