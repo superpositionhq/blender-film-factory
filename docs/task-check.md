@@ -298,3 +298,5 @@ What a person reads to review a task without opening Blender: the instruction, t
 is measured in plain words, what it read on the start and on the reference, and the verdict. The reviewer's
 questions are at its end. `check` writes it; a VALID verdict is needed, and it is not enough: a person still reads
 each item against the instruction.
+
+The archive `regrade` command accepts the same `--isolated --grader-graphics` switches as an isolated scene grade. Only verified input caches keyed by the exact scene SHA-256 are copied into the private probe room. The original cache, the film reference, and other scenes remain outside the worker.

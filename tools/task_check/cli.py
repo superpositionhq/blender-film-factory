@@ -4,7 +4,7 @@
   python tools/task-check.py check <task> [--answers f.json] [--fresh]
                                                              measure start.blend and reference.blend, prove the task,
                                                              write <task>/check/result.json and <task>/CARD.md
-  python tools/task-check.py regrade <task> [--fresh]        score every judged clip and solver result again and say
+  python tools/task-check.py regrade <task> [--fresh] [--isolated] [--grader-graphics]        score every judged clip and solver result again and say
                                                              only where the task and the person disagree (REGRADE.md)
   python tools/task-check.py card <task>                     write CARD.md again from the last result
   python tools/task-check.py grade <task> <scene.blend | script.py> --out <dir> [--answers f.json] [--fresh] [--isolated] [--grader-graphics]
@@ -225,7 +225,10 @@ def main(argv=None):
     if cmd == 'bundle':
         return bundle.run(args[1], out=opt(args, '--out'))
     if cmd == 'regrade':
-        return regrade.run(args[1], fresh='--fresh' in args)
+        if '--grader-graphics' in args and '--isolated' not in args:
+            raise SystemExit('--grader-graphics requires --isolated')
+        return regrade.run(args[1], fresh='--fresh' in args, isolated='--isolated' in args,
+                           grader_graphics='--grader-graphics' in args)
     if cmd == 'leftovers':
         return leftovers.run(args[1])
     if cmd == 'separate':

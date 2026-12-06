@@ -1,5 +1,6 @@
 """Host-enforced local Blender workers and the restricted solver CLI configuration."""
 from contextlib import contextmanager
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -35,6 +36,47 @@ def open_regular(source):
 def copy_regular(source, destination):
     with open_regular(source) as stream, destination.open("wb") as target:
         shutil.copyfileobj(stream, target)
+
+
+def stage_reviewed_inputs(task_dir, scene, work):
+    """Copy only verifier-owned inputs for the exact submitted bytes into its private scratch room."""
+    store = Path(task_dir) / ".trusted_verifier"
+    if not store.is_dir():
+        return
+    if store.is_symlink() or work.is_symlink():
+        raise ValueError("Trusted input directories must be real directories.")
+    digest = hashlib.sha256()
+    with scene.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    scene_id = digest.hexdigest()
+    for category in store.iterdir():
+        if category.is_symlink() or not category.is_dir():
+            continue
+        source = category / scene_id
+        if not source.is_dir():
+            continue
+        if source.is_symlink() or any(p.is_symlink() for p in source.rglob("*")):
+            raise ValueError("A verified input may not link outside its cache entry.")
+        destination_root = work / category.name
+        if destination_root.is_symlink():
+            raise ValueError("Refusing to follow a link in the probe scratch directory.")
+        destination_root.mkdir(exist_ok=True)
+        destination = destination_root / scene_id
+        if destination.is_symlink():
+            raise ValueError("Refusing to follow a link in the probe scratch directory.")
+        if destination.exists():
+            # The measurement callback checks the manifest and every source image. Never silently
+            # substitute a rerender for the exact sequence a person saw.
+            actual = destination / "manifest.json"
+            expected = source / "manifest.json"
+            if actual.is_symlink() or not actual.is_file() or not expected.is_file() or actual.read_bytes() != expected.read_bytes():
+                raise ValueError("Existing private input conflicts with the verified scene entry.")
+            continue
+        with tempfile.TemporaryDirectory(prefix=".staging-", dir=destination_root) as temp:
+            entry = Path(temp) / "entry"
+            shutil.copytree(source, entry)
+            entry.rename(destination)
 
 
 def blender_bundle(exe):

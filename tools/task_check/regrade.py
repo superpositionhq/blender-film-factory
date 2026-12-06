@@ -38,7 +38,7 @@ def failing(detail):
     return out
 
 
-def run(task_dir, fresh=False):
+def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
     task = tasks.load(task_dir)
     d = task['_dir'].resolve()
     ids = {i['id'] for i in task['items']}
@@ -46,7 +46,7 @@ def run(task_dir, fresh=False):
     rows = [r for r in rows if r['name'] not in ('start', 'reference')]
     table, again = [], 0
     for r in rows:
-        g = check.grade(task, r['blend'], d / 'examples' / '_grade' / r['name'], fresh=fresh)
+        g = check.grade(task, r['blend'], d / 'examples' / '_grade' / r['name'], fresh=fresh, isolated=isolated, grader_graphics=grader_graphics)
         again += len(g.get('read_again') or [])
         fails = failing(g)
         named = None if r['fails'] is None else [check_id(x, ids) for x in r['fails']]
@@ -67,7 +67,7 @@ def run(task_dir, fresh=False):
         print(f"  {r['name']}: {g['reward']}{' SOLVED' if g['solved'] else ''}" + (f" - {'; '.join(why)}" if why else ''), flush=True)
     runs = []
     for scene in sorted((d / 'solver_runs').glob('*/scene.blend')) if (d / 'solver_runs').is_dir() else []:
-        g = check.grade(task, scene, scene.parent / 'grade', fresh=fresh)
+        g = check.grade(task, scene, scene.parent / 'grade', fresh=fresh, isolated=isolated, grader_graphics=grader_graphics)
         again += len(g.get('read_again') or [])
         runs.append(dict(run=scene.parent.name, reward=g['reward'], solved=g['solved'], fails=failing(g)))
         print(f"  solver run {scene.parent.name}: {g['reward']}{' SOLVED' if g['solved'] else ''}", flush=True)

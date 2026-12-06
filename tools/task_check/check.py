@@ -106,6 +106,7 @@ def measure(blend, task, work, exclude, with_shots=True, fresh=False, isolated=F
         args = [str(blend), '--python', str(PROBE), '--', str(work / 'queries.json'),
                 str(work / 'probe.json'), str(work)]
         if isolated:
+            isolation.stage_reviewed_inputs(task['_dir'], Path(blend), work)
             # Only the submitted scene, the trusted probe and measurement code are readable.
             # Grading a new scene has no reason to open the reference or earlier viewing footage.
             r = isolation.run_blender(exe, args, work, [blend, PROBE, task['_dir'] / 'measures'], timeout=1800,

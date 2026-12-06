@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from isolation import copy_regular, run_blender, solver_command
+from isolation import copy_regular, run_blender, solver_command, stage_reviewed_inputs
 
 
 class SolverIsolation(unittest.TestCase):
@@ -21,6 +21,26 @@ class SolverIsolation(unittest.TestCase):
                 copy_regular(link, folder / "collected")
             copy_regular(original, folder / "collected")
             self.assertEqual((folder / "collected").read_text(), "scene")
+
+    def test_staged_inputs_are_private_and_scene_specific(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work = root / "probe"
+            work.mkdir()
+            scene = root / "input.blend"
+            scene.write_bytes(b"one scene")
+            key = hashlib.sha256(scene.read_bytes()).hexdigest()
+            store = root / ".trusted_verifier" / "camera"
+            entry = store / key
+            entry.mkdir(parents=True)
+            (store / "different-scene").mkdir()
+            (entry / "manifest.json").write_text("{}")
+            (entry / "frame").write_bytes(b"original")
+            stage_reviewed_inputs(root, scene, work)
+            self.assertEqual([p.name for p in (work / "camera").iterdir()], [key])
+            (work / "camera" / key / "frame").write_bytes(b"scratch edit")
+            self.assertEqual((entry / "frame").read_bytes(), b"original")
 
     def test_agent_settings(self):
         with tempfile.TemporaryDirectory() as tmp:
