@@ -18,6 +18,16 @@ high is not progress, and one that scores low is not a failure. Every result mad
 the description and the checks on. Results that have a thing are needed only so that its check is seen saying
 "met" on something besides the reference; results that lack it, so that it is seen saying "not met".
 
+**The session works out how the result is scored, from evidence, by itself.** This is the behaviour the whole
+skill depends on, and no other rule here may be read as limiting it. The person says what they want, in their
+own words, and judges what they can see. Everything about how that becomes checks is the session's to find out
+by experiment: it makes versions of the reference with one control changed, measures them all, and lets what
+moves together and what moves apart decide which of the person's points are one thing and which are several,
+which readings belong to a check and which do not, and which things can be judged by eye at all. It acts on
+what it finds without asking leave ("should these be one check?" is never a question for the person), keeps
+the brief in their words whatever the scoring becomes, and tells them afterwards in a few plain lines what it
+found and what changes for them. _(note 33; rule 3; C, step 8)_
+
 Tasks live outside the film, in `<BFF_ROOT>/tasks/<slug>/<task name>/`. Use this skill and the blender-film-factory
 tools only. `T` below is `python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py`. The reason behind each rule
 marked _(note n)_ is in [docs/write-tasks-why.md](../../docs/write-tasks-why.md).

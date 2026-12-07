@@ -3,6 +3,14 @@
 Each note is the case that produced a rule in [the task-writing skill](../skills/blender-film-write-tasks/SKILL.md).
 The skill says what to do; this file says what went wrong before it did.
 
+## Read this before changing the skill
+
+One behaviour is to be protected in every edit: **the session works out the structure of the scoring from
+evidence, by itself** (the paragraph of that name at the top of the skill, and note 33). When a rule is added
+or reworded, check that it does not make a session ask the person to decide something about checks, wait for
+them before regrouping, or stop experimenting on versions of the reference. Rules that tell the session to ask
+the person are about what the person wants and what they see, never about how the scoring is built.
+
 1. **The instruction and the checks are matched both ways after every change.** A sentence was reworded to rule
    out a kind of movement the person had rejected, the one reading tried for it did not work and was dropped,
    and a new solver run was started anyway. The description then asked for something no check could see. In
@@ -172,3 +180,12 @@ The skill says what to do; this file says what went wrong before it did.
     mark needs. On another task the same day a session made thirty versions of the reference with one control
     changed, found five of the person's points went right and wrong together, and merged their checks without
     asking, telling the person afterwards in five plain lines. That is kept as the rule.
+
+33. **The session works out the structure of the scoring from evidence, by itself.** On the spout steam task the
+    person had given five separate notes on how the steam looked. The session made thirty versions of the
+    finished steam with one control changed and measured them all. Reducing one control made all five notes go
+    wrong together and increasing it made all five come right; no version failed one and kept the other four.
+    It merged the five into fewer checks, kept every note in the brief in the person's words, and told them in
+    five plain lines what it had found and that there would be fewer rows to judge. It asked nothing. The
+    person called this the most effective piece of work in the run and asked that no later change to the skill
+    be allowed to curb it, so it is stated at the top of the skill as the behaviour everything else depends on.
