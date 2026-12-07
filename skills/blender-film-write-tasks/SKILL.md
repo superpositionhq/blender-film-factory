@@ -172,7 +172,7 @@ Answers are saved to `answers.json` as they are given. Kinds: yes or no, a ladde
 
 Every clip the person answers about is one line in `examples/examples.jsonl`
 (`{"name", "end": "build | step | aimed | own | solver", "how", "nudge", "things": {"<check>": "has | lacks"}, "close": {"<check>": "clear | close"}, "words", "right"}`)
-with its scene as `examples/<name>.blend`. `things` holds their answer for each check whose thing they were
+with its scene as `examples/<name>.blend`. `things` has their answer for each check whose thing they were
 asked about, and nothing else: a check they were not asked about is not in it. Clips are shuffled, unmarked,
 with the film's own among them. **An answer counts only for its own thing.** The session never answers for the
 person. (Older lines with an overall `"verdict"` are kept as a record; that verdict sets nothing.)
