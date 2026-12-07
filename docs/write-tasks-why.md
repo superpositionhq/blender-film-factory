@@ -90,4 +90,7 @@ The skill says what to do; this file says what went wrong before it did.
 24. **No overall verdict.** The person observed that the sessions had come to steer by whether a result passed
     or failed overall: asking for an overall verdict, reading the 0.9 "solved" flag as a target, and building
     checks to agree with accept or reject. What a task is for is that it is hard and that each check rightly
-    says whether a result did its one thing. A run that misses many things, each one rightly, is a good task.
+    says whether a result did its one thing. The same drift showed in sentences of the skill itself ("a run that misses many things,
+    each one rightly, counts as a good outcome"): the session is not after any outcome. The reference is the
+    finished result; the session builds a fair description and a fair verifier, and every result is test
+    material for them.

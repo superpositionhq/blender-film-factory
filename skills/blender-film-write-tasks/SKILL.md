@@ -9,6 +9,15 @@ A task gives another agent one stretch of this film's real work to do again: a s
 description, and nothing else. It hands back one bpy script. Checks then score the scene that script leaves.
 Tasks are written after the film is finished, from how it was really made.
 
+**What the session is building: a fair description and a fair verifier.** Fair means the description says what
+the person asked for and no more, and each check says "met" when its thing is in a result and "not met" when it
+is not, on results nobody tuned it to. In the end the buyer's model is run on the task and should score low.
+The finished result already exists: it is the reference, and it already shows the task can be done. **The
+session is never trying to make or find a result that does well.** A clip, a build or a solver run that scores
+high is not progress, and one that scores low is not a failure. Every result made or run is material to test
+the description and the checks on. Results that have a thing are needed only so that its check is seen saying
+"met" on something besides the reference; results that lack it, so that it is seen saying "not met".
+
 Tasks live outside the film, in `<BFF_ROOT>/tasks/<slug>/<task name>/`. Use this skill and the blender-film-factory
 tools only. `T` below is `python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py`. The reason behind each rule
 marked _(note n)_ is in [docs/write-tasks-why.md](../../docs/write-tasks-why.md).
@@ -49,7 +58,8 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
    spread over several checks so that it counts for more. Both directions are kept matched after every change:
    a new or changed sentence gets a check with a tried measure before anything else runs, and a check never
    gains a part, a limit or a condition the instruction does not already say. _(note 1)_
-4. **A check reads the result, never how it was built.** Another good solution, built another way, passes.
+4. **A check reads the result, never how it was built.** A result that has the thing, built another way, meets
+   the check.
 5. **The person reacts; the session analyses, and gets on with it.** They are asked about things they can see,
    and only about what the session and its viewers cannot settle by looking. They are never asked to approve a
    document, review an experiment, weigh checks, or say which way the work should go: they do not have what the
@@ -62,8 +72,8 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
    and to find faults nothing checks. Never skip a look because "checks do not use vision". Plain cases are
    settled without the person, and the person makes the final call on what comes through (part 3).
 7. **The session's own work is never the test of the task, and it never briefs the solver.** The session has seen
-   the reference, so anything it builds comes out like it and cannot show that the task can be done from the
-   instruction. Only a fresh agent, given the instruction and the start and nothing from the session, is a
+   the reference, so anything it builds comes out like it and cannot test whether the description and the checks are
+   fair to someone who has only the description. Only a fresh agent, given the instruction and the start and nothing from the session, is a
    solver. The session never writes a solver's prompt or adds a hint to it. It may build results as material to
    test the checks on (D), and those are never counted as solving the task.
 8. **How a task is scored is fixed (part 4).** The session writes checks, measures and pass marks, and nothing
@@ -79,9 +89,8 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
     Copy those, try each again on the new start and reference, and list them in `<task>/reused.md` ("nothing"
     when nothing). Take nothing about the subject: no instruction text, measure of the subject, pass mark,
     verdict or clip. _(note 2)_
-13. **There is no overall verdict on a result.** What a task is for is that it is hard, and that its checks say
-    rightly, thing by thing, which of the things the instruction describes a result does and which it does not.
-    Every question to the person, every viewer's answer, every pass mark and every sorting is about one thing in
+13. **There is no overall verdict on a result.** A check is judged on one thing: whether it says rightly if
+    that thing is in a result. Every question to the person, every viewer's answer, every pass mark and every sorting is about one thing in
     the instruction. Nobody is asked whether a result passes, fails, is accepted or looks right overall, and the
     total score and the "solved" flag never decide a step: a high or a low total is not itself a finding.
     _(note 24)_
@@ -273,8 +282,8 @@ _(note 9)_
   both ends for a range, with no margin. From then it moves only when they say a result beyond it has the
   thing. It is never moved toward the reference to make a task harder. What they said about other things on
   the same clip has no bearing on this mark. _(note 11)_
-- A good result nobody has seen will often miss one check, since each mark sits on the outermost result the
-  person said has that thing. When they say it has the thing, the mark moves.
+- Each mark sits on the outermost reading the person said has the thing, so a new result with the thing a
+  little further out misses that check. When they say it has the thing, the mark moves.
 
 The checker does the sums. The person is never shown any of this.
 
@@ -546,7 +555,7 @@ through B. Builds on the smaller model run several at once; builds on the sessio
 | 3. What the instruction does not say | a blind build, `unsaid` | a fresh agent told to do everything asked and the unusual thing where the instruction is silent | cell 5 |
 | 4. Built differently | a blind build, `method` | a fresh agent told to build it another way (a volume, curves, particles, geometry nodes) | cell 3 |
 | | a blind build, `reading` | a fresh agent told to read a loose word another way | unclear wording |
-| | the session's own build by another method | when no blind build has the main things like the film's version | cell 3, and a result built another way that has them |
+| | the session's own build by another method | when a check has only ever said "met" on the reference, because no build has had its thing | cell 3: a check too tight |
 
 ```
 T solve <task> --nudge "<one line>" --kind method|reading|unsaid     # a blind build: one pass, saves the scene
@@ -579,7 +588,8 @@ and teaches nothing. The person's sign-in covers these; no extra key is used.
    turn: a new result aimed at a check not yet tested both ways.
 
 **The loop stops when** every check has been rightly failed by something made to fail it and rightly passed by
-something that differs from the reference, and a whole round brings no wrong call. Then the person gets **one
+something that differs from the reference (a check only ever seen saying "met" on the reference has not been
+tested for being too tight), and a whole round brings no wrong call. Then the person gets **one
 page**: for each check, the clips the viewers could not settle on its thing, and one clip either side of its
 line for each check that changed, each asked about that one thing, with the film's own among them. Their
 answers are the final call: sort again by the table with their eye, fix, and run the loop again for any check
@@ -595,7 +605,7 @@ built differently has, by their answers, a thing every check reads, set one asid
 4. The last round named no new fault and made no wrong call.
 
 The moment all four say yes, go to E. Do not wait for a tidier measure. What has not been shown (for example
-"no result built another way has been seen with every thing done") is written in `STATE.md` and worked on while the solver runs.
+"check R04 has said "met" only on the reference so far") is written in `STATE.md` and worked on while the solver runs.
 
 ### E. The real solver run
 
@@ -609,8 +619,9 @@ T solve <task>          # one bpy script is the answer (the default); --answer s
 
 It starts the agent's own command line, headless, in a new empty folder with only the start scene, and gives it
 the instruction word for word. **The solver is the session's own model at its own effort, never a smaller one**:
-this run has to show the task can be done and test the checks on a serious attempt, and a weak solver fails
-for reasons that say nothing about either. The script it hands in is run twice on fresh copies of the start. A script that
+this run tests the description and the checks on a serious attempt by someone who has only the description,
+and a weak solver fails for reasons that say nothing about either. It is not there to show the task can be done:
+the reference shows that. The script it hands in is run twice on fresh copies of the start. A script that
 errors, or leaves a different scene the second time, scores 0: that is the solver's result, unless the error is
 in the environment. Let it run in the background. Never start a solver another way, and never write its prompt.
 
@@ -643,8 +654,9 @@ in the environment. Let it run in the background. Never start a solver another w
 8. **The task is finished when the latest solver run needed no change to a measure, a check or the
    instruction**: every thing in it sorted into cells 1 and 2, or what did not was settled by a pass mark their
    answer on that thing moved, or is a line in `known_gaps.md`. A run that was followed by a fix is never the
-   last run. Do not run again after a run that needed none, and do not build more clips. What the total came to
-   is not part of this: a run that misses many things, each rightly, is a finished analysis. _(note 18)_
+   last run. Do not run again after a run that needed none, and do not build more clips. The score is not part
+   of this: the analysis is finished when its check called every thing in the run rightly, met or not met.
+   _(note 18)_
 
 Keep every run.
 
