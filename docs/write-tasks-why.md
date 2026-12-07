@@ -94,3 +94,16 @@ The skill says what to do; this file says what went wrong before it did.
     each one rightly, counts as a good outcome"): the session is not after any outcome. The reference is the
     finished result; the session builds a fair description and a fair verifier, and every result is test
     material for them.
+
+25. **Four classes of test result, in a fixed order; one property per check.** On a second task the session was
+    free to pick any way of making a test result and leaned on whole fresh attempts. Those differ from the
+    reference in many things at once, so every check failed together on every one the person turned down, and
+    the only results said to have each thing were near-copies of the reference. Half the pass marks ended on
+    the reference's own reading. One check had twelve parts across three properties, and eight of them were
+    limits the untouched start already met; a result lost the whole check on one such limit. Six model runs
+    then scored 0 to 0.2, and nothing in the record could say whether the task was hard or the checks too
+    tight. The first task had gone the other way: a check for each property, and test results that were the
+    reference with one thing changed in steps, each judged by the person on that thing. So the classes are
+    named, each with what it is for (class 1 sets pass marks, class 2 tests keep errors, class 3 finds what is
+    too loose, class 4 finds what is too tight), class 1 goes first with the person, and a part the start
+    already meets is never inside a positive check.

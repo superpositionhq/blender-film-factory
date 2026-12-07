@@ -39,8 +39,8 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
 |---|---|---|
 | A. Scenes | pick the span; the start and the reference | told which part of the film |
 | B. Instruction | settle it in their words; a check in words for each thing asked; cut it to the least it can say | answers what is open; says yes once to the short wording |
-| C. Measures | a script per check, with a working pass mark | nothing |
-| D. Self-test loop | make a result with one thing changed; the checks answer; viewers look; sort; fix; repeat | one page at the end |
+| C. Measures | a script per check, with a working pass mark; each kept thing broken once; a ladder for each asked-for thing | nothing |
+| D. Self-test loop | four classes of test result in a fixed order; the checks answer; viewers look; sort; fix; repeat | one page of ladders at the start, one page at the end |
 | E. Real solver run | a fresh agent, alone, hands in a bpy script | nothing |
 | F. Analysis of the run | the same sorting, with the person's eye; back to D or E when something was wrong | says, thing by thing, what the eye could not settle |
 | G. Hand over | how much each thing matters; prove; bundle | one page |
@@ -276,7 +276,8 @@ _(note 9)_
   Do not patch them as the task changes. The rules on how they balance (two +10 checks, one error, errors under
   half the positive weight) only warn before hand-over and never stop a proof or a run.
 - **A pass mark has two lives.** A *working* mark is set when the measure is written (C): midway between the
-  reference's reading and the nearest known-bad one. It moves in the loop on what viewers plainly see. As soon
+  reference's reading and the nearest known-bad one. It moves in the loop on what viewers plainly see. The
+  person's first answers about a check's thing are on its ladder (D, class 1). As soon
   as the person has said of a result besides the reference that it has this check's thing, the mark is **the
   worst reading among the results they said have it**: the lowest for "at least", the highest for "at most",
   both ends for a range, with no margin. From then it moves only when they say a result beyond it has the
@@ -409,12 +410,18 @@ screen; or closed as "no difference on screen" with one line why. Read again aft
 each: what is looked at and in which shot, what passes and fails in words with no number, the words it reads,
 its provisional weight.
 
-- One want seen from several sides is one check with parts. Different wants are different checks.
+- **One check reads one property.** A want with several properties a viewer can tell apart (how much there is,
+  how soft its edge is, where it comes from) is several checks, each with its own sentence. Parts are only for
+  the same property read in more than one shot, or for the two ends of one reading. A check that needs more
+  than three parts is split. _(note 25)_
 - What must stay is an error check. Keep those few: one for the objects and effects kept, one for the cameras
   and when each shot begins and ends, each with a part per thing.
 - Something the person asked for is never an error check. Errors are for what was right and got broken, and
   for faults the fix tends to bring.
-- A thing the start already meets cannot be a positive check: it becomes an error of the same size.
+- A thing the start already meets cannot be a positive check: it becomes an error of the same size. The same
+  goes for a part: **no part the start already meets sits inside a positive check.** A limit on overdoing an
+  asked-for thing ("the outline is ragged") is an error check about that thing, and what the start had and
+  must keep is a keep error. _(note 25)_
 - Every result scored from a picture also has a check that the thing is really in the scene and not a flat
   picture facing the camera.
 
@@ -478,6 +485,15 @@ zero.
    into `task.json` and `T check` runs before any other clip is graded with it. The reading on the reference
    and on the start is then in `check/REFERENCE.md` with every other check's. A reading that was only tried in
    `measures_trial/` and never proved this way is not part of the task.
+7. **For a keep error, break the kept thing** (class 2 of part D). Make a copy of the reference with that one
+   kept thing changed and nothing else. The error must fire and no positive check may change its answer. No
+   viewer is needed. Keep them in `selftest/keep/`.
+8. **For a positive check, build its ladder** (class 1 of part D). From the reference, change only this
+   check's thing in steps: back toward the start, and past the reference toward too much where too much is
+   possible. Five or more steps each way, each with its reading. Every other check must give the same answer
+   on every step as on the reference. If another check moves, the two checks read one property between them,
+   or the step changed more than one thing: repair that before going on. Keep it in
+   `selftest/ladders/<check>/`.
 
 Only clips the viewers could not settle go to the person, together on one page, as "does this one have it?".
 Their answers are labels (`measures_trial/<check>/labelled.json`, kept apart from the viewers'), and every
@@ -541,21 +557,32 @@ grading proves the two scenes again first when anything changed (part 5).
 
 **The session tests its own checks, by looking, and the person sees the end of it.**
 
-**Ways to make a result to test with.** Pick whichever tests a check not yet tested both ways. Group 1 is
-cheapest and goes first; group 4 is slowest, so start those builds in the background as soon as the wording is
-through B. Builds on the smaller model run several at once; builds on the session's own model one at a time.
+**What gets tested: four classes.** Every result made to test with belongs to one class, and each class
+answers its own question. _(note 25)_
 
-| | Way | What it is | Hunts for |
-|---|---|---|---|
-| 1. One thing changed | a fault put in | a copy of a result that has the thing, with that thing broken, at several strengths | cell 4 |
-| | something that should not matter | a pair differing only in one other property a viewer can notice | cell 3 |
-| 2. Where the line is | a ladder toward too much | steps away from a result that has the thing until it stops looking like the film's version there | the far pass mark |
-| | a ladder toward too little | steps back toward the start | the near pass mark |
-| | aimed at a blind spot | built to look wrong while passing every check, or right while failing one | cells 3 and 4 |
-| 3. What the instruction does not say | a blind build, `unsaid` | a fresh agent told to do everything asked and the unusual thing where the instruction is silent | cell 5 |
-| 4. Built differently | a blind build, `method` | a fresh agent told to build it another way (a volume, curves, particles, geometry nodes) | cell 3 |
-| | a blind build, `reading` | a fresh agent told to read a loose word another way | unclear wording |
-| | the session's own build by another method | when a check has only ever said "met" on the reference, because no build has had its thing | cell 3: a check too tight |
+| Class | What it is | What the checks must do | How it is made | Who settles it |
+|---|---|---|---|---|
+| 1. An asked-for thing, at a different amount | the reference with one asked-for thing done less (toward the start) or more (past the reference) | that thing's check changes its answer at the right step; no other check moves | the check's ladder (C, step 8) | the person, on the ladder |
+| 2. A kept thing, broken | the reference with one thing that had to stay changed | its keep error fires; no positive check moves | C, step 7 | nobody: the error fires or it does not |
+| 3. A thing the reference does not have | a fault added, or something wrong that nobody asked for | an error fires when the instruction rules it out; a fault no check notices is a gap to settle (cells 4 and 5) | a fault put into a copy of the reference at several strengths; a result built to look wrong while passing every check; blind builds `unsaid` and `reading`; later the solver run | viewers; the person only for a fault no check covers |
+| 4. Another way of doing it right | a result that differs from the reference where the instruction leaves it open, or is built another way, and still has the things | no check changes its answer (cell 3: a check too tight) | a pair differing only in one other property a viewer can notice; a blind build `method`; the session's own build by another method | viewers, then the person once per build, thing by thing |
+
+**The order is fixed.** Class 2 was done in C. In D:
+
+1. **Class 1 first, for every positive check, with the person.** As soon as the ladders exist the person gets
+   one page: for each thing, its ladder beside the film's version, each step asked about that one thing (the
+   ladder question of `tools/ask-page.py`, in the words of part 2). Their answers set that check's pass mark
+   (part 4). Until they have answered, the mark is a working one and nothing from classes 3 and 4 moves it.
+2. **Class 4 next.** A check that says "not met" on one of these while viewers see its thing is too tight.
+   When a check has said "met" only on the reference and on its own ladder, make the session's own build by
+   another method for it.
+3. **Class 3 last.** Faults the session can think of, then the blind builds, which bring the faults nobody
+   thought of.
+
+Start the slow builds of classes 3 and 4 in the background as soon as the wording is through B; they are
+sorted in this order when they arrive. Builds on the smaller model run several at once; builds on the
+session's own model one at a time. **A whole fresh attempt differs from the reference in many things at once,
+so it never sets a pass mark and never stands in for a ladder.**
 
 ```
 T solve <task> --nudge "<one line>" --kind method|reading|unsaid     # a blind build: one pass, saves the scene
@@ -587,11 +614,12 @@ and teaches nothing. The person's sign-in covers these; no extra key is used.
 5. **Go again.** After a wrong call: the same clip until the check gets it right, then `T regrade`. After a clean
    turn: a new result aimed at a check not yet tested both ways.
 
-**The loop stops when** every check has been rightly failed by something made to fail it and rightly passed by
+**The loop stops when** the person has answered the ladder of every positive check, every keep error has
+fired on its broken copy, every check has been rightly failed by something made to fail it and rightly passed by
 something that differs from the reference (a check only ever seen saying "met" on the reference has not been
 tested for being too tight), and a whole round brings no wrong call. Then the person gets **one
 page**: for each check, the clips the viewers could not settle on its thing, and one clip either side of its
-line for each check that changed, each asked about that one thing, with the film's own among them. Their
+line for each check whose line moved since they answered its ladder, each asked about that one thing, with the film's own among them. Their
 answers are the final call: sort again by the table with their eye, fix, and run the loop again for any check
 they overturned. Pass marks become "the worst reading they said has it" from here (part 4). When a second result
 built differently has, by their answers, a thing every check reads, set one aside untouched
