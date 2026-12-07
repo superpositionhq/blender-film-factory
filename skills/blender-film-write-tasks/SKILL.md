@@ -412,8 +412,12 @@ its provisional weight.
 
 - **One check reads one property.** A want with several properties a viewer can tell apart (how much there is,
   how soft its edge is, where it comes from) is several checks, each with its own sentence. Parts are only for
-  the same property read in more than one shot, or for the two ends of one reading. A check that needs more
-  than three parts is split (`T validate` and `T check` refuse it). _(note 25)_
+  the same property read in more than one shot, or for the two ends of one reading. There is no limit on how
+  many, but every part must pass, so each added part is one more way to lose the whole check. `T validate`
+  warns about a positive check with more than three parts, and about one whose parts read different measures:
+  answer each warning in `checks.md`, in a line saying why the parts are one property, or split the check.
+  `examples/REGRADE.md` lists the checks that results keep missing by a single part: split such a check or
+  look at that part's pass mark. _(note 25)_
 - What must stay is an error check. Keep those few: one for the objects and effects kept, one for the cameras
   and when each shot begins and ends, each with a part per thing.
 - Something the person asked for is never an error check. Errors are for what was right and got broken, and
@@ -645,8 +649,8 @@ built differently has, by their answers, a thing every check reads, set one asid
   disagrees with the person on its thing.
 
 **Going back changes all of it.** After any change made back in B, C or D, the proof is made again by itself
-(part 5), the structure rules are tested again (`T check` says INVALID for a positive check with more than three
-parts, or with a part the untouched start already meets), and the task is NOT READY until `T regrade` has been
+(part 5), the structure rules are tested again (`T check` says INVALID for a positive check with a part the
+untouched start already meets, and warns about many parts or mixed measures), and the task is NOT READY until `T regrade` has been
 run on the task as it now stands. A solver run made before the change says nothing about the task after it:
 make a new one (E). _(note 26)_
 

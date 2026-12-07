@@ -41,6 +41,21 @@ def failing(detail):
     return out
 
 
+def tally(by_one, grade):
+    """For each positive check with parts that this result does not meet: count it, and count it again when exactly
+    one part is what it missed."""
+    for i in grade['items']:
+        parts = i.get('parts') or []
+        if i['weight'] <= 0 or len(parts) < 2 or i.get('passed'):
+            continue
+        missed = [p['id'] for p in parts if not p.get('passed')]
+        row = by_one.setdefault(i['id'], dict(missed=0, by_one=0, parts={}))
+        row['missed'] += 1
+        if len(missed) == 1:
+            row['by_one'] += 1
+            row['parts'][missed[0]] = row['parts'].get(missed[0], 0) + 1
+
+
 def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
     task = tasks.load(task_dir)
     d = task['_dir'].resolve()
@@ -49,7 +64,7 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
     print(f"  start {base.get('start_reward')}, reference {base.get('reference_reward')} ({base['verdict']})", flush=True)
     rows, skipped = separate.examples(d)
     rows = [r for r in rows if r['name'] not in ('start', 'reference')]
-    table, again = [], 0
+    table, again, by_one = [], 0, {}
     for r in rows:
         g = check.grade(task, r['blend'], d / 'examples' / '_grade' / r['name'], fresh=fresh, isolated=isolated, grader_graphics=grader_graphics)
         again += len(g.get('read_again') or [])
@@ -83,6 +98,7 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
                 why.append('turned down for ' + ', '.join(passed) + ', which pass' + ('es' if len(passed) == 1 else ''))
         if why and not things:
             why = ['(overall verdict, a record only) ' + w for w in why]
+        tally(by_one, g)
         table.append(dict(name=r['name'], accepted=r['accepted'], words=r['words'], named=named, reward=g['reward'],
                           solved=g['solved'], fails=fails, read_again=g.get('read_again') or [], disagrees=why,
                           things=things, values={i['id']: i.get('value') for i in g['items']}))
@@ -91,6 +107,7 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
     for scene in sorted((d / 'solver_runs').glob('*/scene.blend')) if (d / 'solver_runs').is_dir() else []:
         g = check.grade(task, scene, scene.parent / 'grade', fresh=fresh, isolated=isolated, grader_graphics=grader_graphics)
         again += len(g.get('read_again') or [])
+        tally(by_one, g)
         runs.append(dict(run=scene.parent.name, reward=g['reward'], solved=g['solved'], fails=failing(g)))
         print(f"  solver run {scene.parent.name}: {g['reward']}", flush=True)
     bad = [t for t in table if t['disagrees'] and not all(w.startswith('(overall verdict') for w in t['disagrees'])]
@@ -99,7 +116,7 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
     out.mkdir(exist_ok=True)
     (out / 'regrade.json').write_text(json.dumps(dict(schema='film-task-regrade/1', clips=table, solver_runs=runs,
                                                       skipped=skipped, readings_read_again=again,
-                                                      proved=base.get('proved'), disagreements=len(bad)), indent=1, ensure_ascii=False), encoding='utf-8')
+                                                      proved=base.get('proved'), disagreements=len(bad), lost_by_one_part=by_one), indent=1, ensure_ascii=False), encoding='utf-8')
     L = [f'# Regrade: {d.name}', '',
          f'{len(table)} judged clip(s), {len(runs)} solver result(s). {again} reading(s) read again in Blender; the rest '
          'came from the saved readings.', '',
@@ -130,6 +147,14 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
         L += ['', '## Each check against the person\'s answers on its thing', '',
               'The pass mark sits at the worst reading among the clips said to have the thing (skill, part 4).', '',
               '| Check | Pass mark | Said to have it | Said to lack it |', '|---|---|---|---|'] + per
+    close = [(c, r) for c, r in sorted(by_one.items()) if r['by_one'] >= 2 and r['by_one'] * 2 >= r['missed']]
+    if close:
+        L += ['', '## Checks often lost by one part', '',
+              'Every part of a check must pass. A check that results keep missing by a single part may be reading more '
+              'than one property, or that part\'s pass mark may be too tight: look at the part named.', '',
+              '| Check | Results that missed it | Missed by exactly one part | Which part |', '|---|---|---|---|']
+        L += [f"| {c} | {r['missed']} | {r['by_one']} | {', '.join(f'{p} ({n})' for p, n in sorted(r['parts'].items(), key=lambda x: -x[1]))} |"
+              for c, r in close]
     L += ['', '## Every clip', '', '| Clip | Answers | Score | Checks not met |', '|---|---|---|---|']
     L += [f"| {t['name']} | {', '.join(f'{k} {v}' for k, v in sorted(t['things'].items())) or ('overall: ' + ('yes' if t['accepted'] else 'no') if t['accepted'] is not None else '')} | "
           f"{t['reward']} | {', '.join(t['fails']) or 'none'} |" for t in table]

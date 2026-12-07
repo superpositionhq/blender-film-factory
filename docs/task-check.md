@@ -37,7 +37,11 @@ and `harbor` compare that stamp first. When it differs they run `check` again (o
 Blender; a judge's earlier answers are kept) and stop with the list of what is wrong when the reference no longer
 meets every check or the untouched start meets one. Nothing is graded by a task that does not prove.
 
-**Rules on how checks are built.** A positive check has at most three parts (`validate`, an error). No part of a
+**Rules on how checks are built.** `validate` warns about a positive check with more than three parts, and about
+one whose parts read different measures (different files under `measures/`, or different probes): every part
+must pass, so a check that mixes properties is lost on any one of them. `regrade` lists, under "Checks often lost
+by one part", each check that at least two results, and at least half of those that missed it, missed by a
+single part, with the part. No part of a
 positive check may be met by the untouched start: such a part cannot earn anything and can only lose the whole
 check, so `check` says INVALID and names the part. Make it an error check.
 

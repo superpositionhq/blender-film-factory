@@ -111,6 +111,9 @@ The skill says what to do; this file says what went wrong before it did.
 26. **The tool tests the rules, and tests them again after every change.** The rules of note 25 were first only
     text, and the task that broke them had been proved VALID dozens of times, because the proof asked only that
     the start score 0 and the reference 1. Its last solver run was also made before the last changes to its
-    checks, and nothing asked for another. So what a tool can read, the tool refuses: a positive check with too
-    many parts or with a part the start already meets; a solver run or an export while a ladder is unanswered,
-    an error check has never fired, or the saved results were not graded again since the last change.
+    checks, and nothing asked for another. So what a tool can read, the tool refuses: a positive check with a
+    part the start already meets; a solver run or an export while a ladder is unanswered,
+    an error check has never fired, or the saved results were not graded again since the last change. A limit of three parts was in the tool for a
+    few hours and taken out: a property read in five shots is five honest parts. The tool warns about many
+    parts and about parts that read different measures, and the regrade lists the checks that results miss by
+    one part.

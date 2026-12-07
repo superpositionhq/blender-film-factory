@@ -60,7 +60,12 @@ def selector_names(item):
     return names
 
 
-MAX_PARTS = 3      # the same property in more than one shot, or the two ends of one reading
+MANY_PARTS = 3     # more than this in one positive check is asked about, never refused
+
+
+def measure_name(m):
+    """What a part reads, without the shot or the field: the task's own measure file, else the probe."""
+    return str(m.get('file') or m.get('probe') or '')
 
 
 def validate(task, final=False):
@@ -106,9 +111,15 @@ def validate(task, final=False):
             err.append(f'{tag}: id is R01, R02, ...')
         if len(str(i.get('description') or '')) < 15:
             err.append(f'{tag}: description says in a sentence what is judged')
-        if (i.get('weight') or 0) > 0 and len(i.get('parts') or []) > MAX_PARTS:
-            err.append(f"{tag}: {len(i['parts'])} parts in one positive check; at most {MAX_PARTS}. One check reads one "
-                       'property: split it into a check for each property')
+        if (i.get('weight') or 0) > 0:
+            own = i.get('parts') or []
+            if len(own) > MANY_PARTS:
+                warn.append(f"{tag}: {len(own)} parts in one positive check, and every one must pass. Are they one "
+                            'property read in several shots? If they are several properties, make a check for each')
+            reads = sorted({measure_name(p.get('measure') or {}) for p in own} - {''})
+            if len(reads) > 1:
+                warn.append(f"{tag}: its parts read {len(reads)} different measures ({', '.join(reads)}). One check reads "
+                            'one property: say in checks.md why these are one, or make a check for each')
         if i.get('dimension') not in DIMENSIONS:
             err.append(f'{tag}: dimension must be one of {", ".join(DIMENSIONS)}')
         if i.get('criterion_type') not in ('Objective', 'Subjective'):
