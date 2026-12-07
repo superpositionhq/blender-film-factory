@@ -276,12 +276,16 @@ _(note 9)_
   Do not patch them as the task changes. The rules on how they balance (two +10 checks, one error, errors under
   half the positive weight) only warn before hand-over and never stop a proof or a run.
 - **A pass mark has two lives.** A *working* mark is set when the measure is written (C): midway between the
-  reference's reading and the nearest known-bad one. It moves in the loop on what viewers plainly see. The
+  untouched start's reading and the reference's. Where the start has nothing to read there, midway between the
+  reference's reading and the nearest known-bad one; the far end of a range (too much) is set the same way from
+  the nearest result with too much. A working mark never sits on the reference's own reading. It moves in the
+  loop on what viewers plainly see. The
   person's first answers about a check's thing are on its ladder (D, class 1). As soon
   as the person has said of a result besides the reference that it has this check's thing, the mark is **the
   worst reading among the results they said have it**: the lowest for "at least", the highest for "at most",
-  both ends for a range, with no margin. From then it moves only when they say a result beyond it has the
-  thing. It is never moved toward the reference to make a task harder. What they said about other things on
+  both ends for a range, with no margin. Their answer replaces the midway mark in both directions: it may
+  land nearer the reference than midway, or further from it. From then it moves only when they say a result
+  beyond it has the thing. It is never moved toward the reference to make a task harder. What they said about other things on
   the same clip has no bearing on this mark. _(note 11)_
 - Each mark sits on the outermost reading the person said has the thing, so a new result with the thing a
   little further out misses that check. When they say it has the thing, the mark moves.

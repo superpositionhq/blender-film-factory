@@ -117,3 +117,10 @@ The skill says what to do; this file says what went wrong before it did.
     few hours and taken out: a property read in five shots is five honest parts. The tool warns about many
     parts and about parts that read different measures, and the regrade lists the checks that results miss by
     one part.
+
+27. **The working mark is midway between the start and the reference; the person's ladder answer replaces it.**
+    Another set of tasks used the midway point as the final mark. Tried on the first task here from its saved
+    readings, midway marks changed 3 of 29 judged clips, all upwards and all clips the person had turned down:
+    their eye had put one mark much nearer the reference than midway and another much further from it. So
+    midway is where a mark starts, because it needs no clip and cannot sit on the reference, and the ladder
+    answer is where it ends.
