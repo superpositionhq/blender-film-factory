@@ -807,10 +807,39 @@ T regrade <task>       # only where the task and the person disagree
 
 ### Step 10. Aim at the checks' blind spots
 
-Build a few clips meant to pass every check while looking wrong, and a few meant to look right while failing one.
-The person says yes or no. A wrong-looking clip that passes: that check's measure has a blind spot. A right-looking
-clip that fails: the measure reads how it was built, or the mark is too strict. Fix, run `T regrade` (it must list no
-disagreement), and test each mark you moved with a clip placed beside it. Repeat until a round changes nothing.
+**The session tests its own checks in a loop, by looking, and the person sees the end of it.** One turn of the
+loop, which needs nobody:
+
+1. **Make a result with one thing changed on purpose.** A blind build with a nudge (step 6); a copy of an accepted
+   result with one thing pushed too far or taken away (step 8); a result meant to look wrong while passing every
+   check; one meant to look right while failing a check. Say in `selftest/<n>/intent.md` what was changed and
+   what the checks ought to say.
+2. **The checks answer first.** Write their answer for every check before anything is looked at (step 6).
+3. **Three fresh viewers look** (rule 13), each alone, with the instruction and the clip, and say for each thing
+   the instruction describes: plainly done, plainly not done, or unclear.
+4. **Sort each thing into one of five**, in `selftest/<n>/result.md`:
+
+   | The check said | The viewers said | It is | Do |
+   |---|---|---|---|
+   | met | plainly done | rightly passed | nothing |
+   | not met | plainly not done | rightly failed | nothing |
+   | met | plainly not done | wrongly passed: a blind spot | fix the measure or the provisional mark (step 5), run this clip again |
+   | not met | plainly done | wrongly failed: too tight, or it reads how the thing was built | the same |
+   | either | unclear, or they split | not settled by looking | keep the clip for the person |
+
+5. **Go again.** After a wrong call: the same clip, until the check gets it right, then every earlier clip again
+   (`T regrade`), since a fix can break what worked. After a turn with no wrong call: a new change aimed at a
+   check that has not yet been made to fail and to pass by something built for it.
+
+Stop when every check has been rightly failed by something made to fail it and rightly passed by something that
+differs from the reference, and a whole round brings no wrong call (rule 9). Then the person gets one page: the
+clips the viewers could not settle, and for each check that was changed in the loop, one clip either side of its
+line. Their answers are the final call. Where they disagree with the viewers, their answer stands, the check is
+fixed to it, and the loop runs again for that check. Pass marks for hand-over are still set only from what the
+person accepted (step 9); in the loop only provisional marks move.
+_(why: every wrong call a check made was found by the person, one page at a time, when most were plain to
+anyone looking)_
+
 Then grade the set-aside solution, if there is one: it must pass.
 
 Then the **fairness test**, which is made on real results and never by a reader. Take every result that was built
