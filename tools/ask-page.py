@@ -47,7 +47,8 @@ questions.json:
            button that jumps to it and back. Stills flip instantly; clips keep their place in time when
            flipped. Besides a step the person can say "None of them", "All of them" or "I can't see a
            difference along this row" (saved as "none", "all", "cannot_tell"; a step is saved as its 1-based
-           place). A thing with two bounds is two cutoff questions, one for each direction.
+           place). "all" and "none" mean the row did not reach its cut-off: extend it and ask again; no pass mark is
+           set from them. A thing with two bounds is two cutoff questions, one for each direction.
 
 Clip paths are relative to questions.json. Pictures (.png, .jpg) work in place of clips.
 
@@ -123,7 +124,8 @@ function pickLabel(q,i){return stepName(q,i)+(q.pick==='last'?' is the last one'
 function cutFilm(id){const q=byId(id);if(CUR[id]===q.film&&BACK[id]!==undefined){cutShow(id,BACK[id])}else{BACK[id]=CUR[id]??0;cutShow(id,q.film)}}
 function cutSaid(q,a){if(!a||a.answer===null||a.answer===undefined)return 'Nothing recorded yet. Move the slider, then say which one.';
   const v=a.answer,last=q.pick==='last';
-  if(v==='none')return 'Recorded: none of them.';if(v==='all')return 'Recorded: all of them.';
+  if(v==='none')return 'Recorded: none of them. The row will be taken further the other way and shown again.';
+  if(v==='all')return 'Recorded: all of them are fine. The row did not go far enough: it will be extended until one is not, and shown again.';
   if(v==='cannot_tell')return "Recorded: you can't see a difference along this row. It will be rebuilt or dropped, not guessed.";
   const i=v-1,n=q.clips.length,rest=last?(i<n-1?' Everything after it is too far.':''):(i>0?' Everything before it is not there yet.':'');
   return 'Recorded: '+stepName(q,i)+(last?' is the last one that still has it.':' is the first one that has it.')+rest}

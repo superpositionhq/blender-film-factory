@@ -196,7 +196,8 @@ The person knows the film and nothing about tasks, checks or solvers.
   `tools/ask-page.py`) says what changes along it and names its two ends in their words, marks where the
   film's version sits, and shows one version at a time with a slider, so they flip between steps in place.
   They pick the first step where the thing is as it should be (or the last that still has it), or say "none
-  of them", "all of them" or "I can't see a difference along this row". The page says back in words what it
+  of them", "all of them" or "I can't see a difference along this row". "All of them" means the row must be
+  extended until something fails (D, class 1); it is never taken as a cut-off at the row's end. The page says back in words what it
   recorded. Nothing beyond what it says back is taken from their click. "I can't see a difference" sets
   nothing: the row is rebuilt or the thing goes back to its measure (C, step 8). _(notes 7, 32)_
 
@@ -560,9 +561,13 @@ zero.
      and beyond the start's level if the start is not plainly wrong; one cut-off. "At most": steps run from
      the reference toward too much; one cut-off. A range: steps both ways with the reference in the middle;
      two cut-offs, asked as two rows.
-   - **Coarse first, spaced for the eye.** From a plainly wrong end to the reference with two to four steps
-     between, spaced by what looks different, not by equal readings (for many things each step doubles the
-     change). Never bunch steps around the working mark: steps a person cannot tell apart tell nothing.
+   - **Coarse first, spaced for the eye, and extreme enough to fail.** From a plainly wrong end to the
+     reference with two to four steps between, spaced by what looks different, not by equal readings (for
+     many things each step doubles the change). Never bunch steps around the working mark: steps a person
+     cannot tell apart tell nothing. **By default every row goes far enough that its end is certain to be
+     turned down**: at least to the start's level, and past it when the start is not plainly wrong on this
+     thing; for too much, well past anything a sensible result would do. A row that stops where everything
+     still passes has not found the cut-off, it has only shown the cut-off lies further out.
    - **Still or clip, by the thing.** A thing that is true at a moment (how much, how soft an edge, where it
      comes from) is shown as stills at one fixed frame, cropped and enlarged to where viewers said it shows
      (part 3, the focused look). A thing that only exists over time (it varies, it answers a movement, when
@@ -661,7 +666,12 @@ answers its own question. _(note 25)_
    what changes and which end is which, with the film's version marked, asking for the first step where the
    thing is as it should be or the last that still has it (part 2). Every thing's row goes to them, whatever
    the viewers think of where the cut-off is. Where their cut-off falls between two steps that look far
-   apart, show one finer row between those two. Their answers set that check's pass mark (part 4), and
+   apart, show one finer row between those two. **Where they would accept every step of a row ("all of
+   them"), the row did not reach far enough: extend it further out and show it again, until a step is turned
+   down.** No mark is set from a row on which nothing failed. If they still accept the row's end once it
+   has been taken as far as the thing can go (to the start's level and beyond), the thing is not something
+   they would turn a result down for: narrow or take out its sentence with one direct question (action D of
+   part 5), and its check goes with it. Their answers set that check's pass mark (part 4), and
    nothing else does: no viewer, build or solver run moves a mark or is used to look for where one belongs.
 2. **Class 4 next.** A check that says "not met" on one of these while viewers see its thing is too tight.
    When a check has said "met" only on the reference and on its own ladder, make the session's own build by

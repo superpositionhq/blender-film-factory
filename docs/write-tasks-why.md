@@ -189,3 +189,10 @@ the person are about what the person wants and what they see, never about how th
     five plain lines what it had found and that there would be fewer rows to judge. It asked nothing. The
     person called this the most effective piece of work in the run and asked that no later change to the skill
     be allowed to curb it, so it is stated at the top of the skill as the behaviour everything else depends on.
+
+34. **A row goes far enough to fail, and is extended when nothing on it did.** On the first ladder page the
+    person looked at one row with a range and said they would turn down none of its steps. Under the rule as
+    written, both ends of that check's range would have moved out to the row's two outermost steps: a cut-off
+    set by how far the session happened to go, not by the person. A row on which everything passes has only
+    shown that the cut-off lies further out. So rows reach a certain failure by default, "all of them" extends
+    the row, and a thing they accept at any extreme is not a requirement and leaves the brief with one question.

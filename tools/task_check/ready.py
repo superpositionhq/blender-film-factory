@@ -19,7 +19,8 @@ def _json(path):
 
 def ladder_answered(folder):
     """A ladder page answered: answers.json (tools/ask-page.py) has a cut-off, or an older row with every step
-    marked. "I can't see a difference along this row" is not an answer: the row has to be rebuilt."""
+    marked. "I can't see a difference along this row", "all of them" and "none of them" are not answers: the row has
+    to be rebuilt or extended until one step passes and another fails."""
     a = _json(folder / 'answers.json')
     if not isinstance(a, dict):
         return False
@@ -28,8 +29,8 @@ def ladder_answered(folder):
             return False
         if v.get('marks'):                                  # the older row: every step marked yes or no
             return all(m in ('yes', 'no') for m in v['marks'])
-        ans = v.get('answer')                               # a cut-off: a step's place, or none / all of them
-        return (isinstance(ans, int) and not isinstance(ans, bool) and ans >= 1) or ans in ('none', 'all')
+        ans = v.get('answer')                               # a cut-off is a step's place. "all" and "none" are
+        return isinstance(ans, int) and not isinstance(ans, bool) and ans >= 1    # not: the row must be extended
     return any(given(v) for v in a.values())
 
 
