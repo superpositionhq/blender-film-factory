@@ -216,7 +216,7 @@ def main(argv=None):
         return moved.run(args[1], out=opt(args, '--out'), thread=opt(args, '--thread'), before=opt(args, '--before'),
                          after=opt(args, '--after'), width=int(opt(args, '--width') or 320), fresh='--fresh' in args)
     if cmd == 'solve':
-        return solve.run(args[1], agent=opt(args, '--agent'), answer=opt(args, '--answer') or 'scene',
+        return solve.run(args[1], agent=opt(args, '--agent'), answer=opt(args, '--answer') or 'script',
                          limit=opt(args, '--limit'), model=opt(args, '--model'), nudge=opt(args, '--nudge'),
                          kind=opt(args, '--kind'), grader_graphics='--grader-graphics' in args)
     if cmd == 'harbor':

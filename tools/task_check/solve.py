@@ -1,6 +1,9 @@
 """One isolated attempt at a task by a fresh agent, to see whether the task is fair.
 
-  python tools/task-check.py solve <task> [--agent claude|codex] [--answer scene|script] [--limit 7200] [--model <name>]
+  python tools/task-check.py solve <task> [--agent claude|codex] [--answer script|scene] [--limit 7200] [--model <name>]
+
+The answer is a bpy script unless --answer scene is given: the script form is the task that is delivered and tested to
+the end. A blind build (--nudge) always saves the scene, since it is only material to look at.
 
 Starts the agent's own command line, headless, in a new empty folder outside the film root that holds only the
 start scene. The agent is given the task's instruction word for word, with the lines that say how to hand the answer
@@ -130,7 +133,7 @@ def blender_tool_unavailable(record):
     return bool(responses) and all(row.get('error') and row.get('result') is None for row in responses)
 
 
-def run(task_dir, agent=None, answer='scene', limit=None, model=None, nudge=None, kind=None, grader_graphics=False):
+def run(task_dir, agent=None, answer='script', limit=None, model=None, nudge=None, kind=None, grader_graphics=False):
     task = tasks.load(task_dir)
     build = bool(nudge and nudge.strip())
     limit = int(limit or (900 if build else 7200))

@@ -242,7 +242,7 @@ to 1. **Solved**: the reward is 0.9 or more (`"pass_threshold"` in `task.json` s
 
 **The weight rules are checked at hand-over.** `validate` and `check` only warn when a task has fewer than two
 +10 items, no negative item, or negative weights adding up to half the positive weights or more: weights are
-provisional until the task is handed over. `harbor` and `bundle` refuse a task that breaks any of the three.
+provisional until the task is handed over. `bundle` refuses a task that breaks any of the three; `harbor` run by hand before hand-over only warns.
 
 **Pass or fail.** Every measured item passes or not against its pass mark and earns all of its weight or none;
 there is no part credit. A check with `parts` passes when every part passes. `"zero"` and `"partial"` in `expect` are
@@ -260,7 +260,8 @@ the task folder as `preview.png`.
 same on every measured item (numbers within 0.004 or 2 %). A failed gate gives reward 0; `grade.json` carries
 `gates` and `reward_before_gates`. The first run's scene is scored as any scene is.
 
-**An isolated attempt.** `solve <task> [--agent claude|codex] [--answer scene|script] [--limit 7200] [--model m]`
+**An isolated attempt.** The answer is one bpy script unless `--answer scene` is given: the script form is the task
+that is delivered and tested to the end. `solve <task> [--agent claude|codex] [--answer script|scene] [--limit 7200] [--model m]`
 starts the agent's command line headless in a new empty folder outside the film root, holding only the start scene,
 and gives it the instruction word for word plus the hand-in lines. It writes `<task>/solver_runs/<time>-<agent>-<answer>/`:
 `prompt.md`, `record.jsonl`, the answer, `grade/`, `run.json` and `outside.json` (every action in the record that
