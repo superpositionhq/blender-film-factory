@@ -37,6 +37,13 @@ and `harbor` compare that stamp first. When it differs they run `check` again (o
 Blender; a judge's earlier answers are kept) and stop with the list of what is wrong when the reference no longer
 meets every check or the untouched start meets one. Nothing is graded by a task that does not prove.
 
+**Tidy.** `tidy <task>` is for a task that has been handed over (its bundle exists beside it; otherwise it
+stops). It lists, by folder, the still pictures (`.png`, `.jpg`, `.jpeg`, `.exr`), `.blend1` backups and Python
+caches in the task folder, and with `--delete` removes them and records what went in `tidy.json` and
+`changes.md`. Kept: everything under `ask/`, each scene's `card.png`, viewers' sheets (`sheet*.png`,
+`statements/`), every scene, clip, reading, grade, answer and record. A later `check`, `grade` or `regrade` still
+works from the saved readings and renders again only what it has to.
+
 **Points before the floor.** `grade` prints, and `grade.json` and `examples/REGRADE.md` carry, the points a result
 earned before the score is floored at 0 (`points`, `positive_total`): the positive weight met less the weight of
 the errors that happened.

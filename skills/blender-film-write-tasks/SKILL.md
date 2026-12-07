@@ -765,7 +765,16 @@ The zip holds `harbor/` (the task in both forms, with `tests/rubric.md` stating 
 receives it), `task/` (the whole task folder), `film/` (the span files and `scoring_cases.jsonl`) and
 `session/` (what the person and the agent said and did, with the agent's own transcript; tell the person in one
 sentence that the conversation goes with the task). Do not build the zip by hand or leave anything out. Tell the
-person where it is and where to send it. In contractor mode the session stops here.
+person where it is and where to send it.
+
+**4. Tidy, once the bundle exists and never before.** A finished task leaves gigabytes of rendered frames that
+its scenes can make again. `T tidy <task>` lists what would go; `T tidy <task> --delete` removes it and writes
+what went to `tidy.json` and `changes.md`. It deletes still pictures, Blender's backup files and caches, and
+nothing else: both scenes, every judged scene and solver result, clips, readings, answers, records, what the
+person was shown (`ask/`) and the sheets viewers were given all stay. Tell the person in one line how much
+space was freed. Never delete a task's files by hand, and never tidy a task that is still being written: a
+clip in the middle of the loop may be the one the next question needs. In contractor mode the session stops
+here.
 
 ## 7. What may run at the same time
 

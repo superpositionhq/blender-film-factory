@@ -56,6 +56,8 @@
                                                              <root>/tasks/<film slug>/<name>/ (beside films/, never in
                                                              the film) as self-contained start.blend and reference.blend
   python tools/task-check.py split <task> --out <dir>        the solver's half (task.json without items, start.blend)
+  python tools/task-check.py tidy <task> [--delete]          after hand-over: the still pictures, backups and caches a
+                                                             scene can make again, by folder; --delete removes them
   python tools/task-check.py ready <task>                    what a real solver run and an export still wait for: a
                                                              ladder the person answered for every positive check, every
                                                              error check seen to fire, and a regrade made since the
@@ -74,7 +76,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import bundle, card, check, cover, harbor, leftovers, moved, ready, regrade, separate, solve, spans, tasks
+from . import bundle, card, check, cover, harbor, leftovers, moved, ready, regrade, separate, solve, spans, tasks, tidy
 
 
 def opt(args, name):
@@ -233,6 +235,8 @@ def main(argv=None):
             raise SystemExit('--grader-graphics requires --isolated')
         return regrade.run(args[1], fresh='--fresh' in args, isolated='--isolated' in args,
                            grader_graphics='--grader-graphics' in args)
+    if cmd == 'tidy':
+        return tidy.run(args[1], delete='--delete' in args)
     if cmd == 'leftovers':
         return leftovers.run(args[1])
     if cmd == 'separate':
