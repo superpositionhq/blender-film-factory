@@ -10,6 +10,9 @@ questions.json. Nothing has to be copied, pasted or submitted. The session reads
 
 questions.json:
   {"title": "...", "why": "one or two sentences: why you are being asked",
+   "context": [{"label": "This is what the other AI will be given", "text": "the brief, as plain text"}],
+               optional blocks of text shown under "why" and above the questions, for the person to read; nothing
+               is asked about them (use this for the brief; never render text as a picture)
    "questions": [
      {"id": "1", "kind": "yes_no", "ask": "Does this look right to you?",
       "clips": [{"file": "clips/a.mp4"}], "note": true},
@@ -90,12 +93,15 @@ input[type=text]{font:inherit;width:100%;box-sizing:border-box;margin-top:10px;p
 .cut .ticks{display:flex;justify-content:space-between;max-width:820px;font-size:12px;color:var(--mute)}.cut .ticks span{flex:1;text-align:center;cursor:pointer;padding:2px 0;border-radius:4px}
 .cut .ticks span.cur{color:var(--fg);font-weight:700}.cut .ticks span.film{text-decoration:underline}.cut .ticks span.picked{background:var(--pick);color:#fff}
 .cut .chg{color:var(--mute);margin:-6px 0 10px}
+.ctx{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pick);border-radius:10px;padding:14px 18px;margin:0 0 20px}
+.ctx .lab{font-size:13px;color:var(--mute);margin:0 0 6px}.ctx .txt{white-space:pre-wrap;max-width:78ch}
 .saved{font-size:13px;color:var(--ok);margin-top:8px;min-height:1.3em}.hint{font-size:13px;color:var(--mute);margin-top:8px}
 footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;font-size:14px;color:var(--mute);text-align:center}
-</style><main><h1>__TITLE__</h1><p class="why" id="why"></p><div id="qs"></div></main><footer id="foot"></footer>
+</style><main><h1>__TITLE__</h1><p class="why" id="why"></p><div id="ctx"></div><div id="qs"></div></main><footer id="foot"></footer>
 <script>
 const Q=__QUESTIONS__;let A=__ANSWERS__;
 document.getElementById('why').textContent=Q.why||'';
+document.getElementById('ctx').innerHTML=(Q.context||[]).map(c=>`<div class="ctx"><div class="lab">${String(c.label||'').replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]))}</div><div class="txt">${String(c.text||'').replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]))}</div></div>`).join('');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function media(c){const u='/file/'+encodeURI(c.file);return /\.(png|jpe?g)$/i.test(c.file)?`<img src="${u}" alt="">`:`<video src="${u}" autoplay loop muted playsinline></video>`}
 async function save(id,answer,note,marks,right,close){const p=A[id]||{};const cl=close!==undefined?close:(p.answer===answer?p.close:undefined);

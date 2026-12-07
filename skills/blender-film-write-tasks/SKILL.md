@@ -52,7 +52,7 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
 | Phase | What happens | The person |
 |---|---|---|
 | A. Scenes | pick the span; the start and the reference | told which part of the film |
-| B. Instruction | settle it in their words; a check in words for each thing asked; cut it to the least it can say | answers what is open; says yes once to the short wording |
+| B. Instruction | settle it in their words; a check in words for each thing asked; cut it to the least it can say | answers what is open; sees the brief as it stands on each page, and is never asked to approve it |
 | C. Measures | a script per check, with a working pass mark; each kept thing broken once; a ladder for each asked-for thing | nothing |
 | D. Self-test loop | four classes of test result in a fixed order; the checks answer; viewers look; sort; fix; repeat | one page of ladders at the start, one page at the end |
 | E. Real solver run | a fresh agent, alone, hands in a bpy script | nothing |
@@ -146,7 +146,6 @@ The person knows the film and nothing about tasks, checks or solvers.
 | When | The question |
 |---|---|
 | The record leaves something open (B) | one plain question about what they want, with the picture beside it |
-| The short wording is ready (B) | "This is what the other AI will be given. Is it still what you want?" |
 | The row of each thing (D) | what changes along the row and which end is which, then "Which is the first one where [the thing, said plainly, as it should be]?" (or the last one that still has it) |
 | A clip and one thing the viewers could not settle (C, D, F) | "Here, does [the thing, said plainly]?" with the film's version beside it as one that does, then how clear that is |
 | After a No | on that same thing, what the film's version gets right |
@@ -450,10 +449,10 @@ and renders). Then ask whatever the record leaves open: which objects and shots 
 stay, which of two things said at different times counts, and for a loose word a few more of their own words.
 
 **The person sees the whole draft from the first page on.** Every page of wording questions has the draft as it
-stands at the top, whole, under a line such as "This is the brief so far. The questions below are its open
-places." Each open place is marked in it with its question's number, and on a later page the sentences that
+stands at the top, whole, as text (the page's `"context"` blocks; never a picture of text), under a line such
+as "This is the brief so far. The questions below are its open places." Each open place is marked in it with its question's number, and on a later page the sentences that
 changed since the last one are marked too. This is context for their answers, not a request to approve it:
-ask nothing about the draft as a whole until the one question of step 3. A question about a phrase is hard to
+ask nothing about the draft as a whole, here or later. A question about a phrase is hard to
 answer without the sentences around it, and they should see the brief shrink or grow as their answers land.
 _(note 30)_
 
@@ -506,10 +505,16 @@ says less than the person did, never something else. Three readers, words agains
 which words it reads and whether a likely result that does what the draft says could still fail it. Where two
 agree, put back the fewest words, from the person's own. Repeat with new readers until no check is flagged by
 two; after three rounds a check still flagged gets its sentence back whole. Then the readers of step 1 on the
-result, and **show the person once**, short beside full. Keep each round in `instruction_check/shorter/`.
-_(note 13)_ **No check goes into `task.json` before they have said yes to the short wording.** Until then
-measures may be tried on the two scenes (`measures_trial/`), since that depends on nothing they will say, but
-a check written against wording they have not seen whole is work that their one look can undo.
+result. Keep each round in `instruction_check/shorter/`. _(note 13)_
+
+**The person is not asked to approve the brief.** It is made of their own words, every open place was put to
+them as a question about what they want, and readers have matched it to those answers: reading two versions
+of a paragraph and saying yes is not something only they can do, and it is not a good use of their time. The
+finished short wording is shown at the top of the next page they get anyway (the page of rows, D), under
+"This is what the other AI will be given", as context for the rows and with no question attached. If they
+say something about it there, act on it as on any other answer. **No check goes into `task.json` before the
+short wording has passed its readers.** Until then measures may be tried on the two scenes
+(`measures_trial/`), since that depends on no wording.
 
 **Whenever the instruction or a check changes later**, steps 2 and 3 are run again on what changed before
 anything is built, graded or sent to a solver. That is words against words and builds nothing.
@@ -980,7 +985,8 @@ in `known_gaps.md`, or write a subject task for it first (parts 1 to 9) and come
 - *The brief:* the film's script as the person gave it (`Brief.md`), then for each subject the settled wording
   of its subject task, unchanged, then the order and length of the shots. It is long; do not shorten the
   subject paragraphs, they were already cut to the least they can say. Readers check it as in B, and the
-  person is shown it once, as "this is what the other AI will be given for the whole film".
+  person sees it at the top of the next page they get, as "this is what the other AI will be given for the
+  whole film", with no question attached.
 - *Checks:* the same set as the pictures task, less every check whose thing the brief does not say. Readers
   match the list to the brief (B, step 2) to find them.
 

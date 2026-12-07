@@ -205,3 +205,10 @@ the person are about what the person wants and what they see, never about how th
     gets a subject task first. That is why they are written last, and why the tool refuses one while a subject
     task of the film has no bundle. A still cannot show movement or timing, so the pictures task carries a few
     lines for those; a check is in a task only when the solver was shown or told its thing.
+
+36. **The person is not asked to approve the brief.** The skill had the person say yes once to the short
+    wording, shown beside the full one. On the third task that question arrived as a picture of two paragraphs
+    at the top of the page of rows, and the person said reviewing a description is not a valuable use of a
+    writer's time. They were right by the skill's own rule 5: they are asked about what they want and what they
+    see, never to approve a document. The brief is their words, its open places were each asked, and readers
+    match it to their answers. It is shown as context where they will read it anyway, with no question.
