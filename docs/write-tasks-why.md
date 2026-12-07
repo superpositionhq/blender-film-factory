@@ -142,3 +142,9 @@ The skill says what to do; this file says what went wrong before it did.
     could hardly tell apart, and half the points in the person's notes had to leave the brief. What a task needs
     is a start and an accepted end that are plainly different, on a subject that went through several rounds of
     review. Who asked for each step in between tells nothing about how hard the subject is.
+
+30. **The draft is in front of the person from the first question.** On a third task the person answered four
+    pages of questions about single phrases before seeing the brief whole, and said it felt late. Their answers
+    had meanwhile taken three of six points out of it. The session had also written and proved ten checks
+    against wording they had not yet seen. The draft is now at the top of every wording page as context, with
+    its open places marked, the single yes stays on the short version, and no check enters the task before it.

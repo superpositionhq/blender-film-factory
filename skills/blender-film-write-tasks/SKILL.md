@@ -400,10 +400,18 @@ A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (pa
 
 ### B. The instruction and the checks in words
 
-**1. Settle the wording.** Ask whatever the record leaves open: which objects and shots their words cover, what
-must stay, which of two things said at different times counts, and for a loose word a few more of their own
-words. Then draft: what is wrong now, what is wanted, what to keep, and the closing line (everything is made in
-the scene, no placeholder shapes left visible, the file still opens and renders).
+**1. Settle the wording.** Draft first, from the record alone: what is wrong now, what is wanted, what to keep,
+and the closing line (everything is made in the scene, no placeholder shapes left visible, the file still opens
+and renders). Then ask whatever the record leaves open: which objects and shots their words cover, what must
+stay, which of two things said at different times counts, and for a loose word a few more of their own words.
+
+**The person sees the whole draft from the first page on.** Every page of wording questions has the draft as it
+stands at the top, whole, under a line such as "This is the brief so far. The questions below are its open
+places." Each open place is marked in it with its question's number, and on a later page the sentences that
+changed since the last one are marked too. This is context for their answers, not a request to approve it:
+ask nothing about the draft as a whole until the one question of step 3. A question about a phrase is hard to
+answer without the sentences around it, and they should see the brief shrink or grow as their answers land.
+_(note 30)_
 
 - Only what a viewer sees. No method, setting, tool or value the person did not say.
 - **Say what is wanted, not what is not.** A "do not" of theirs is written as the wanted thing so that it also
@@ -455,7 +463,9 @@ which words it reads and whether a likely result that does what the draft says c
 agree, put back the fewest words, from the person's own. Repeat with new readers until no check is flagged by
 two; after three rounds a check still flagged gets its sentence back whole. Then the readers of step 1 on the
 result, and **show the person once**, short beside full. Keep each round in `instruction_check/shorter/`.
-_(note 13)_
+_(note 13)_ **No check goes into `task.json` before they have said yes to the short wording.** Until then
+measures may be tried on the two scenes (`measures_trial/`), since that depends on nothing they will say, but
+a check written against wording they have not seen whole is work that their one look can undo.
 
 **Whenever the instruction or a check changes later**, steps 2 and 3 are run again on what changed before
 anything is built, graded or sent to a solver. That is words against words and builds nothing.
