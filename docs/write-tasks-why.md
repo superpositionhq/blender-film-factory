@@ -1,0 +1,68 @@
+# Why the task-writing rules are what they are
+
+Each note is the case that produced a rule in [the task-writing skill](../skills/blender-film-write-tasks/SKILL.md).
+The skill says what to do; this file says what went wrong before it did.
+
+1. **The instruction and the checks are matched both ways after every change.** A sentence was reworded to rule
+   out a kind of movement the person had rejected, the one reading tried for it did not work and was dropped,
+   and a new solver run was started anyway. The description then asked for something no check could see. In
+   another session a reader told to match "clause by clause" reported that nothing read the word "curve", and an
+   hour went on a check for a word that only coloured a thing already checked.
+2. **An earlier task of the same film may be read, with a list of what was taken.** Nobody can stop a session
+   reading a folder beside its own, and rewriting the same keep checks for every task is waste. But a pass mark
+   or a sentence carried over was settled for another subject by another set of verdicts, and a silent copy
+   cannot be told from work.
+3. **Say where things stand.** A person answered nine pages over seven hours with no sign of how near the end was.
+4. **Point out a contradicting answer.** One mis-click removed a whole check before it was corrected.
+5. **"Does this look right to you?"** Nobody can keep twenty statements in mind over a two-second clip. A person
+   accepted two flames that fanned outward nearly straight; the instruction said the flames "have some curve".
+   Their yes was taken to mean those flames met the instruction, so a reading for curve was built over an hour,
+   and it failed the flames they had accepted.
+6. **After a No, what the film's version gets right.** A person turned down a result for looking like "two
+   distinct shapes" and could not say more. Every question they had been asked was about a fault. Faults are
+   without end; what the film's flame did right was one thing.
+7. **No answer from where they clicked.** A person asked to "click the first clip that no longer looks right"
+   could not tell whether clicking clip 1 accepted it or rejected it.
+8. **No reader is given a number.** Three readers were given the pass marks as numbers and all three called nine
+   checks unfair, each with an invented failing result. Ten real results built from the same instruction missed
+   four of those nine checks once or never. One reader alone is also noise: three readers of one draft
+   disagreed on about a third of the checks.
+9. **Viewers knock attempts out.** A person was shown page after page of attempts, most of which anyone could see
+   were wrong, and asked for a verdict on each. Three viewers given one question had agreed with the person on
+   seven of nine clips without the person being there.
+10. **Every check met or not, no cap.** The buyer's rubric form fixes the weights and the sum. Averages over a
+    dozen checks gave any real attempt about 0.85 whatever the weights; part credit lifted near misses further;
+    a cap by the share of main checks passed was ours alone and was removed.
+11. **A pass mark is the worst reading the person accepted.** Marks first sat "at the edge of plainly bad" and
+    passed a flame with almost no second colour. A mark set from what the person accepted needs no judgement
+    from the session. Leaving out each accepted clip in turn, more than half then miss one check: expected, and
+    the reason the score and not "solved" is read.
+12. **Cell 5 is decided by two tests.** A rule that the instruction could never change after the first clips left
+    a solver's result scoring 1.0 that the person had turned down for a fault no sentence named. But adding a
+    sentence for every remark made the description a list of faults. Most often the result had done what a
+    statement said at the holes and no further up, and widening that statement was the fix.
+13. **Say no more than is needed.** The first task's instruction ran to ten lines of what was wanted. Cut to one
+    line it left five of thirteen checks with nothing to read, the five where the film was a choice and not just
+    realism. Put back by the loop it came to six lines, and the buyer's model scored lower on it than on the ten.
+14. **Read what the camera sees.** A check for a few flames standing too tall read the flame with the kettle taken
+    away, counted flames the camera never shows, and scored clips as very different that looked the same.
+15. **Look first.** Sessions started from the dictionary meaning of the person's word ("curve" as distance from a
+    straight line, "collar" as a ring) and measured that. A dozen readings of steam that looked enclosed each
+    tripped on something that moved with it, height or sideways drift.
+16. **Nothing asked for is handed over unchecked, and giving up has a record.** One reading of "some curve" was
+    tried, failed, and the words were taken out and written down as a gap, though the check next to it already
+    read the angle at every height. Another session tried four readings of a swaying flame against the handful
+    of clips the person had judged, without ever building a flame that swayed on purpose. A third asked the
+    person whether to go on with a gap; the answer was that there are no gaps in something they asked for.
+17. **Blind builds.** On one task every fault that mattered, flames too tall, tips like candles, a few large
+    spikes, a drum under a bowl, first appeared in a solver run at the very end, one run at a time. No copy of
+    the reference with one thing changed had shown any of them. A solution the session builds itself comes out
+    like the reference, because it has seen it.
+18. **When a task is finished.** The aim is not checks that agree with the person on every result that could ever
+    be made. On one task every turned-down clip that still scored as solved started another round of new checks,
+    and the work did not end. A session also ran three rounds of clips without ever writing down what the checks
+    said first, so nobody could say whether the checks had agreed with the person on any of them.
+19. **How much each thing matters.** Weights were first given from the notes made during the film, days before
+    the instruction took its final form; ten of its fourteen lines came later and could never carry the top
+    weight. Then a page showed, for each thing, a clip made to push that one thing far, and the person put seven
+    of thirteen things in the top group and said afterwards that the clips were why.
