@@ -383,14 +383,26 @@ one subject, because that shows the subject was not got right first time. _(note
 1. Group the directions by subject (two are one subject when one cannot be fixed and judged without the other)
    and **join the runs of one subject**: one task for all the work on it, from before the first step that
    touched it, directed or not, to its accepted last. A late run alone starts where most of the work is done.
-2. **A reference close to its start is too easy.** Look at both. Join more runs or drop it.
+2. **A reference close to its start is too easy.** Look at both. Strip the start further back (step 4), join
+   more runs, or drop it.
 3. Exclude subjects already used (`tasks/<slug>/spans_chosen.md`). Pick one unused candidate you expect to be
    hard to recreate, preferring the subject the person sent back most often, and record there the steps, directions, accepting verdict and why. Tell the person in one
    sentence which part of the film you are starting; do not ask them to choose.
-4. **The two scenes.** The reference is always a scene the film saved. The start is a saved scene
-   (`T snapshot <film> <task name> --start <step> --reference <step>`) or, for joined runs, **built forwards**
-   (`--reference <step> --leave-out <the subject's steps>`), never the finished scene with things put back.
-   `T leftovers <task>` must say START CLEAN.
+4. **The two scenes.** The reference is always a scene the film saved, the one the person accepted, and it is
+   never changed: the task builds toward what they approved. **The start is stripped back on purpose.** Build
+   it forwards from the film's own step scripts with the subject's steps left out
+   (`T snapshot <film> <task name> --reference <step> --leave-out <the subject's steps>`), so that everything
+   else in the film is finished and the subject is either
+   - **not there at all**: every step that touched it left out, directed or not; or
+   - **in its early placeholder state**: only its first rough step kept (its blockout), everything after left out.
+
+   Prefer whichever of the two leaves a start a viewer can plainly tell from the reference on every thing the
+   brief will ask for; when both do, take the subject out entirely. The start need not be a state the film was
+   ever in. It is still made only of the film's real steps: never take the finished scene and put faults back by
+   hand, and never worsen what a step made. A saved scene is used as the start
+   (`--start <step> --reference <step>`) only when it already is that stripped-back state. Record in
+   `spans_chosen.md` which steps were left out and which of the two starts was taken.
+   `T leftovers <task>` must say START CLEAN. _(note 31)_
 5. Compare the scenes object by object (`start_build/differences.md`). An object no left-out step touched must
    read the same in both; fix one that does not with `tools/blender/take_from_reference.py`. Render the start:
    the fault the person named must be there. A difference their directions do not cover is one question to
@@ -400,7 +412,8 @@ A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (pa
 
 ### B. The instruction and the checks in words
 
-**1. Settle the wording.** Draft first, from the record alone: what is wrong now, what is wanted, what to keep,
+**1. Settle the wording.** Draft first, from the record alone: what is wrong now (or, when the start has none of
+the subject or only its placeholder, what is missing), what is wanted, what to keep,
 and the closing line (everything is made in the scene, no placeholder shapes left visible, the file still opens
 and renders). Then ask whatever the record leaves open: which objects and shots their words cover, what must
 stay, which of two things said at different times counts, and for a loose word a few more of their own words.

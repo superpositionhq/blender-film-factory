@@ -148,3 +148,12 @@ The skill says what to do; this file says what went wrong before it did.
     had meanwhile taken three of six points out of it. The session had also written and proved ten checks
     against wording they had not yet seen. The draft is now at the top of every wording page as context, with
     its open places marked, the single yes stays on the short version, and no check enters the task before it.
+
+31. **The start is stripped back; the reference is not touched.** The first task's start was the film rebuilt
+    with every step on its subject left out, and its checks and scores made sense. The next two took a start
+    in which the subject was already most of the way there (the steam after the agent's own polish; the steam
+    after an earlier stage), and on one of them a viewer could not tell the start from the reference on four
+    of the six things the person had asked for. A wide gap between a start with the subject absent, or only
+    blocked in, and the scene the person accepted gives every asked-for thing something to measure. The start
+    is artificial in that the film was never in that state, but it is built from the film's real steps, and the
+    target is still exactly what the person approved.
