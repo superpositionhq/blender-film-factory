@@ -170,6 +170,12 @@ and the checks in words. **No reader is ever given a pass mark, a reading or any
 the scene, so it invents a result to fit. _(note 8)_ A finding counts when two of three readers make it. A
 reader's finding is a guess to test and is never reported to the person as a result.
 
+**Who they are.** Readers and viewers are fresh agents on the session's own model, never the smaller one: what
+they say decides what is knocked out before the person sees anything. They are fresh, and not the session
+itself, because the session knows what each clip was built to show and would see it. Give a viewer the frames
+and the question and nothing about how the clip was made. Builders make the clips (the smaller model, part D);
+viewers judge them (the session's own model); the two are never the same agent.
+
 **Viewers look at frames.** For a clip and one thing, each says: plainly has it, plainly does not, or unclear.
 For a clip and the instruction, each says for every thing the instruction describes: plainly done, plainly not
 done, or unclear (saved as `examples/statements/<clip>.md`).
@@ -395,8 +401,9 @@ zero.
    without it. Viewers confirm each shows what it was built to show.
 3. **Write a reading and run it on all of them.** For every clip it puts on the wrong side, draw what the
    reading found on the frame (the edge it traced, the patch it counted) and look. Either the drawing misses
-   what a viewer sees, or something else moves the number (height, speed, brightness, amount). For each such
-   thing build a pair that differs only in that and require the reading not to flip.
+   what a viewer sees, or some other property moves the number. For each such property (from the list of what
+   a viewer can notice, part D, `unsaid`) build a pair that differs only in that and require the reading not
+   to flip.
 4. **Repeat** until one reading puts every with-fault clip on one side and every without-fault clip on the
    other, then run it on the results the person turned down for that fault.
 5. **Set the working pass mark** (part 4) in `measures_trial/<check>/provisional.json` with the readings it
@@ -413,8 +420,9 @@ that needs nobody. Keep it in `measures_trial/<check>/spread/`:
 
 1. **Make many, cheaply, several at once.** Start fresh builders on the smaller model, each given a copy of an
    accepted result (or the start) and one line: have the thing strongly; have it only just; nearly have it;
-   not have it at all; have it built another way; have it while taller, faster, brighter, thinner, or with
-   more or less of everything else. Two or three dozen is a normal spread. Add clips swept by a script where a
+   not have it at all; have it built another way; have it, or not, while something else a viewer can notice is
+   changed. Take the "something else" from the list of what a viewer can notice (part D, `unsaid`), one or two
+   at a time, so that every other property is seen both with the thing and without it. Two or three dozen is a normal spread. Add clips swept by a script where a
    single setting changes the thing. Run as many at once as the machine takes without slowing each to a crawl.
 2. **Viewers label every one** for this thing and nothing else: plainly has it, plainly does not, unclear. The
    plain ones are the labelled set. Drop a clip that does not show what it was built to show.
@@ -466,7 +474,7 @@ through B. Builds on the smaller model run several at once; builds on the sessio
 | | Way | What it is | Hunts for |
 |---|---|---|---|
 | 1. One thing changed | a fault put in | a copy of an accepted result with one thing broken, at several strengths | cell 4 |
-| | something that should not matter | a pair differing only in height, brightness, speed or amount | cell 3 |
+| | something that should not matter | a pair differing only in one other property a viewer can notice | cell 3 |
 | 2. Where the line is | a ladder toward too much | steps away from an accepted result until it stops looking right | the far pass mark |
 | | a ladder toward too little | steps back toward the start | the near pass mark |
 | | aimed at a blind spot | built to look wrong while passing every check, or right while failing one | cells 3 and 4 |
