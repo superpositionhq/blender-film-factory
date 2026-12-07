@@ -58,7 +58,12 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
    two things when a result can be changed in the one while the other visibly stays as it was, and the person
    could answer about the one alone; when changing one always changes the other, they are one thing. This
    will not always be clear-cut: decide by trying to build the ladder (C, step 8), and write the decision in
-   `checks.md`. A thing is covered when a result that plainly does not do it fails. One want is never
+   `checks.md`. **Merging and splitting checks is the session's own decision, made on that evidence and
+   never asked of the person.** When versions of the reference with one control changed show several of the
+   person's points going right and wrong together, those points are one thing and become one check; when one
+   can be made to fail while the others stay, it is its own check. The brief keeps every point in their words:
+   only the scoring is regrouped. Tell them afterwards in a few plain lines what was found and that there will
+   be fewer (or more) rows to judge; do not ask "should these be one?". _(note 32)_ A thing is covered when a result that plainly does not do it fails. One want is never
    spread over several checks so that it counts for more. Both directions are kept matched after every change:
    a new or changed sentence gets a check with a tried measure before anything else runs, and a check never
    gains a part, a limit or a condition the instruction does not already say. _(note 1)_
@@ -127,8 +132,8 @@ The person knows the film and nothing about tasks, checks or solvers.
 |---|---|
 | The record leaves something open (B) | one plain question about what they want, with the picture beside it |
 | The short wording is ready (B) | "This is what the other AI will be given. Is it still what you want?" |
-| The ladder of each thing (D) | for each step of the row, "Here, is [the thing, in their words] like the film's version?" |
-| A clip and one thing the viewers could not settle (C, D, F) | "Here, is [the thing, in their words] like the film's version?", then how clear that is |
+| The row of each thing (D) | what changes along the row and which end is which, then "Which is the first one where [the thing, said plainly, as it should be]?" (or the last one that still has it) |
+| A clip and one thing the viewers could not settle (C, D, F) | "Here, does [the thing, said plainly]?" with the film's version beside it as one that does, then how clear that is |
 | After a No | on that same thing, what the film's version gets right |
 | The end of a page (D, F) | "Is there anything else in these that you would change?" |
 | Hand-over (G) | how much each thing matters |
@@ -146,8 +151,13 @@ The person knows the film and nothing about tasks, checks or solvers.
   since the last page. Once a solver is running, say how long it has to go. _(note 3)_
 - Never ask for approval of a page. When an answer contradicts an earlier one, point it out and let them
   correct it before acting on it. _(note 4)_
+- **The question is whether the thing is there as it should be, never whether the clip resembles the film.**
+  A result is not asked to copy the film's version. It is asked to have each thing to a level that passes, and
+  the film's version is one result that passes: it is shown beside every question as an example that does,
+  not as the look to match. So a question states the thing plainly ("Here, does the steam have a soft, uneven
+  outline?"), and never asks "is it like the film's version?". _(note 32)_
 - **One thing per question, never the whole clip.** Ask about one thing the instruction describes, in their
-  words, with the clip beside the film's version: "Here, is the outline of the steam like the film's version?".
+  words, with the clip beside the film's version: "Here, does the steam have a soft, uneven outline?".
   Never "does this look right", "would you accept this" or "does this meet the description": nobody can weigh
   a dozen things over a two-second clip, and an overall yes or no says nothing about which check was right.
   Outside the ladders, ask only about the things the viewers could not settle or where the viewers and the
@@ -172,9 +182,13 @@ The person knows the film and nothing about tasks, checks or solvers.
   both clips in front of them (`"compare"` on the question). What they found wrong names one way of failing;
   what the film gets right says what is wanted. Take it as they said it; never ask for a number. Save both
   (`"note"`, `"right"`) in `examples/examples.jsonl` and `instruction_check/person_words.md`. _(note 6)_
-- **No answer is worked out from where they clicked.** Every clip has its own two buttons. On a ladder they
-  answer each step for itself, the question says what changes along the row, and the page says back in words
-  what it recorded. Answers that do not run in order mean the ladder is wrong: set nothing from it. _(note 7)_
+- **On a row they pick the cut-off, and the page says it back.** A row (the `cutoff` question of
+  `tools/ask-page.py`) says what changes along it and names its two ends in their words, marks where the
+  film's version sits, and shows one version at a time with a slider, so they flip between steps in place.
+  They pick the first step where the thing is as it should be (or the last that still has it), or say "none
+  of them", "all of them" or "I can't see a difference along this row". The page says back in words what it
+  recorded. Nothing beyond what it says back is taken from their click. "I can't see a difference" sets
+  nothing: the row is rebuilt or the thing goes back to its measure (C, step 8). _(notes 7, 32)_
 
 Questions with clips or pictures go on the factory's page, one page at a time, never a page of your own:
 
@@ -214,12 +228,12 @@ standard for the eye. Every sheet a viewer gets shows the clip and the film's ve
 the same camera (and the start, where it helps to see what changed). A viewer is never asked a bare "what looks
 wrong": it is asked how the clip compares with the film's version. There are three looks:
 
-1. **The sweep: the whole list.** For every thing the instruction describes, each viewer says: like the film's
-   version, plainly not, or unclear (saved as `examples/statements/<clip>.md`). Every build and every solver
+1. **The sweep: the whole list.** For every thing the instruction describes, each viewer says: has it (the
+   film's version is the example of having it, not a look to match), plainly does not, or unclear (saved as `examples/statements/<clip>.md`). Every build and every solver
    result gets one. It is the cheap first pass.
 2. **The focused look: one thing.** One thing in the instruction's words, one clip beside the film's version,
    and nothing else asked. Each viewer says: plainly has it, plainly does not, or unclear, and **where in the
-   frame and at which frames** it shows. Anything a sweep did not call "like the film's version" gets a focused
+   frame and at which frames** it shows. Anything a sweep did not call "has it" gets a focused
    look before a clip is knocked out or a measure is changed on it. The "where and when" goes to whoever writes
    the measure: it says what part of the picture the reading should come from.
 3. **The open look: what else differs.** No list is given. Each viewer lists every difference between the clip
@@ -289,7 +303,8 @@ _(note 9)_
   far end of a range (too much of the thing) is set the same way from the nearest result with too much. A
   working mark never sits on the reference's own reading, and nothing moves it: not a viewer, not a build, not
   a solver run. The *final* mark comes from the person's answers on the check's ladder (D, class 1): **the
-  reading of the last step they said has the thing**, in each direction the ladder runs, with no margin. It
+  reading of the step they picked as the cut-off** (the first that has the thing, or the last that still
+  has it), in each direction the ladder runs, with no margin. It
   may land nearer the reference than midway or further from it. After that it moves only when they say, of
   a result they are asked about on that thing, that one beyond the mark has it or one inside the mark lacks
   it. It is never moved toward the reference to make a task harder. What they said about other things on the
@@ -529,14 +544,33 @@ zero.
 7. **For a keep error, break the kept thing** (class 2 of part D). Make a copy of the reference with that one
    kept thing changed and nothing else. The error must fire and no positive check may change its answer. No
    viewer is needed. Keep them in `selftest/keep/`.
-8. **For a positive check, build its ladder** (class 1 of part D). From the reference, change only this
-   check's thing in steps: back toward the start, and past the reference toward too much where too much is
-   possible. Make enough steps that neighbours look only a little different near the working mark. Grade each
-   and list them in order, furthest toward the start first, in `selftest/ladders/<check>/steps.json`
-   (`["<example name>", ...]`, each an example with its scene and its grade). Along the ladder every part of
-   this check must move, and every other check must give the same answer on every step as on the reference.
-   A part that stays put comes out of the check. If another check changes its answer, the two read one thing
-   between them, or the step changed more than one thing: repair that before going on. `T ready` tests both.
+8. **For a positive check, build its ladder** (class 1 of part D): versions made from the reference with only
+   this check's thing changed.
+   - **Its shape comes from the pass mark.** "At least": steps run from the reference back toward the start,
+     and beyond the start's level if the start is not plainly wrong; one cut-off. "At most": steps run from
+     the reference toward too much; one cut-off. A range: steps both ways with the reference in the middle;
+     two cut-offs, asked as two rows.
+   - **Coarse first, spaced for the eye.** From a plainly wrong end to the reference with two to four steps
+     between, spaced by what looks different, not by equal readings (for many things each step doubles the
+     change). Never bunch steps around the working mark: steps a person cannot tell apart tell nothing.
+   - **Still or clip, by the thing.** A thing that is true at a moment (how much, how soft an edge, where it
+     comes from) is shown as stills at one fixed frame, cropped and enlarged to where viewers said it shows
+     (part 3, the focused look). A thing that only exists over time (it varies, it answers a movement, when
+     it is gone) is shown as clips, as short as will show it.
+   - **Viewers must be able to order it before the person sees it.** Three viewers get neighbouring steps in
+     unmarked pairs and say which has more of the thing; all three must order every pair rightly and call the
+     wrong end plainly wrong. Save the result as `selftest/ladders/<check>/order.json`
+     (`{"ordered": true, "pairs": [...]}`). This measures whether the difference can be seen. It sets no mark.
+     If it fails: spread the steps, push the end further, or change how it is shown. **After two tries a row
+     that still cannot be ordered is not shown to the person**: the thing cannot be seen at the film's size, so
+     the measure reads something a viewer does not, or the thing is not separate from another (rule 3). Go
+     back to the measure or the grouping.
+   - **Grade every step** and list them in order, furthest toward the start first, in
+     `selftest/ladders/<check>/steps.json` (`["<example name>", ...]`). Along the ladder every part of this
+     check must move, and every other check must give the same answer on every step as on the reference. A
+     part that stays put comes out of the check. If another check changes its answer, the two read one thing
+     between them (merge them, rule 3), or the step changed more than one thing: repair that before going on.
+     `T ready` tests all of it.
 
 Only clips the viewers could not settle go to the person, together on one page, as "does this one have it?".
 Their answers are labels (`measures_trial/<check>/labelled.json`, kept apart from the viewers'), and every
@@ -612,13 +646,13 @@ answers its own question. _(note 25)_
 
 **The order is fixed.** Class 2 was done in C. In D:
 
-1. **Class 1 first, for every positive check, with the person.** As soon as the ladders exist the person gets
-   one page with one row for each thing: four to six steps of its ladder, picked to straddle the working mark,
-   the film's version among them, each step asked about that one thing (the ladder question of
-   `tools/ask-page.py`, in the words of part 2). Every thing's ladder goes to them, whatever the viewers think
-   of it. Where their answers change between two steps that look far apart, show one finer row for that thing.
-   Their answers set that check's pass mark (part 4), and nothing else does: no viewer, build or solver run
-   moves a mark or is used to look for where one belongs.
+1. **Class 1 first, for every positive check, with the person.** As soon as the rows pass their ordering
+   test the person gets one page with one row for each thing (two for a range): a `cutoff` question, saying
+   what changes and which end is which, with the film's version marked, asking for the first step where the
+   thing is as it should be or the last that still has it (part 2). Every thing's row goes to them, whatever
+   the viewers think of where the cut-off is. Where their cut-off falls between two steps that look far
+   apart, show one finer row between those two. Their answers set that check's pass mark (part 4), and
+   nothing else does: no viewer, build or solver run moves a mark or is used to look for where one belongs.
 2. **Class 4 next.** A check that says "not met" on one of these while viewers see its thing is too tight.
    When a check has said "met" only on the reference and on its own ladder, make the session's own build by
    another method for it.
@@ -654,7 +688,7 @@ and teaches nothing. The person's sign-in covers these; no extra key is used.
 2. **The checks answer first.** Write their answer for every check (`prediction.json`: reading, mark, met or
    not). It is never changed afterwards.
 3. **Three viewers look**, beside the film's version (part 3): the sweep over every thing the instruction
-   describes; a focused look at anything not called like the film's version; and, when the checks' answer is a
+   describes; a focused look at anything not called "has it"; and, when the checks' answer is a
    high score, the open look for what else differs.
 4. **Sort each thing by the table of part 5** (`result.md`) and do what the table says.
 5. **Go again.** After a wrong call: the same clip until the check gets it right, then `T regrade`. After a clean
@@ -681,8 +715,8 @@ built differently has, by their answers, a thing every check reads, set one asid
 **The tool decides the part it can read.** `T ready <task>` says READY or lists what is not yet so, and `T solve`
 (a real run) and `T harbor` refuse to start until it says READY:
 
-- every positive check has a ladder the person answered: the page's `answers.json` is saved in
-  `selftest/ladders/<check>/` beside `steps.json`, and each step they answered is a line of
+- every positive check has a ladder that viewers could order (`order.json`) and the person answered with a
+  cut-off: the page's `answers.json` is saved in `selftest/ladders/<check>/` beside `steps.json`, and each step they answered is a line of
   `examples/examples.jsonl` with their answer on that thing;
 - along each ladder every part of its check moves, the check's answer changes somewhere, and no other check
   changes its answer;
@@ -726,7 +760,7 @@ in the environment. Let it run in the background. Never start a solver another w
    the task to be, set beside the instruction; where it hesitated, guessed or went back, and on which
    sentence; what stopped it that was not the task.
 3. **The checks' answer is already written** when the run is graded. Three viewers then look at its clip beside
-   the film's version (part 3): the sweep, a focused look at anything not called like the film's version, and
+   the film's version (part 3): the sweep, a focused look at anything not called "has it", and
    always the open look for what else differs.
 4. **Ask the person, thing by thing, about what the eye has not settled**: each thing the viewers could not
    settle or where the viewers and the checks disagree, one question each (part 2), with the run's clip beside

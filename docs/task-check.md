@@ -58,7 +58,9 @@ check, so `check` says INVALID and names the part. Make it an error check.
 
 **Ready.** `ready <task>` lists what a real solver run and an export still wait for, and `solve` (without `--nudge`)
 and `harbor` stop with that list. A task is ready when: every positive check has a ladder the person answered
-(`selftest/ladders/<check>/answers.json`, as `tools/ask-page.py` saves it, with every step marked); that ladder is
+(`selftest/ladders/<check>/answers.json`, as `tools/ask-page.py` saves it: a cut-off, or an older row with every
+step marked; "I can't see a difference" does not count); viewers could put its steps in order
+(`selftest/ladders/<check>/order.json` with `"ordered": true`); that ladder is
 listed in `selftest/ladders/<check>/steps.json` (example names in order, three or more, each graded under
 `examples/_grade/`), every part of the check reads differently somewhere along it, the check's answer changes
 along it, and no other check's answer does; every error

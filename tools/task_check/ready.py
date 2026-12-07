@@ -18,11 +18,19 @@ def _json(path):
 
 
 def ladder_answered(folder):
-    """A ladder page answered: answers.json (tools/ask-page.py) has a ladder with every step marked."""
+    """A ladder page answered: answers.json (tools/ask-page.py) has a cut-off, or an older row with every step
+    marked. "I can't see a difference along this row" is not an answer: the row has to be rebuilt."""
     a = _json(folder / 'answers.json')
     if not isinstance(a, dict):
         return False
-    return any(isinstance(v, dict) and v.get('marks') and all(m in ('yes', 'no') for m in v['marks']) for v in a.values())
+    def given(v):
+        if not isinstance(v, dict):
+            return False
+        if v.get('marks'):                                  # the older row: every step marked yes or no
+            return all(m in ('yes', 'no') for m in v['marks'])
+        ans = v.get('answer')                               # a cut-off: a step's place, or none / all of them
+        return (isinstance(ans, int) and not isinstance(ans, bool) and ans >= 1) or ans in ('none', 'all')
+    return any(given(v) for v in a.values())
 
 
 def ladder_steps(d, check_id):
@@ -72,6 +80,11 @@ def not_ready(task, base):
             if not ladder_answered(d / 'selftest' / 'ladders' / i['id']):
                 out.append(f"{i['id']}: the person has not answered its ladder (selftest/ladders/{i['id']}/answers.json): "
                            'the reference with only this thing changed in steps, each step asked about this thing')
+            order = _json(d / 'selftest' / 'ladders' / i['id'] / 'order.json')
+            if not (isinstance(order, dict) and order.get('ordered') is True):
+                out.append(f"{i['id']}: no record that viewers could put its ladder's steps in order "
+                           f"(selftest/ladders/{i['id']}/order.json with \"ordered\": true): a row nobody can order is "
+                           'not shown to the person')
             steps = ladder_steps(d, i['id'])
             if steps is None or len(steps) < 3:
                 out.append(f"{i['id']}: its ladder is not listed and graded (selftest/ladders/{i['id']}/steps.json: the "

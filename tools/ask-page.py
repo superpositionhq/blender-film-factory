@@ -34,6 +34,20 @@ questions.json:
            whole row at once. "right" and "wrong" in the question replace the two button texts
            (for example "right": "Fine", "wrong": "Too tall").
   choice   one of the options; "assume" is the answer the session will take if the person leaves it
+  cutoff   a row of versions in order, one thing changing along it, shown in ONE player with a slider, so the
+           person flips between steps in place and picks where the thing becomes good enough (or stops being).
+           {"id": "R03", "kind": "cutoff",
+            "changes": "Going from left to right, the steam comes from nearer the open part of the gap.",
+            "ask": "Which is the first one where the steam comes from the open part of the gap, as it should?",
+            "ends": ["furthest from the opening", "at the opening"], "pick": "first", "film": 4,
+            "clips": [{"file": "clips/s1.png"}, ...]}
+           "changes" says what changes and in which direction; "ends" names the two ends in the person's words;
+           "pick" is "first" (the first step that has it; the default) or "last" (the last step that still has
+           it); "film" is the 0-based place of the film's version in the row, marked on the slider with a
+           button that jumps to it and back. Stills flip instantly; clips keep their place in time when
+           flipped. Besides a step the person can say "None of them", "All of them" or "I can't see a
+           difference along this row" (saved as "none", "all", "cannot_tell"; a step is saved as its 1-based
+           place). A thing with two bounds is two cutoff questions, one for each direction.
 
 Clip paths are relative to questions.json. Pictures (.png, .jpg) work in place of clips.
 
@@ -69,6 +83,12 @@ button.on.yes{background:var(--ok);border-color:var(--ok)}button.on.no{backgroun
 button{font:inherit;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
 button.on{background:var(--pick);border-color:var(--pick);color:#fff}
 input[type=text]{font:inherit;width:100%;box-sizing:border-box;margin-top:10px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg)}
+.cut .stage{position:relative;max-width:820px}.cut .stage>*{width:100%;display:none;border-radius:6px;background:#000}.cut .stage>.cur{display:block}
+.cut .ends{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mute);max-width:820px;margin-top:8px}
+.cut input[type=range]{width:100%;max-width:820px;margin:6px 0 0;accent-color:var(--pick)}
+.cut .ticks{display:flex;justify-content:space-between;max-width:820px;font-size:12px;color:var(--mute)}.cut .ticks span{flex:1;text-align:center;cursor:pointer;padding:2px 0;border-radius:4px}
+.cut .ticks span.cur{color:var(--fg);font-weight:700}.cut .ticks span.film{text-decoration:underline}.cut .ticks span.picked{background:var(--pick);color:#fff}
+.cut .chg{color:var(--mute);margin:-6px 0 10px}
 .saved{font-size:13px;color:var(--ok);margin-top:8px;min-height:1.3em}.hint{font-size:13px;color:var(--mute);margin-top:8px}
 footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;font-size:14px;color:var(--mute);text-align:center}
 </style><main><h1>__TITLE__</h1><p class="why" id="why"></p><div id="qs"></div></main><footer id="foot"></footer>
@@ -91,10 +111,38 @@ function said(q,m){const lab=i=>String((q.clips[i]||{}).label||i+1),y=[],n=[],u=
   if(!y.length&&!n.length)return 'Nothing recorded yet. Answer under each clip.';
   let t='Recorded: '+[y.length?list(y)+(y.length>1?' look':' looks')+' right':'',n.length?list(n)+(n.length>1?" don't":" doesn't")+' look right':''].filter(Boolean).join('; ')+'.';
   if(u.length)t+=' Still to answer: '+list(u)+'.';return t}
+const CUR={},BACK={};
+function cutShow(id,i){const q=byId(id),n=q.clips.length;i=Math.max(0,Math.min(n-1,+i));const sec=document.getElementById('cut-'+id);if(!sec){CUR[id]=i;return}
+  const els=sec.querySelectorAll('.stage>*'),old=els[CUR[id]??0],now=els[i];
+  if(old&&now&&old!==now&&old.tagName==='VIDEO'&&now.tagName==='VIDEO'){try{now.currentTime=old.currentTime}catch(e){}now.play().catch(()=>{})}
+  els.forEach((e,k)=>e.classList.toggle('cur',k===i));CUR[id]=i;sec.querySelector('input[type=range]').value=i;
+  sec.querySelectorAll('.ticks span').forEach((e,k)=>e.classList.toggle('cur',k===i));
+  const b=sec.querySelector('[data-pick]');if(b)b.textContent=pickLabel(q,i)}
+function stepName(q,i){return String((q.clips[i]||{}).label||('Step '+(i+1)))}
+function pickLabel(q,i){return stepName(q,i)+(q.pick==='last'?' is the last one':' is the first one')}
+function cutFilm(id){const q=byId(id);if(CUR[id]===q.film&&BACK[id]!==undefined){cutShow(id,BACK[id])}else{BACK[id]=CUR[id]??0;cutShow(id,q.film)}}
+function cutSaid(q,a){if(!a||a.answer===null||a.answer===undefined)return 'Nothing recorded yet. Move the slider, then say which one.';
+  const v=a.answer,last=q.pick==='last';
+  if(v==='none')return 'Recorded: none of them.';if(v==='all')return 'Recorded: all of them.';
+  if(v==='cannot_tell')return "Recorded: you can't see a difference along this row. It will be rebuilt or dropped, not guessed.";
+  const i=v-1,n=q.clips.length,rest=last?(i<n-1?' Everything after it is too far.':''):(i>0?' Everything before it is not there yet.':'');
+  return 'Recorded: '+stepName(q,i)+(last?' is the last one that still has it.':' is the first one that has it.')+rest}
 function draw(){const box=document.getElementById('qs');const keep=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.note:null;
   box.innerHTML=Q.questions.map((q,n)=>{const a=A[q.id];let h=`<section><h2>${n+1}. ${esc(q.ask)}</h2>`;
     const clips=(q.clips||[]);
-    if(q.kind==='ladder'){const m=marksOf(q),R=q.right||'Looks right',W=q.wrong||"Doesn't look right";
+    if(q.kind==='cutoff'){const n=clips.length,cur=Math.max(0,Math.min(n-1,CUR[q.id]??(typeof(a||{}).answer==='number'?a.answer-1:0)));CUR[q.id]=cur;
+      const picked=typeof(a||{}).answer==='number'?a.answer-1:-1,E=q.ends||['',''];
+      h=`<section class="cut" id="cut-${q.id}"><h2>${n+1}. ${esc(q.ask)}</h2>`.replace(`${n+1}. `,`${Q.questions.indexOf(q)+1}. `)+(q.changes?`<div class="chg">${esc(q.changes)}</div>`:'');
+      h+=`<div class="stage">`+clips.map((c,i)=>media(c).replace(/^<(img|video)/,`<$1 class="${i===cur?'cur':''}"`)).join('')+`</div>
+      <input type="range" min="0" max="${n-1}" step="1" value="${cur}" oninput="cutShow('${q.id}',this.value)" aria-label="step">
+      <div class="ticks">`+clips.map((c,i)=>`<span class="${i===cur?'cur ':''}${i===q.film?'film ':''}${i===picked?'picked':''}" onclick="cutShow('${q.id}',${i})">${esc(c.label||i+1)}${i===q.film?' (film)':''}</span>`).join('')+`</div>
+      <div class="ends"><span>${esc(E[0])}</span><span>${esc(E[1])}</span></div>
+      <div class="btns"><button class="on" data-pick onclick="save('${q.id}',CUR['${q.id}']+1)">${esc(pickLabel(q,cur))}</button>`+
+      (typeof q.film==='number'?`<button onclick="cutFilm('${q.id}')">Film's version / back</button>`:'')+
+      [['none','None of them'],['all','All of them'],['cannot_tell',"I can't see a difference along this row"]].map(([v,t])=>`<button class="${(a||{}).answer===v?'on':''}" onclick="save('${q.id}','${v}')">${t}</button>`).join('')+`</div>
+      <div class="said">${esc(cutSaid(q,a))}</div>
+      <input type="text" data-note="${q.id}" placeholder="Anything to add (optional)" value="${esc((a||{}).note||'')}" onchange="save('${q.id}',(A['${q.id}']||{}).answer??null,this.value)">`}
+    else if(q.kind==='ladder'){const m=marksOf(q),R=q.right||'Looks right',W=q.wrong||"Doesn't look right";
       h+=`<div class="row ladder">`+clips.map((c,i)=>`<div class="clip ${m[i]||''}">${media(c)}<div class="lab">${esc(c.label||i+1)}</div>
         <div class="btns"><button class="${m[i]==='yes'?'on yes':''}" onclick="mark('${q.id}',${i},'yes')">${esc(R)}</button><button class="${m[i]==='no'?'on no':''}" onclick="mark('${q.id}',${i},'no')">${esc(W)}</button></div></div>`).join('')+`</div>
       <div class="btns"><button onclick="markAll('${q.id}')">They all look right</button></div>

@@ -157,3 +157,18 @@ The skill says what to do; this file says what went wrong before it did.
     blocked in, and the scene the person accepted gives every asked-for thing something to measure. The start
     is artificial in that the film was never in that state, but it is built from the film's real steps, and the
     target is still exactly what the person approved.
+
+32. **Rows a person can read; the thing as it should be, not likeness to the film; regrouping on evidence.**
+    The first ladder page under note 28 had seven rows of five or six clips side by side. The person could tell
+    the steps apart on one row. The skill had asked for steps "only a little different near the working mark",
+    so rows were bunched around a midpoint; they were not told which end was which; each step asked "is it like
+    the film's version?", which asks for likeness when a result only has to have the thing well enough. One
+    row worked: a position, in steps the eye could see, with a plainly wrong end. So a row now has named ends,
+    one player with a slider (stills where the thing is true at a moment), a coarse spread from plainly wrong
+    to the reference, and one question, "which is the first one where it is as it should be?". Viewers must be
+    able to order a row before the person sees it; a row nobody can order is a fault in the measure or the
+    grouping. Note 7 moved away from picking a place on a row because an unlabelled click was read as several
+    answers; with named ends and the page saying back what it recorded, the cut-off is the one answer a pass
+    mark needs. On another task the same day a session made thirty versions of the reference with one control
+    changed, found five of the person's points went right and wrong together, and merged their checks without
+    asking, telling the person afterwards in five plain lines. That is kept as the rule.
