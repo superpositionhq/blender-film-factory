@@ -55,9 +55,12 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
    document, review an experiment, weigh checks, or say which way the work should go: they do not have what the
    session knows about why it is stuck. The session does not stop work to wait for them; whatever does not
    depend on their answer goes on in the background. _(note 21)_
-6. **Vision is for making the checks, never for scoring.** Checks are measurements. But everything the session
-   builds is looked at by viewers before it goes further, plain cases are settled without the person, and the
-   person makes the final call on what comes through (part 3).
+6. **No vision inside a check. Vision everywhere else.** The only place a model's eye is banned is the scoring
+   of a result: a check is a measurement, so the same result always gets the same score. Making the checks is
+   the opposite. The session and its viewers look at frames at every stage: to find what to measure and where
+   in the frame to read it, to tell whether a measure reads what a person sees, to sort test clips and builds,
+   and to find faults nothing checks. Never skip a look because "checks do not use vision". Plain cases are
+   settled without the person, and the person makes the final call on what comes through (part 3).
 7. **The session's own work is never the test of the task, and it never briefs the solver.** The session has seen
    the reference, so anything it builds comes out like it and cannot show that the task can be done from the
    instruction. Only a fresh agent, given the instruction and the start and nothing from the session, is a
@@ -176,9 +179,39 @@ itself, because the session knows what each clip was built to show and would see
 and the question and nothing about how the clip was made. Builders make the clips (the smaller model, part D);
 viewers judge them (the session's own model); the two are never the same agent.
 
-**Viewers look at frames.** For a clip and one thing, each says: plainly has it, plainly does not, or unclear.
-For a clip and the instruction, each says for every thing the instruction describes: plainly done, plainly not
-done, or unclear (saved as `examples/statements/<clip>.md`).
+**Viewers look at frames, beside the film's version.** The person approved the film's version, so it is the
+standard for the eye. Every sheet a viewer gets shows the clip and the film's version at the same frames from
+the same camera (and the start, where it helps to see what changed). A viewer is never asked a bare "what looks
+wrong": it is asked how the clip compares with the film's version. There are three looks:
+
+1. **The sweep: the whole list.** For every thing the instruction describes, each viewer says: like the film's
+   version, plainly not, or unclear (saved as `examples/statements/<clip>.md`). Every build and every solver
+   result gets one. It is the cheap first pass.
+2. **The focused look: one thing.** One thing in the instruction's words, one clip beside the film's version,
+   and nothing else asked. Each viewer says: plainly has it, plainly does not, or unclear, and **where in the
+   frame and at which frames** it shows. Anything a sweep did not call "like the film's version" gets a focused
+   look before a clip is knocked out or a measure is changed on it. The "where and when" goes to whoever writes
+   the measure: it says what part of the picture the reading should come from.
+3. **The open look: what else differs.** No list is given. Each viewer lists every difference between the clip
+   and the film's version that someone watching would notice. A difference two of three name is sorted:
+   - a check already reads it: compare with the check's answer; where they disagree it is a wrong call (the
+     table, part 5);
+   - the instruction describes it and no check reads it: a fault nothing checks (the table, row 5);
+   - the instruction does not describe it: a candidate. It goes to the person on the next page with the clip,
+     as "does this matter to you?". Their answer adds a sentence and a check, or leaves it free. It never
+     becomes a check without the person.
+   Every result that scores well gets an open look, in D and in F: a high score on a clip that looks different
+   from the film's version is the case this look exists to catch.
+
+**The session looks too, all the time.** After every build, every reading and every changed measure, the session
+opens the frames itself, beside the film's version. What it sees is a lead: an idea for a measure, a suspicion
+that a reading follows the wrong thing, a clip worth a focused look. Decisions (knocking a clip out, changing a
+measure, moving a pass mark) are made on fresh viewers' answers, because the session knows what each clip was
+built to show.
+
+**A measure is judged against the eye.** A measure is right when it sorts clips the way the viewers and the
+person do, on clips it was not made from. When it disagrees with three plain viewers, the measure is what
+changes, and the viewers' "where and when" is the first place to look for a better reading.
 
 - *All three the same and plain:* settled without the person. A test clip that does not show its fault is
   rebuilt. A build that plainly fails something the instruction says is knocked out. A measure that calls a
@@ -506,8 +539,9 @@ and teaches nothing. The person's sign-in covers these; no extra key is used.
 1. **Make the result** and write what was changed and what the checks ought to say (`intent.md`).
 2. **The checks answer first.** Write their answer for every check (`prediction.json`: reading, mark, met or
    not). It is never changed afterwards.
-3. **Three viewers look** and say for each thing the instruction describes: plainly done, plainly not done,
-   unclear.
+3. **Three viewers look**, beside the film's version (part 3): the sweep over every thing the instruction
+   describes; a focused look at anything not called like the film's version; and, when the checks' answer is a
+   high score, the open look for what else differs.
 4. **Sort each thing by the table of part 5** (`result.md`) and do what the table says.
 5. **Go again.** After a wrong call: the same clip until the check gets it right, then `T regrade`. After a clean
    turn: a new result aimed at a check not yet tested both ways.
@@ -554,8 +588,9 @@ in the environment. Let it run in the background. Never start a solver another w
 2. **Read the whole record before the score** and write `solver_runs/<run>/fairness.md`: what the solver took
    the task to be, set beside the instruction; where it hesitated, guessed or went back, and on which
    sentence; what stopped it that was not the task.
-3. **The checks' answer is already written** when the run is graded. Three viewers then look at its clip and say
-   for each thing the instruction describes: plainly done, plainly not done, unclear.
+3. **The checks' answer is already written** when the run is graded. Three viewers then look at its clip beside
+   the film's version (part 3): the sweep, a focused look at anything not called like the film's version, and
+   always the open look for what else differs.
 4. **Show the person its clip beside the film's own, unmarked**: "Does this look right to you?", a few words on
    what looks wrong, and after a No what the film's version gets right there.
 5. **Sort each thing by the table of part 5**, with the person's eye, and do what it says. For every check the
