@@ -414,6 +414,12 @@ movement, speed, how varied, whether it reads as one piece, how it meets what it
 and the builder is told to do the unusual thing on two or three of the unsaid ones. Record them in
 `builds/nudges.md`. A build is never a solver run and says nothing about whether the task is fair. _(note 17)_
 
+**Which model builds.** `unsaid` and `reading` builds are there to bring faults, so run them on a smaller, faster
+model of the same family (`--model`; in Claude Code `--model sonnet`): several fit in the time of one, and a
+model unlike the session fails in other ways. `method` builds, and anything meant to come out acceptable, run
+on the session's own model. Never the smallest model: a builder that cannot drive Blender fails everything
+and teaches nothing. The person's sign-in covers these; no extra key is used.
+
 **One turn of the loop**, which needs nobody. Keep each in `selftest/<n>/`:
 
 1. **Make the result** and write what was changed and what the checks ought to say (`intent.md`).
@@ -455,7 +461,9 @@ T solve <task>          # one bpy script is the answer (the default); --answer s
 ```
 
 It starts the agent's own command line, headless, in a new empty folder with only the start scene, and gives it
-the instruction word for word. The script it hands in is run twice on fresh copies of the start. A script that
+the instruction word for word. **The solver is the session's own model at its own effort, never a smaller one**:
+this run has to show the task can be done and test the checks on a serious attempt, and a weak solver fails
+for reasons that say nothing about either. The script it hands in is run twice on fresh copies of the start. A script that
 errors, or leaves a different scene the second time, scores 0: that is the solver's result, unless the error is
 in the environment. Let it run in the background. Never start a solver another way, and never write its prompt.
 
