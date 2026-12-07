@@ -124,3 +124,14 @@ The skill says what to do; this file says what went wrong before it did.
     their eye had put one mark much nearer the reference than midway and another much further from it. So
     midway is where a mark starts, because it needs no clip and cannot sit on the reference, and the ladder
     answer is where it ends.
+
+28. **One thing, one check, one ladder, one question; only the person's ladder answers set a pass mark.** For a
+    few hours the rule was "one property per check", which would have split one phrase of the instruction into
+    several checks and asked the person several questions about what they had said once. It also sent every
+    upper limit into its own error check, which read one quantity twice and filled the task with penalties.
+    The ladder gives the test for all of it. If one thing can be changed in steps while another visibly stays,
+    they are two things; if not, one. A part belongs in a check when its reading moves along that check's
+    ladder, and too much of a thing is the far end of the same reading's range. On the second task viewers and
+    whole attempts had been used to hunt for where each mark should sit, round after round; the person's answer
+    on a row of four to six steps settles it once. The score's floor at 0 had also hidden that several results
+    lost more points to errors than they earned, so the points before the floor are printed.

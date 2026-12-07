@@ -375,7 +375,8 @@ def grade(task, blend, out_dir, answers=None, fresh=False, isolated=False, grade
     answers, reasons = judge.ask(task, out_dir / 'candidate', cand['shots'], answers)
     sc = score(task, cand, base['start_values'], base['reference_values'], answers)
     reward, solved, pending = verdict.reward(task['items'], sc, float(task.get('pass_threshold', verdict.PASS_THRESHOLD)))
-    detail = dict(schema='film-task-grade/1', task=task['name'], reward=reward, solved=solved, pending_judge=pending,
+    got, of = verdict.points(task['items'], sc)
+    detail = dict(schema='film-task-grade/1', task=task['name'], reward=reward, points=got, positive_total=of, solved=solved, pending_judge=pending,
                   items=[dict(id=i['id'], weight=i['weight'], **sc[i['id']]) for i in task['items']], shots=cand['shots'],
                   judge_reasons=reasons, read_again=cand['read_again'])
     (out_dir / 'grade.json').write_text(json.dumps(detail, indent=1), encoding='utf-8')

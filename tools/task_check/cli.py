@@ -294,6 +294,7 @@ def main(argv=None):
         for i in g['items']:
             print(f"  {i['id']} ({i['weight']:+d}): {card.show(i['value'])} ({card.mark(i, i['weight'])})")
         print(f"reward {g['reward']}" + (' SOLVED' if g['solved'] else '') +
+              (f" (points {g['points']:g} of {g['positive_total']:g} before the floor at 0)" if 'points' in g else '') +
               (f" (provisional: waiting for a judge on {', '.join(g['pending_judge'])})" if g['pending_judge'] else ''))
         return 3 if g['pending_judge'] else 0
     if cmd == 'split':

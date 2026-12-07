@@ -217,6 +217,14 @@ def reward(items, scored, threshold=PASS_THRESHOLD):
     return value, value >= threshold - 1e-9 and not blocked and not pending, pending
 
 
+def points(items, scored):
+    """(points, positive total) before the score is floored at 0: the weight of the positive checks met, less the
+    weight of every error that happened. Two results that both score 0.0 can differ here."""
+    pos = sum(i['weight'] for i in items if i['weight'] > 0)
+    got = sum((scored[i['id']]['hit'] or 0.0) * i['weight'] for i in items)
+    return round(got, 4), pos
+
+
 def validity(items, start_scored, ref_scored):
     """Problems that make a task INVALID. A valid task: untouched, the start earns nothing and trips nothing;
     the reference earns everything and trips nothing; every item measured something real on the reference."""

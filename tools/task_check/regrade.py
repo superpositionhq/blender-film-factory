@@ -100,6 +100,7 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
             why = ['(overall verdict, a record only) ' + w for w in why]
         tally(by_one, g)
         table.append(dict(name=r['name'], accepted=r['accepted'], words=r['words'], named=named, reward=g['reward'],
+                          points=g.get('points'), positive_total=g.get('positive_total'),
                           solved=g['solved'], fails=fails, read_again=g.get('read_again') or [], disagrees=why,
                           things=things, values={i['id']: i.get('value') for i in g['items']}))
         print(f"  {r['name']}: {g['reward']}" + (f" - {'; '.join(why)}" if why else ''), flush=True)
@@ -108,7 +109,8 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
         g = check.grade(task, scene, scene.parent / 'grade', fresh=fresh, isolated=isolated, grader_graphics=grader_graphics)
         again += len(g.get('read_again') or [])
         tally(by_one, g)
-        runs.append(dict(run=scene.parent.name, reward=g['reward'], solved=g['solved'], fails=failing(g)))
+        runs.append(dict(run=scene.parent.name, reward=g['reward'], points=g.get('points'),
+                         positive_total=g.get('positive_total'), solved=g['solved'], fails=failing(g)))
         print(f"  solver run {scene.parent.name}: {g['reward']}", flush=True)
     bad = [t for t in table if t['disagrees'] and not all(w.startswith('(overall verdict') for w in t['disagrees'])]
     record = [t for t in table if t['disagrees'] and t not in bad]
@@ -155,12 +157,14 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
               '| Check | Results that missed it | Missed by exactly one part | Which part |', '|---|---|---|---|']
         L += [f"| {c} | {r['missed']} | {r['by_one']} | {', '.join(f'{p} ({n})' for p, n in sorted(r['parts'].items(), key=lambda x: -x[1]))} |"
               for c, r in close]
-    L += ['', '## Every clip', '', '| Clip | Answers | Score | Checks not met |', '|---|---|---|---|']
+    pts = lambda t: '' if t.get('points') is None else f" ({t['points']:g} of {t['positive_total']:g} points)"
+    L += ['', '## Every clip', '', 'Points are before the score is floored at 0.', '',
+          '| Clip | Answers | Score | Checks not met |', '|---|---|---|---|']
     L += [f"| {t['name']} | {', '.join(f'{k} {v}' for k, v in sorted(t['things'].items())) or ('overall: ' + ('yes' if t['accepted'] else 'no') if t['accepted'] is not None else '')} | "
-          f"{t['reward']} | {', '.join(t['fails']) or 'none'} |" for t in table]
+          f"{t['reward']}{pts(t)} | {', '.join(t['fails']) or 'none'} |" for t in table]
     if runs:
         L += ['', '## Solver results', '', '| Run | Score | Checks not met |', '|---|---|---|']
-        L += [f"| {r['run']} | {r['reward']}{' solved' if r['solved'] else ''} | {', '.join(r['fails']) or 'none'} |" for r in runs]
+        L += [f"| {r['run']} | {r['reward']}{pts(r)}{' solved' if r['solved'] else ''} | {', '.join(r['fails']) or 'none'} |" for r in runs]
     (out / 'REGRADE.md').write_text('\n'.join(L) + '\n', encoding='utf-8')
     print(f"{len(bad)} disagreement(s); {again} reading(s) read again - {out / 'REGRADE.md'}")
     return 4 if bad else 0

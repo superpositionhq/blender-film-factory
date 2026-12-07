@@ -25,6 +25,40 @@ def ladder_answered(folder):
     return any(isinstance(v, dict) and v.get('marks') and all(m in ('yes', 'no') for m in v['marks']) for v in a.values())
 
 
+def ladder_steps(d, check_id):
+    """The graded steps of a check's ladder, in order: selftest/ladders/<check>/steps.json names the examples."""
+    names = _json(d / 'selftest' / 'ladders' / check_id / 'steps.json')
+    if not isinstance(names, list):
+        return None
+    grades = [_json(d / 'examples' / '_grade' / str(n) / 'grade.json') for n in names]
+    return None if any(g is None for g in grades) else grades
+
+
+def ladder_faults(task, check_id, steps):
+    """A part of the check that reads the same on every step is not reading the thing the ladder changes. Another
+    check that changes its answer along the ladder reads this thing too, or a step changed more than one thing."""
+    out = []
+    rows = [{i['id']: i for i in g.get('items') or []} for g in steps]
+    own = [r.get(check_id) or {} for r in rows]
+    parts = [o.get('parts') or [dict(id=check_id, value=o.get('value'))] for o in own]
+    for k in range(min(len(p) for p in parts)):
+        values = [json.dumps(p[k].get('value'), sort_keys=True) for p in parts]
+        if len(set(values)) == 1:
+            out.append(f"{parts[0][k].get('id') or check_id}: reads the same on every step of its own ladder: it is not "
+                       'reading the thing the ladder changes. Take it out of the check')
+    if len({bool(o.get('passed')) for o in own}) == 1:
+        out.append(f"{check_id}: gives the same answer on every step of its ladder: the ladder does not cross its mark")
+    for i in task['items']:
+        if i['id'] == check_id:
+            continue
+        answers = {(r.get(i['id']) or {}).get('passed') if i['weight'] > 0 else ((r.get(i['id']) or {}).get('hit') or 0) > 0
+                   for r in rows}
+        if len(answers) > 1:
+            out.append(f"{i['id']}: changes its answer along the ladder of {check_id}: the two read one thing between "
+                       'them, or a step changed more than one thing')
+    return out
+
+
 def _fired(grade, check_id):
     return any(i['id'] == check_id and (i.get('hit') or 0) > 0 for i in (grade or {}).get('items') or [])
 
@@ -38,6 +72,12 @@ def not_ready(task, base):
             if not ladder_answered(d / 'selftest' / 'ladders' / i['id']):
                 out.append(f"{i['id']}: the person has not answered its ladder (selftest/ladders/{i['id']}/answers.json): "
                            'the reference with only this thing changed in steps, each step asked about this thing')
+            steps = ladder_steps(d, i['id'])
+            if steps is None or len(steps) < 3:
+                out.append(f"{i['id']}: its ladder is not listed and graded (selftest/ladders/{i['id']}/steps.json: the "
+                           'example names in order, each graded under examples/_grade/)')
+            else:
+                out += ladder_faults(task, i['id'], steps)
             continue
         own = _json(d / 'selftest' / 'keep' / i['id'] / 'grade' / 'grade.json')
         if own is not None:

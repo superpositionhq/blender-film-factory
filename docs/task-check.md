@@ -37,6 +37,10 @@ and `harbor` compare that stamp first. When it differs they run `check` again (o
 Blender; a judge's earlier answers are kept) and stop with the list of what is wrong when the reference no longer
 meets every check or the untouched start meets one. Nothing is graded by a task that does not prove.
 
+**Points before the floor.** `grade` prints, and `grade.json` and `examples/REGRADE.md` carry, the points a result
+earned before the score is floored at 0 (`points`, `positive_total`): the positive weight met less the weight of
+the errors that happened.
+
 **Rules on how checks are built.** `validate` warns about a positive check with more than three parts, and about
 one whose parts read different measures (different files under `measures/`, or different probes): every part
 must pass, so a check that mixes properties is lost on any one of them. `regrade` lists, under "Checks often lost
@@ -47,7 +51,10 @@ check, so `check` says INVALID and names the part. Make it an error check.
 
 **Ready.** `ready <task>` lists what a real solver run and an export still wait for, and `solve` (without `--nudge`)
 and `harbor` stop with that list. A task is ready when: every positive check has a ladder the person answered
-(`selftest/ladders/<check>/answers.json`, as `tools/ask-page.py` saves it, with every step marked); every error
+(`selftest/ladders/<check>/answers.json`, as `tools/ask-page.py` saves it, with every step marked); that ladder is
+listed in `selftest/ladders/<check>/steps.json` (example names in order, three or more, each graded under
+`examples/_grade/`), every part of the check reads differently somewhere along it, the check's answer changes
+along it, and no other check's answer does; every error
 check has fired on something made to trip it (`selftest/keep/<check>/grade/grade.json`, where the error fires and
 every positive check is still met, or any judged clip in `examples/_grade/`); and `examples/regrade.json` was made
 on the task as it stands (it stores the proof's stamp) with no check disagreeing with the person on its thing. So
