@@ -30,6 +30,13 @@ film's recording for every session that named the task folder, and that agent's 
 still on the machine) and `MANIFEST.json`. Rendered pictures and clips are left out except those under `ask/` and each scene's `card.png`; so are caches and earlier bundles. It needs Blender
 and no Docker. Exit code 2 when the Harbor folders could not be made or the solution script does not solve the task.
 
+**The reference is proved again before anything is graded.** `check` writes `check/REFERENCE.md` (every check and
+part: its reading on the start and on the reference, its pass mark, met or not) and stores a stamp of what the
+proof rests on: the checks, the pass marks, the weights, the measures' code and the two scenes. `grade`, `regrade`
+and `harbor` compare that stamp first. When it differs they run `check` again (only changed readings are read in
+Blender; a judge's earlier answers are kept) and stop with the list of what is wrong when the reference no longer
+meets every check or the untouched start meets one. Nothing is graded by a task that does not prove.
+
 **Saved readings.** `check`, `grade` and `regrade` keep each reading in `readings.json` beside the pictures, with a
 stamp made from the scene file (size and time), the query, the start's object names and the code that reads it
 (`tools/blender/task_probe.py`; for a measure of the task's own, its file, every file in a subfolder of `measures/`

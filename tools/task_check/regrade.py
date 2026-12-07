@@ -42,6 +42,8 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
     task = tasks.load(task_dir)
     d = task['_dir'].resolve()
     ids = {i['id'] for i in task['items']}
+    base = check.prove(task)                    # the start and the reference first: ends here when they fail
+    print(f"  start {base.get('start_reward')}, reference {base.get('reference_reward')} ({base['verdict']})", flush=True)
     rows, skipped = separate.examples(d)
     rows = [r for r in rows if r['name'] not in ('start', 'reference')]
     table, again = [], 0
@@ -79,6 +81,8 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
     L = [f'# Regrade: {d.name}', '',
          f'{len(table)} judged clip(s), {len(runs)} solver result(s). {again} reading(s) read again in Blender; the rest '
          'came from the saved readings.', '',
+         f"The untouched start scores {base.get('start_reward')} and the reference {base.get('reference_reward')} "
+         f"({base['verdict']}, check/REFERENCE.md).", '',
          f'## Where the task and the person disagree ({len(bad)})', '']
     if bad:
         L += ['| Clip | The person | Score | What disagrees | The person said |', '|---|---|---|---|---|']

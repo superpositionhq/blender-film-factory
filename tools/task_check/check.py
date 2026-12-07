@@ -192,9 +192,88 @@ def check(task, answers=None, fresh=False):
                   start_values=start['values'], reference_values=ref['values'],
                   shots=dict(start=start['shots'], reference=ref['shots']), judge_reasons=reasons,
                   pending_judge=sorted(set(s_pending + r_pending)),
-                  verdict='VALID' if not errors and judged else 'NEEDS JUDGE' if not errors else 'INVALID')
+                  verdict='VALID' if not errors and judged else 'NEEDS JUDGE' if not errors else 'INVALID',
+                  proved=proof_stamp(task))
     (work / 'result.json').write_text(json.dumps(result, indent=1), encoding='utf-8')
+    reference_sheet(task, result)
     return result
+
+
+def proof_stamp(task):
+    """Changes when anything the proof rests on changes: a check, a pass mark, a weight, a measure's code or one
+    of the two scenes. It does not use paths or file times, so a task copied to another machine keeps its stamp."""
+    d = task['_dir']
+    queries, _ = plan(task, with_shots=False)
+    folder = d / 'measures'
+    code = [f.read_bytes() for f in sorted(folder.rglob('*.py'))] if folder.is_dir() else []
+    scenes = [(d / n).stat().st_size if (d / n).is_file() else -1 for n in ('start.blend', 'reference.blend')]
+    return _sha(json.dumps(task['items'], sort_keys=True), task.get('pass_threshold', verdict.PASS_THRESHOLD),
+                json.dumps(queries, sort_keys=True), PROBE.read_bytes(), json.dumps(scenes), *code)
+
+
+def _op(expect):
+    op = (expect or {}).get('op')
+    return op if op in ('>=', '<=', '>', '<', '==', '!=') else (op or '')
+
+
+def reference_sheet(task, result):
+    """<task>/check/REFERENCE.md: what every check reads on the reference and on the untouched start, beside its
+    pass mark. It is written by every check, so it always says what the task's present checks say of them."""
+    from . import card
+    L = [f"# The reference and the start, as the checks read them: {task.get('name')}", '',
+         f"**{result['verdict']}.** The start scores {result.get('start_reward')}, the reference "
+         f"{result.get('reference_reward')}. The reference must meet every check and the untouched start must meet "
+         'none. This file is rewritten by every `check`, and `grade` and `regrade` run `check` again by themselves '
+         'when a check, a pass mark, a measure or one of the two scenes has changed since.', '']
+    if result.get('errors'):
+        L += ['## What is wrong', ''] + [f'- {e}' for e in result['errors']] + ['']
+    L += ['| Check | Part | Reads on the start | Reads on the reference | Pass mark | Reference | Start |',
+          '|---|---|---|---|---|---|---|']
+    exp = {s['id']: s.get('expect') for i in task['items'] if 'measure' in i or 'parts' in i for s in tasks.parts(i)}
+    for r in result.get('items') or []:
+        w = r['weight']
+        sides = [(r['id'], '', r['start'], r['reference'])]
+        if r['reference'].get('parts'):
+            sp = {x['id']: x for x in r['start'].get('parts') or []}
+            sides = [(r['id'], x['id'], sp.get(x['id'], {}), x) for x in r['reference']['parts']]
+        for cid, pid, st, ref in sides:
+            thr = ref.get('threshold')
+            L.append(f"| {cid} ({w:+d}) | {pid} | {card.show(st.get('value'))} | {card.show(ref.get('value'))} | "
+                     f"{_op(exp.get(pid or cid))} {card.show(thr) if thr is not None else ''} | "
+                     f"{card.mark(ref, w) if 'hit' in ref else ''} | {card.mark(st, w) if 'hit' in st else ''} |")
+    (task['_dir'] / 'check').mkdir(exist_ok=True)
+    (task['_dir'] / 'check' / 'REFERENCE.md').write_text('\n'.join(L) + '\n', encoding='utf-8')
+
+
+def prove(task, quiet=False):
+    """The saved proof, made again first when anything it rests on has changed since (a check, a pass mark, a
+    measure, a scene). Only what changed is read in Blender. Ends the run when the task no longer proves: nothing
+    is graded by checks the reference fails or the untouched start meets."""
+    saved = task['_dir'] / 'check' / 'result.json'
+    base = None
+    if saved.is_file():
+        try:
+            base = json.loads(saved.read_text(encoding='utf-8'))
+        except ValueError:
+            base = None
+    if base is None:
+        raise SystemExit('check the task first: grading uses the start and reference measurements')
+    if base.get('proved') != proof_stamp(task):
+        if not quiet:
+            print('the checks, a measure or a scene changed since the last check: proving the start and the '
+                  'reference again first', flush=True)
+        judged = {i['id'] for i in task['items'] if 'judge' in i}          # keep the answers a judge already gave
+        kept = {side: {r['id']: r[side]['value'] for r in base.get('items') or []
+                       if r['id'] in judged and (r.get(side) or {}).get('value') is not None}
+                for side in ('start', 'reference')}
+        base = check(task, kept)
+        if not quiet:
+            print(f"  {base['verdict']}: start {base.get('start_reward')}, reference {base.get('reference_reward')} "
+                  f"- {task['_dir'] / 'check' / 'REFERENCE.md'}", flush=True)
+    if base['verdict'] == 'INVALID':
+        raise SystemExit('the task does not prove, so nothing is graded with it. Put this right first:\n  - '
+                         + '\n  - '.join(base.get('errors') or ['INVALID']) + f"\n({task['_dir'] / 'check' / 'REFERENCE.md'})")
+    return base
 
 
 RUN_ANSWER = REPO / 'tools' / 'blender' / 'run_answer.py'
@@ -290,13 +369,7 @@ def grade_script(task, script, out_dir, answers=None, limit=600, isolated=False,
 
 def grade(task, blend, out_dir, answers=None, fresh=False, isolated=False, grader_graphics=False):
     """Score a candidate scene. Writes grade.json always, and reward.json once nothing waits for a judge."""
-    d = task['_dir']
-    saved = d / 'check' / 'result.json'
-    if not saved.is_file():
-        raise SystemExit('check the task first: grading uses the start and reference measurements')
-    base = json.loads(saved.read_text(encoding='utf-8'))
-    if base['verdict'] == 'INVALID':
-        raise SystemExit('the task is INVALID: it cannot grade anything')
+    base = prove(task)
     out_dir = Path(out_dir)
     cand = measure(blend, task, out_dir / 'candidate', base['start_objects'], fresh=fresh, isolated=isolated, grader_graphics=grader_graphics)
     answers, reasons = judge.ask(task, out_dir / 'candidate', cand['shots'], answers)

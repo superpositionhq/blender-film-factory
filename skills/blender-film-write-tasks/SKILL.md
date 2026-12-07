@@ -90,6 +90,9 @@ after it has lost its place, must be able to go on from this file alone. It has,
 - *Ready for a real run*: the four lines of part D, each "yes" or "not yet, because ...".
 - *Each check*: its sentence, its measure, working or final pass mark and what set it, and whether it has been
   rightly failed by something made to fail it and rightly passed by something that differs from the reference.
+- *The reference and the start*: one line, copied from the top of `check/REFERENCE.md`: VALID or not, and the
+  two scores. That file is the table of what every check and every part reads on the reference and on the
+  untouched start, beside its pass mark. The tool rewrites it at every `T check`; never write it by hand.
 - *Counts*: readings tried per check, turns of the loop, pages shown, clips knocked out, solver runs.
 - *Open with the person*: every question not yet answered, and every answer not yet acted on.
 - *Left to do*: in the person's terms, in order. The status line they are given is read from here.
@@ -305,7 +308,14 @@ whole of it. Where widening goes past the person's words, ask one direct questio
 person. `known_gaps.md` is only ever for what the instruction does not say. _(note 12)_
 
 **After every action:** `T regrade` (every earlier clip and run again, from saved readings: a fix can break what
-worked). Actions A and B change nothing the solver is given: no solver run is made because of them. After C,
+worked). **The reference comes first.** Any change to a check, a part, a pass mark or a measure's code is tested
+on the reference and the untouched start before anything else: the reference must still meet every check and
+the start none. `T regrade` and `T grade` do this by themselves: when anything changed since the last proof they
+prove the two again (Blender reads only the measure that changed, so it costs seconds to a few minutes) and
+grade nothing while the proof fails. A change that makes the reference fail is undone or fixed at once. It is
+never left in place while other clips are tried, and a pass mark is never moved to let the reference back in
+without asking why the reading moved. Read `check/REFERENCE.md` after every change: it shows each reading beside
+its mark, so a reference that now passes by a hair is seen too. Actions A and B change nothing the solver is given: no solver run is made because of them. After C,
 D or E the instruction changed: **collect every change to the wording that one analysis calls for and make them
 together**, then three readers match it to the checks once, it is cut back once (B, step 3), and every solver
 run made on the old wording no longer counts.
@@ -441,6 +451,10 @@ zero.
    other, then run it on the results the person turned down for that fault.
 5. **Set the working pass mark** (part 4) in `measures_trial/<check>/provisional.json` with the readings it
    came from.
+6. **Read the reference and the start with it, and save that.** A new reading, or a new part of a check, goes
+   into `task.json` and `T check` runs before any other clip is graded with it. The reading on the reference
+   and on the start is then in `check/REFERENCE.md` with every other check's. A reading that was only tried in
+   `measures_trial/` and never proved this way is not part of the task.
 
 Only clips the viewers could not settle go to the person, together on one page, as "does this one have it?".
 Their answers are labels (`measures_trial/<check>/labelled.json`, kept apart from the viewers'), and every
@@ -495,6 +509,10 @@ T check <task>         # the start must score 0, the reference must be solved
 ```
 
 If the reference fails a check, the check is wrong: fix it so it asks exactly what its sentence asks.
+
+`T check` writes `check/REFERENCE.md`: every check and part, what it reads on the start and on the reference,
+its pass mark, met or not. From here on that file is always true of the task as it stands, because every later
+grading proves the two scenes again first when anything changed (part 5).
 
 ### D. The self-test loop
 

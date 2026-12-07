@@ -297,8 +297,7 @@ def run(task_dir, out, answer='both', solution=None, verify=True, final=False):
     errors, _ = tasks.validate(task, final=final)
     if errors:
         raise SystemExit('the task file has errors (task-check.py validate): ' + '; '.join(errors[:3]))
-    saved = task['_dir'] / 'check' / 'result.json'
-    if not saved.is_file() or json.loads(saved.read_text(encoding='utf-8')).get('verdict') != 'VALID':
+    if check.prove(task).get('verdict') != 'VALID':             # made again when anything changed since
         raise SystemExit('prove the task first: task-check.py check must say VALID')
     if any('judge' in i for i in task['items']):
         raise SystemExit('this export does not carry judge items yet: every item must be measured')
