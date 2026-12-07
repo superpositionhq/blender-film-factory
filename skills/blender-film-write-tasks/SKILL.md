@@ -13,8 +13,8 @@ Tasks live outside the film, in `<BFF_ROOT>/tasks/<slug>/<task name>/`. Use this
 tools only. `T` below is `python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py`. The reason behind each rule
 marked _(note n)_ is in [docs/write-tasks-why.md](../../docs/write-tasks-why.md).
 
-**Two modes.** Contractor mode is the default: parts 1 to 8, on the person's own machine with the agent they
-already use, no Docker, no key beyond the agent's own sign-in, ending with a bundle. Admin mode is part 9, done by
+**Two modes.** Contractor mode is the default: parts 1 to 7, on the person's own machine with the agent they
+already use, no Docker, no key beyond the agent's own sign-in, ending with a bundle. Admin mode is part 8, done by
 the factory's owners after a bundle arrives: do it only when the person says they are working in admin mode or
 the machine config has `"role": "admin"`. In contractor mode never start it and never say it is missing.
 
@@ -50,9 +50,11 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
    a new or changed sentence gets a check with a tried measure before anything else runs, and a check never
    gains a part, a limit or a condition the instruction does not already say. _(note 1)_
 4. **A check reads the result, never how it was built.** Another good solution, built another way, passes.
-5. **The person reacts; the session analyses.** They are asked about things they can see. They are never asked
-   to approve a document, review an experiment or weigh checks. The one time they choose how the work goes is
-   at a checkpoint (part 7), from a short menu in their own terms.
+5. **The person reacts; the session analyses, and gets on with it.** They are asked about things they can see,
+   and only about what the session and its viewers cannot settle by looking. They are never asked to approve a
+   document, review an experiment, weigh checks, or say which way the work should go: they do not have what the
+   session knows about why it is stuck. The session does not stop work to wait for them; whatever does not
+   depend on their answer goes on in the background. _(note 21)_
 6. **Vision is for making the checks, never for scoring.** Checks are measurements. But everything the session
    builds is looked at by viewers before it goes further, plain cases are settled without the person, and the
    person makes the final call on what comes through (part 3).
@@ -104,7 +106,6 @@ The person knows the film and nothing about tasks, checks or solvers.
 | After a No | on that same point, what the film's version gets right |
 | A clip the viewers could not settle (C, D) | "Does this one have it?" |
 | Hand-over (G) | how much each thing matters |
-| A checkpoint (part 7) | which of a few ways to go on |
 
 **How to ask.**
 
@@ -276,7 +277,7 @@ Never widen a mark to get a task through, and never change anything because a so
 
 **The task that is delivered is answered with a bpy script.** The task is saved in two forms from the same
 instruction and checks: the solver hands in one script, run twice on fresh copies of the start, or the solver
-saves the scene. Both go into the bundle. Every solver run in E, F and part 9 is a script-form run. The scene
+saves the scene. Both go into the bundle. Every solver run in E, F and part 8 is a script-form run. The scene
 form is run only when someone asks. Clips made in D save the scene, since they are only material to look at.
 
 ### A. Scenes
@@ -308,7 +309,7 @@ steps, and at least three checks can be written for it.
    the fault the person named must be there. A difference their directions do not cover is one question to
    them.
 
-A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (part 10).
+A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (part 9).
 
 ### B. The instruction and the checks in words
 
@@ -405,20 +406,46 @@ Only clips the viewers could not settle go to the person, together on one page, 
 Their answers are labels (`measures_trial/<check>/labelled.json`, kept apart from the viewers'), and every
 later reading is run on all of them. Keep every attempt in `measures_trial/<check>/`.
 
-The loop changes course in two cases. **A reading works on the test clips and disagrees with the person**: the
-property measured is not the one they saw; ask one plain question about what they saw, with the clip. **Five
-different kinds of reading have failed** (a different thing read from the picture, not a new setting): then a
-model may be asked one plain question of fact about named frames in place of measuring code. It is tried like
-a measure, each clip asked three times, on every test clip and every clip the person judged for this; it is
-for a main check only when the person chose it at a checkpoint (part 7), and all such questions together carry
-at most a fifth of a task's weight.
+**When a reading does not sort the clips, the answer is more and more varied clips, not the person.** Anything a
+viewer can see can be measured with enough examples to measure it against. A handful of clips lets a reading
+look right for the wrong reason, or leaves nothing to tell two readings apart. So widen the spread, in a loop
+that needs nobody. Keep it in `measures_trial/<check>/spread/`:
+
+1. **Make many, cheaply, several at once.** Start fresh builders on the smaller model, each given a copy of an
+   accepted result (or the start) and one line: have the thing strongly; have it only just; nearly have it;
+   not have it at all; have it built another way; have it while taller, faster, brighter, thinner, or with
+   more or less of everything else. Two or three dozen is a normal spread. Add clips swept by a script where a
+   single setting changes the thing. Run as many at once as the machine takes without slowing each to a crawl.
+2. **Viewers label every one** for this thing and nothing else: plainly has it, plainly does not, unclear. The
+   plain ones are the labelled set. Drop a clip that does not show what it was built to show.
+3. **Put a third of the labelled set aside**, unseen, spread across the kinds.
+4. **Try readings against the rest, many at a time.** Write each candidate as a small function, run all of them
+   on all the clips, and table how each sorts the labelled set and whether it flips on any pair that differs
+   only in something that should not matter. Combine readings when no single one sorts them. Look at the
+   drawing for every clip a promising reading gets wrong.
+5. **Test the best on the third set aside.** It must sort those too. If it does not, it was fitted to the clips
+   it saw: go back to 4.
+6. **Make new clips where it is wrong or unsure**: more like the ones it misjudged, and more between the nearest
+   "has it" and the nearest "does not". Then from 2 again.
+
+It is done when a reading sorts the clips it was not built on, stays put on every pair that should not move it,
+and agrees with every clip the person has judged for this thing. Only the clips the viewers called unclear go
+to the person, together, when the loop has otherwise finished: those are what looking could not settle, and
+their answer with a few words on what they see is the input the loop needs. If a reading that sorts the whole
+spread still disagrees with the person on a clip they judged, the thing measured is not the thing they saw:
+show them that clip beside the nearest one that reads the same and ask what differs between the two.
+
+This runs in the background. Every other check, the loop of D and the solver run go on meanwhile; the open
+check is a line in `STATE.md` with how many clips and readings it has been through.
+
+A model may be asked one plain question of fact about named frames in place of measuring code only for a thing
+that is not a main check, after the spread has been through this loop, tried as a measure is (each clip asked
+three times, on the whole labelled set and every clip the person judged); all such questions together carry at
+most a fifth of a task's weight.
 
 **A thing the instruction asks for is never handed over unchecked.** There is no gap for something the person
-asked for. The loop goes on until the checkpoint of part 7, and what happens then is the person's choice
-from that menu, never a gap. Words of theirs leave the
-instruction only when `measures_trial/<check>/NOTES.md` shows the looking, five kinds of reading with why each
-failed, and the model question with its trial; and then the only thing they are asked is whether those words
-stay. _(note 16)_
+asked for, and they are not asked whether to go on with one: the loop above goes on. Words of theirs leave the
+instruction only if they say so themselves. _(note 16)_
 
 Write the checks into `task.json` (format in [docs/task-check.md](../../docs/task-check.md)) and prove it:
 
@@ -434,7 +461,7 @@ If the reference fails a check, the check is wrong: fix it so it asks exactly wh
 
 **Ways to make a result to test with.** Pick whichever tests a check not yet tested both ways. Group 1 is
 cheapest and goes first; group 4 is slowest, so start those builds in the background as soon as the wording is
-through B, one at a time (the machine is the person's).
+through B. Builds on the smaller model run several at once; builds on the session's own model one at a time.
 
 | | Way | What it is | Hunts for |
 |---|---|---|---|
@@ -581,28 +608,7 @@ receives it), `task/` (the whole task folder), `film/` (the span files and `scor
 sentence that the conversation goes with the task). Do not build the zip by hand or leave anything out. Tell the
 person where it is and where to send it. In contractor mode the session stops here.
 
-## 7. Checkpoints: when to stop and ask the person which way to go
-
-A session cannot tell how long something ought to take. It can count. At each count below, stop that piece of
-work, write where it stands in `STATE.md`, and give the person **one page**: two lines on what was tried and
-what happened, the clip or two that show it, and the choices as a `choice` question in their terms. Go on with
-everything that does not depend on the answer. Take up the same piece again only as they chose.
-
-| Where | Stop when | The choices offered |
-|---|---|---|
-| B, the wording | a finding comes back after its own rewording, or three rounds of shortening still leave a check with nothing to read | say it again in your own words, with the clip beside it; keep the fuller sentence; leave that thing out |
-| C, one measure | five different kinds of reading have been tried for one thing and none sorts the clips rightly | tell me what you see in these two clips that differs (the two are shown); let that one thing be judged by a question about the picture; say it more narrowly; leave that thing out; give up this part of the film |
-| D, one check | the same check has made a wrong call on three results in a row after being fixed each time | the same as for a measure |
-| D, the loop | three rounds of blind builds and none came out acceptable to the viewers or to the person | I build one myself another way and you judge it; say less, or more, in the description; give up this part of the film |
-| F, solver runs | two solver runs in a row have each sent the work back to the loop | go on (with what the last run showed, in a line); leave out the thing that keeps failing; give up this part of the film |
-| Anywhere | the session has changed the same sentence or the same pass mark three times | show me both versions and I pick; leave it as it is now |
-
-"Let that one thing be judged by a question about the picture" is offered only where the trial of part C has
-been run and passed. The person picking it is what allows a model question on a main check. "Leave that thing
-out" takes the sentence and its check out together. Whatever they choose is written in `changes.md` in their
-words. A checkpoint is not a failure: it is the person deciding where their time goes. _(note 21)_
-
-## 8. What may run at the same time
+## 7. What may run at the same time
 
 Start a slow step as soon as everything it reads is settled.
 
@@ -610,7 +616,7 @@ Start a slow step as soon as everything it reads is settled.
 |---|---|---|
 | the readers of one round | the draft, the checks in words | together |
 | the viewers of one clip | the sheet | together |
-| blind builds, one at a time | the instruction, the start | when the wording is through B, alongside C |
+| blind builds and the builders of a spread, several at once on the smaller model | the instruction, the start, an accepted result | when the wording is through B, alongside C |
 | the test clips of a measure | the accepted results | while other measures are written |
 | the solver run | the instruction, the start | when the four lines of `STATE.md` say yes, alongside more of D |
 | regrading after a check changes | the checks, the clips | while the next result is made |
@@ -618,7 +624,7 @@ Start a slow step as soon as everything it reads is settled.
 Never together: two pages of questions. If something a running step read changes after all, that run does not
 count: say so and run it again.
 
-## 9. Admin mode: container, Harbor, and the buyer's model
+## 8. Admin mode: container, Harbor, and the buyer's model
 
 Only in admin mode, from a task that has been through F, here or from a bundle.
 
@@ -639,7 +645,7 @@ Only in admin mode, from a task that has been through F, here or from a bundle.
    it stands. Making it harder means saying less in the instruction, a wider span or more joined runs, never a
    stricter check.
 
-## 10. When something cannot be finished
+## 9. When something cannot be finished
 
 Never weaken a task to get it through.
 
@@ -649,7 +655,7 @@ Never weaken a task to get it through.
 | the reference fails something the person asked for | wrong reference | end the span at the round they accepted |
 | the film does not build without the subject's steps | the steps depend on each other | use the single runs, or a wider span |
 | a finding survives its own rewording | the trouble is in what is asked | the person |
-| no reading and no model question reads a check | it has not been found | the record of part C; the person decides whether the words stay; fewer than three checks left: skip the span |
+| no reading sorts the clips for a check | the spread is too narrow or the thing measured is not what the person saw | widen the spread (part C); it goes on in the background |
 | the checks keep making wrong calls on new results | the measures read the wrong thing | rewrite them from what viewers point at |
 | solver runs keep bringing changes | the instruction is unclear at its core | tell the person; widen or drop the span |
 

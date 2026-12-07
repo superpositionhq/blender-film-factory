@@ -69,9 +69,12 @@ The skill says what to do; this file says what went wrong before it did.
 20. **A writing session never edits the tools.** A session added a new way of grading to the checker in the
     middle of a task. It did not finish on two results, so two solver runs could not be scored, and its copy of
     the pack no longer matched anyone else's.
-21. **Checkpoints with a menu.** A session tried a dozen readings of one thing over several hours and then asked
-    the person whether to hand the task over with a gap. Nothing had told it when to stop, and it had no other
-    choice to offer. A session cannot judge time, but it can count tries, and the person can pick the way out.
+21. **The session gets on with it.** A session tried a dozen readings of one thing against nine clips, showed the
+    person a page after most of them, and then asked whether to hand the task over with a gap. A rule to stop
+    after a count of tries and offer a menu was written and taken out again the same day: the person does not
+    know why the session is stuck and cannot unblock it, and stopping to ask keeps work from being done in the
+    background. What was missing was examples. Nine clips cannot tell a dozen readings apart; a few dozen made
+    cheaply and labelled by viewers can, and need nobody.
 22. **After a solver run, back to the loop.** A solver run is the slow and costly test. On the first task every
     disagreement after a run was answered with another run, seven in all, each to learn one thing that copies
     of the last result would have shown in minutes. The loop is where a fix is worked out; it is not where it is
