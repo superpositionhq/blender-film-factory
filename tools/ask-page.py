@@ -25,6 +25,9 @@ questions.json:
            stays open after a No until that line is given. The compare
            clip stays hidden until the person has said No, so a page of unmarked clips stays unmarked while they
            judge. Give "compare" on every clip that is not the film's own.
+           With "close": true a second pair of buttons follows the answer: after Yes, "Clearly right" or "Right, but
+           only just"; after No, "Clearly wrong" or "Close, but not right". Saved as "close": "clear" | "close". The
+           question is not complete until it is given.
   ladder   the clips play side by side in order, each with its own two buttons, "Looks right" and "Doesn't look
            right". The person answers each clip for itself, so no click has to be read as "this one and the ones
            after it". Under the row the page says in words what it has recorded. "They all look right" answers the
@@ -74,8 +77,9 @@ const Q=__QUESTIONS__;let A=__ANSWERS__;
 document.getElementById('why').textContent=Q.why||'';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function media(c){const u='/file/'+encodeURI(c.file);return /\.(png|jpe?g)$/i.test(c.file)?`<img src="${u}" alt="">`:`<video src="${u}" autoplay loop muted playsinline></video>`}
-async function save(id,answer,note,marks,right){A[id]={answer,note:note??(A[id]||{}).note??'',right:right??(A[id]||{}).right??''};if(marks)A[id].marks=marks;draw();
-  try{const r=await fetch('/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,answer,note:A[id].note,right:A[id].right,marks:marks||null})});A[id].ok=r.ok}catch(e){A[id].ok=false}draw()}
+async function save(id,answer,note,marks,right,close){const p=A[id]||{};const cl=close!==undefined?close:(p.answer===answer?p.close:undefined);
+  A[id]={answer,note:note??p.note??'',right:right??p.right??''};if(cl)A[id].close=cl;if(marks)A[id].marks=marks;draw();
+  try{const r=await fetch('/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,answer,note:A[id].note,right:A[id].right,marks:marks||null,close:cl||null})});A[id].ok=r.ok}catch(e){A[id].ok=false}draw()}
 const byId=id=>Q.questions.find(q=>q.id===id);
 function marksOf(q){const a=A[q.id]||{},n=(q.clips||[]).length;if(Array.isArray(a.marks)&&a.marks.length===n)return a.marks.slice();
   if(typeof a.answer==='number')return Array.from({length:n},(_,i)=>a.answer===0||i+1<a.answer?'yes':'no');return Array(n).fill(null)}
@@ -100,6 +104,8 @@ function draw(){const box=document.getElementById('qs');const keep=document.acti
       h+=opts.map(o=>`<button class="${a&&a.answer===o?'on':''}" onclick="save('${q.id}',${JSON.stringify(o).replace(/"/g,'&quot;')})">${esc(o)}</button>`).join('')+`</div>`;
       if(q.assume&&!a)h+=`<div class="hint">If you leave this, I will take: ${esc(q.assume)}</div>`;
       const no=q.kind==='yes_no'&&a&&a.answer==='No';
+      if(q.kind==='yes_no'&&q.close&&a&&(a.answer==='Yes'||a.answer==='No')){const L=a.answer==='Yes'?['Clearly right','Right, but only just']:['Clearly wrong','Close, but not right'];
+        h+=`<div class="hint">How clear is that?</div><div class="btns">`+['clear','close'].map((v,i)=>`<button class="${a.close===v?'on':''}" onclick="save('${q.id}','${a.answer}',undefined,undefined,undefined,'${v}')">${L[i]}</button>`).join('')+`</div>`}
       if(q.note)h+=`<input type="text" data-note="${q.id}" placeholder="${no?'What looks wrong? A few words':'A few words on why (optional)'}" value="${esc((a||{}).note||'')}" onchange="save('${q.id}',(A['${q.id}']||{}).answer??null,this.value)">`;
       if(no&&q.compare){const said=((a||{}).note||'').trim(),L=q.compare.label||"The film's version";
         h+=`<div class="cmp"><div class="clip">${media(q.compare)}<div class="lab">${esc(L)}</div></div><div class="cmpq">`+
@@ -108,7 +114,7 @@ function draw(){const box=document.getElementById('qs');const keep=document.acti
          :`<div>First say above, in a few words, what looks wrong with the other one. Then this asks what ${esc(L.charAt(0).toLowerCase()+L.slice(1))} gets right on that same point.</div>`)+`</div></div>`}}
     h+=`<div class="saved">${a&&a.ok?'Saved':a&&a.ok===false?'Not saved: is the session still running?':''}</div></section>`;return h}).join('');
   if(keep){const el=box.querySelector(`[data-note="${keep}"]`);if(el)el.focus()}
-  const done=Q.questions.filter(q=>{const a=A[q.id];return a&&a.answer!==null&&a.answer!==undefined&&!(q.kind==='yes_no'&&q.compare&&a.answer==='No'&&!(a.right||'').trim())}).length;
+  const done=Q.questions.filter(q=>{const a=A[q.id];return a&&a.answer!==null&&a.answer!==undefined&&!(q.kind==='yes_no'&&q.compare&&a.answer==='No'&&!(a.right||'').trim())&&!(q.kind==='yes_no'&&q.close&&!a.close)}).length;
   document.getElementById('foot').textContent=done===Q.questions.length?'All answered and saved. You can close this page.':`${done} of ${Q.questions.length} answered. Each answer is saved as you give it.`}
 for(const k in A)A[k].ok=true;draw();
 </script>'''
@@ -132,6 +138,8 @@ def main():
     def complete(q, a):
         """Answered in full: a No on a clip with a "compare" also needs what the film's version gets right."""
         if a.get('answer') is None:
+            return False
+        if q.get('kind') == 'yes_no' and q.get('close') and a.get('close') not in ('clear', 'close'):
             return False
         return not (q.get('kind') == 'yes_no' and q.get('compare') and a['answer'] == 'No' and not (a.get('right') or '').strip())
 
@@ -171,6 +179,8 @@ def main():
                                  at=time.strftime('%Y-%m-%dT%H:%M:%S'))
             if isinstance(body.get('right'), str) and body['right'].strip():
                 a[body['id']]['right'] = body['right'][:500]
+            if body.get('close') in ('clear', 'close'):
+                a[body['id']]['close'] = body['close']
             if isinstance(body.get('marks'), list):
                 a[body['id']]['marks'] = [m if m in ('yes', 'no') else None for m in body['marks']][:64]
             out.write_text(json.dumps(a, indent=1, ensure_ascii=False), encoding='utf-8')

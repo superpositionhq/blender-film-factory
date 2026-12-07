@@ -13,8 +13,8 @@ Tasks live outside the film, in `<BFF_ROOT>/tasks/<slug>/<task name>/`. Use this
 tools only. `T` below is `python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py`. The reason behind each rule
 marked _(note n)_ is in [docs/write-tasks-why.md](../../docs/write-tasks-why.md).
 
-**Two modes.** Contractor mode is the default: parts 1 to 7, on the person's own machine with the agent they
-already use, no Docker, no key beyond the agent's own sign-in, ending with a bundle. Admin mode is part 8, done by
+**Two modes.** Contractor mode is the default: parts 1 to 8, on the person's own machine with the agent they
+already use, no Docker, no key beyond the agent's own sign-in, ending with a bundle. Admin mode is part 9, done by
 the factory's owners after a bundle arrives: do it only when the person says they are working in admin mode or
 the machine config has `"role": "admin"`. In contractor mode never start it and never say it is missing.
 
@@ -51,16 +51,24 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
    gains a part, a limit or a condition the instruction does not already say. _(note 1)_
 4. **A check reads the result, never how it was built.** Another good solution, built another way, passes.
 5. **The person reacts; the session analyses.** They are asked about things they can see. They are never asked
-   to approve a document, review an experiment, weigh checks or decide what a check should do.
+   to approve a document, review an experiment or weigh checks. The one time they choose how the work goes is
+   at a checkpoint (part 7), from a short menu in their own terms.
 6. **Vision is for making the checks, never for scoring.** Checks are measurements. But everything the session
    builds is looked at by viewers before it goes further, plain cases are settled without the person, and the
    person makes the final call on what comes through (part 3).
-7. **The session does not solve the task and does not brief the solver.** It knows the answer.
+7. **The session's own work is never the test of the task, and it never briefs the solver.** The session has seen
+   the reference, so anything it builds comes out like it and cannot show that the task can be done from the
+   instruction. Only a fresh agent, given the instruction and the start and nothing from the session, is a
+   solver. The session never writes a solver's prompt or adds a hint to it. It may build results as material to
+   test the checks on (D), and those are never counted as solving the task.
 8. **How a task is scored is fixed (part 4).** The session writes checks, measures and pass marks, and nothing
    else about scoring. It never changes one to lower or raise a score.
 9. **Stop when a step brings nothing new, not after a count.**
-10. **Say so when a tool or a rule does not work as written.** Do not work round it silently.
-11. **Write every change down** in `<task>/changes.md` with what forced it.
+10. **Say so when a tool or a rule does not work as written.** Do not work round it silently, and never edit
+    the factory's tools or this skill from a writing session: write what failed in `changes.md`, tell the person
+    in a line, and go on with what works. _(note 20)_
+11. **Write every change down** in `<task>/changes.md` with what forced it, and **keep `<task>/STATE.md` current**
+    (below): it is how the session finds its place again and how the person is told where things stand.
 12. **An earlier task of the same film may be read; what is taken is listed.** Take only what is about the film:
     the checks on what must stay, the code that finds a named object or renders a shot, the list of spans used.
     Copy those, try each again on the new start and reference, and list them in `<task>/reused.md` ("nothing"
@@ -69,6 +77,18 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
 13. **Nothing the solver could use reaches it.** It gets the instruction and the start scene. The checks, the
     measures, the reference, the examples, every report, the film and its step scripts never reach it, and the
     instruction says nothing of the checks or their limits.
+
+**`STATE.md`, one file, rewritten at every change of phase and after every page.** Anyone, the session included
+after it has lost its place, must be able to go on from this file alone. It has, in this order:
+
+- *Phase*: the letter and one line on what is being done now, and what is running in the background.
+- *Ready for a real run*: the four lines of part D, each "yes" or "not yet, because ...".
+- *Each check*: its sentence, its measure, working or final pass mark and what set it, and whether it has been
+  rightly failed by something made to fail it and rightly passed by something that differs from the reference.
+- *Counts*: readings tried per check, turns of the loop, pages shown, clips knocked out, solver runs.
+- *Open with the person*: every question not yet answered, and every answer not yet acted on.
+- *Left to do*: in the person's terms, in order. The status line they are given is read from here.
+- *Where things are*: the files of the last page, the last prediction, the last run.
 
 ## 2. The person
 
@@ -80,10 +100,11 @@ The person knows the film and nothing about tasks, checks or solvers.
 |---|---|
 | The record leaves something open (B) | one plain question about what they want, with the picture beside it |
 | The short wording is ready (B) | "This is what the other AI will be given. Is it still what you want?" |
-| A clip (D, F) | "Does this look right to you?" and, after a No, a few words on what looks wrong |
+| A clip (D, F) | "Does this look right to you?", then how clear that is, and after a No a few words on what looks wrong |
 | After a No | on that same point, what the film's version gets right |
 | A clip the viewers could not settle (C, D) | "Does this one have it?" |
 | Hand-over (G) | how much each thing matters |
+| A checkpoint (part 7) | which of a few ways to go on |
 
 **How to ask.**
 
@@ -101,6 +122,20 @@ The person knows the film and nothing about tasks, checks or solvers.
 - **"Does this look right to you?"**, never "does this meet the description". Their yes means it looks right to
   them. Whether a clip does each thing the instruction says is the viewers' job (part 3), and the person never
   sees that. _(note 5)_
+- **Then how clear it is** (`"close": true` on the question): after Yes, "Clearly right" or "Right, but only
+  just"; after No, "Clearly wrong" or "Close, but not right". And leave room for a few words either way, since
+  a clip can be right overall and still have something they like less, or wrong overall with something they
+  like more than the film's. Take all of it down as they say it. It is used like this:
+  - *Right, but only just*: this clip is at the edge. Its readings are the best evidence there is for where a
+    pass mark belongs.
+  - *Clearly right, and it would move a pass mark a long way*: before the mark moves, show them the clip again
+    beside the nearest one they turned down for that thing and ask if they meant it. One careless yes must not
+    open a mark wide.
+  - *Close, but not right*: a near miss. It is the clip to show beside that thing at hand-over (G), and the
+    best test of whether its check draws the line where they do.
+  - *Clearly wrong*: the checks must fail it by a distance, not by a hair.
+  - What they liked or disliked beside their verdict goes into `person_words.md` under the clip. It changes
+    nothing by itself; it is where the next question to them comes from.
 - **After every No, ask what the film's version gets right on that same point**, with their words quoted and
   both clips in front of them (`"compare"` on the question). What they found wrong names one way of failing;
   what the film gets right says what is wanted. Take it as they said it; never ask for a number. Save both
@@ -142,6 +177,13 @@ done, or unclear (saved as `examples/statements/<clip>.md`).
   rebuilt. A build that plainly fails something the instruction says is knocked out. A measure that calls a
   plainly bad clip fine, or a plainly good one bad, is changed and tried again.
 - *Unclear, or they split:* this goes to the person.
+
+**Viewers are tried before they are trusted.** Before the loop of D relies on them, give them the clips the
+person has already judged, the reference and the start among them, with the same question. Where they are all
+three plain and wrong against the person on a thing, their answers on that thing settle nothing: every clip
+about it goes to the person until a differently worded question passes the same trial. On every page the person
+is also shown two of the clips knocked out since the last one, picked at random and unmarked: if they accept
+one, the viewers are tried again.
 
 A viewer saying a clip looks right never makes it accepted: only the person accepts a result. Every clip knocked
 out is a line in `examples/knocked_out.jsonl` (the clip, what the viewers said, the sheet they saw) so the person
@@ -223,8 +265,10 @@ whole of it. Where widening goes past the person's words, ask one direct questio
 person. `known_gaps.md` is only ever for what the instruction does not say. _(note 12)_
 
 **After every action:** `T regrade` (every earlier clip and run again, from saved readings: a fix can break what
-worked). After C, D or E the instruction changed: three readers match it to the checks again, it is cut back
-again (B, step 3), and every solver run made on the old wording no longer counts.
+worked). Actions A and B change nothing the solver is given: no solver run is made because of them. After C,
+D or E the instruction changed: **collect every change to the wording that one analysis calls for and make them
+together**, then three readers match it to the checks once, it is cut back once (B, step 3), and every solver
+run made on the old wording no longer counts.
 
 Never widen a mark to get a task through, and never change anything because a solver did well.
 
@@ -232,7 +276,7 @@ Never widen a mark to get a task through, and never change anything because a so
 
 **The task that is delivered is answered with a bpy script.** The task is saved in two forms from the same
 instruction and checks: the solver hands in one script, run twice on fresh copies of the start, or the solver
-saves the scene. Both go into the bundle. Every solver run in E, F and part 8 is a script-form run. The scene
+saves the scene. Both go into the bundle. Every solver run in E, F and part 9 is a script-form run. The scene
 form is run only when someone asks. Clips made in D save the scene, since they are only material to look at.
 
 ### A. Scenes
@@ -264,7 +308,7 @@ steps, and at least three checks can be written for it.
    the fault the person named must be there. A difference their directions do not cover is one question to
    them.
 
-A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (part 9).
+A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (part 10).
 
 ### B. The instruction and the checks in words
 
@@ -366,10 +410,12 @@ property measured is not the one they saw; ask one plain question about what the
 different kinds of reading have failed** (a different thing read from the picture, not a new setting): then a
 model may be asked one plain question of fact about named frames in place of measuring code. It is tried like
 a measure, each clip asked three times, on every test clip and every clip the person judged for this; it is
-never for a main check, and all such questions together carry at most a fifth of a task's weight.
+for a main check only when the person chose it at a checkpoint (part 7), and all such questions together carry
+at most a fifth of a task's weight.
 
 **A thing the instruction asks for is never handed over unchecked.** There is no gap for something the person
-asked for: the task waits and the loop goes on, without asking them whether to go on. Words of theirs leave the
+asked for. The loop goes on until the checkpoint of part 7, and what happens then is the person's choice
+from that menu, never a gap. Words of theirs leave the
 instruction only when `measures_trial/<check>/NOTES.md` shows the looking, five kinds of reading with why each
 failed, and the model question with its trial; and then the only thing they are asked is whether those words
 stay. _(note 16)_
@@ -440,7 +486,7 @@ Pass marks become "the worst reading they accepted" from here (part 4). When the
 differently, set one aside untouched (`examples/kept_out.json`) and grade it once before hand-over: it must
 pass.
 
-**Ready for a real run.** Keep `<task>/ready.md` with "yes" or "not yet, because ..." against each:
+**Ready for a real run.** `STATE.md` has these four lines, each "yes" or "not yet, because ...":
 
 1. The untouched start scores 0 and the reference scores 1 (`T check` says VALID).
 2. Every fault the eye has named on a clip has a check that said "not met" on that clip.
@@ -448,7 +494,7 @@ pass.
 4. The last round named no new fault and made no wrong call.
 
 The moment all four say yes, go to E. Do not wait for a tidier measure. What has not been shown (for example
-"no result built another way has been accepted") is written in `ready.md` and worked on while the solver runs.
+"no result built another way has been accepted") is written in `STATE.md` and worked on while the solver runs.
 
 ### E. The real solver run
 
@@ -480,11 +526,19 @@ in the environment. Let it run in the background. Never start a solver another w
 5. **Sort each thing by the table of part 5**, with the person's eye, and do what it says. For every check the
    run failed, also say from the record whether the solver understood and did not manage it (cell 2, nothing
    to do) or did something the words allow (the sentence is unclear: action E).
-6. **After any change**, once the instruction and the checks match again, go back: to D when a check changed
-   and has not been tested both ways since, then to E with a new agent.
-7. **The task is finished when a script-form run sorts into cells 1 and 2 only**, or what is left is in
-   `known_gaps.md`. Do not run again after that and do not build more clips. A result the person turned down
-   that still scores as solved, though the check for their reason failed, is one line in
+6. **A solver run is the costly test. What it shows is worked out in the loop, not by running the solver
+   again.** For every cell 3, 4 or 5, go back to D with this run's result as the base: make copies of it with
+   that one thing put right, and with it made worse, add them to the clips, and turn the loop until the checks
+   sort the result and its copies rightly and the four lines of `STATE.md` say yes again. Moving a pass mark
+   because the person accepted the result needs none of that: move it and `T regrade`.
+7. **Run a solver again only when** the instruction changed (the solver was given different words), or a check
+   was added or its measure changed and the loop has made the four lines say yes again. Then E, with a new
+   agent.
+8. **The task is finished when** a script-form run has been analysed, every cell 3 and 4 it showed has been put
+   right and retested in the loop, every cell 5 is a check tested in the loop or a line in `known_gaps.md`, and
+   nothing the solver was given has changed since that run. A run that sorts into cells 1 and 2 only finishes
+   it at once. Do not run again to see a clean result, and do not build more clips. A result the person turned
+   down that still scores as solved, though the check for their reason failed, is one line in
    `tasks/<slug>/scoring_cases.jsonl` and is left: nothing in the task is wrong. _(note 18)_
 
 Keep every run.
@@ -525,7 +579,28 @@ receives it), `task/` (the whole task folder), `film/` (the span files and `scor
 sentence that the conversation goes with the task). Do not build the zip by hand or leave anything out. Tell the
 person where it is and where to send it. In contractor mode the session stops here.
 
-## 7. What may run at the same time
+## 7. Checkpoints: when to stop and ask the person which way to go
+
+A session cannot tell how long something ought to take. It can count. At each count below, stop that piece of
+work, write where it stands in `STATE.md`, and give the person **one page**: two lines on what was tried and
+what happened, the clip or two that show it, and the choices as a `choice` question in their terms. Go on with
+everything that does not depend on the answer. Take up the same piece again only as they chose.
+
+| Where | Stop when | The choices offered |
+|---|---|---|
+| B, the wording | a finding comes back after its own rewording, or three rounds of shortening still leave a check with nothing to read | say it again in your own words, with the clip beside it; keep the fuller sentence; leave that thing out |
+| C, one measure | five different kinds of reading have been tried for one thing and none sorts the clips rightly | tell me what you see in these two clips that differs (the two are shown); let that one thing be judged by a question about the picture; say it more narrowly; leave that thing out; give up this part of the film |
+| D, one check | the same check has made a wrong call on three results in a row after being fixed each time | the same as for a measure |
+| D, the loop | three rounds of blind builds and none came out acceptable to the viewers or to the person | I build one myself another way and you judge it; say less, or more, in the description; give up this part of the film |
+| F, solver runs | two solver runs in a row have each sent the work back to the loop | go on (with what the last run showed, in a line); leave out the thing that keeps failing; give up this part of the film |
+| Anywhere | the session has changed the same sentence or the same pass mark three times | show me both versions and I pick; leave it as it is now |
+
+"Let that one thing be judged by a question about the picture" is offered only where the trial of part C has
+been run and passed. The person picking it is what allows a model question on a main check. "Leave that thing
+out" takes the sentence and its check out together. Whatever they choose is written in `changes.md` in their
+words. A checkpoint is not a failure: it is the person deciding where their time goes. _(note 21)_
+
+## 8. What may run at the same time
 
 Start a slow step as soon as everything it reads is settled.
 
@@ -535,13 +610,13 @@ Start a slow step as soon as everything it reads is settled.
 | the viewers of one clip | the sheet | together |
 | blind builds, one at a time | the instruction, the start | when the wording is through B, alongside C |
 | the test clips of a measure | the accepted results | while other measures are written |
-| the solver run | the instruction, the start | when `ready.md` says yes, alongside more of D |
+| the solver run | the instruction, the start | when the four lines of `STATE.md` say yes, alongside more of D |
 | regrading after a check changes | the checks, the clips | while the next result is made |
 
 Never together: two pages of questions. If something a running step read changes after all, that run does not
 count: say so and run it again.
 
-## 8. Admin mode: container, Harbor, and the buyer's model
+## 9. Admin mode: container, Harbor, and the buyer's model
 
 Only in admin mode, from a task that has been through F, here or from a bundle.
 
@@ -562,7 +637,7 @@ Only in admin mode, from a task that has been through F, here or from a bundle.
    it stands. Making it harder means saying less in the instruction, a wider span or more joined runs, never a
    stricter check.
 
-## 9. When something cannot be finished
+## 10. When something cannot be finished
 
 Never weaken a task to get it through.
 
