@@ -230,7 +230,8 @@ exit 0
 '''
 
 
-def export(task, out, mode, meta, solution=None, limit=600):
+def export(task, out, mode, meta, solution=None, limit=None):
+    limit = limit or tasks.script_seconds(task)
     d = task['_dir']
     dest = Path(out) / f"{task['name']}-{mode}"
     if dest.exists():
@@ -239,7 +240,9 @@ def export(task, out, mode, meta, solution=None, limit=600):
                 'tests/checker/machine/lib'):
         (dest / sub).mkdir(parents=True)
     title = task.get('title') or task['name']
-    (dest / 'instruction.md').write_text(f"# {title}\n\n{task['instruction'].strip()}\n\n{DELIVER[mode].format(limit=limit)}\n",
+    pics = tasks.inputs(task)
+    seen = ('\n\nThe reference pictures are in `/app/input/reference/`: ' + ', '.join(f.name for f in pics) + '.') if pics else ''
+    (dest / 'instruction.md').write_text(f"# {title}\n\n{task['instruction'].strip()}{seen}\n\n{DELIVER[mode].format(limit=limit)}\n",
                                          encoding='utf-8')
     for pic in (d / 'check' / 'reference' / 'card.png', d / 'check' / 'card.png', d / 'card.png'):
         if pic.is_file():
@@ -250,6 +253,10 @@ def export(task, out, mode, meta, solution=None, limit=600):
     (dest / 'environment' / 'reset-task').write_text(RESET, encoding='utf-8')
     shutil.copy2(d / 'start.blend', dest / 'environment' / 'input' / 'scene.blend')
     shutil.copy2(d / 'start.blend', dest / 'data' / 'input_files' / 'scene.blend')
+    for f in tasks.inputs(task):                        # reference pictures: /app/input/reference/ in the container
+        for where in ('environment/input', 'data/input_files'):
+            (dest / where / 'reference').mkdir(exist_ok=True)
+            shutil.copy2(f, dest / where / 'reference' / f.name)
     # the hidden solution
     note = None
     if mode == 'scene':

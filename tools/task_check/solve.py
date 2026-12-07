@@ -67,7 +67,7 @@ def prompt_for(task, mode, work, exe, limit):
                 f'folder `{work}` only. Hand in one Python script, `{work / "solution.py"}`. It will be run as '
                 f'`blender -b scene.blend --python solution.py` on a fresh copy of the scene, and the scene as your '
                 f'script leaves it is what is judged; nothing you save yourself is looked at. The script must finish '
-                f'without an error within 600 seconds, must not read any file other than the scene it runs in, and '
+                f'without an error within {tasks.script_seconds(task)} seconds, must not read any file other than the scene it runs in, and '
                 f'must leave the same result every time it is run.')
     return f"{task['instruction'].strip()}\n\n{tail}\n"
 
@@ -165,7 +165,14 @@ def run(task_dir, agent=None, answer='script', limit=None, model=None, nudge=Non
     out.mkdir(parents=True)
     work = Path(tempfile.mkdtemp(prefix='task-solve-')).resolve()
     shutil.copy2(d / 'start.blend', work / 'scene.blend')
+    given = tasks.inputs(task)
+    if given:
+        (work / 'reference').mkdir()
+        for f in given:
+            shutil.copy2(f, work / 'reference' / f.name)
     prompt = prompt_for(task, answer, work, exe, limit)
+    if given:
+        prompt += (f"\nThe reference pictures are in `{work / 'reference'}`: " + ', '.join(f.name for f in given) + '.\n')
     if build:
         prompt += '\n' + BUILD_TAIL.format(nudge=nudge.strip()) + '\n'
     (out / 'prompt.md').write_text(prompt, encoding='utf-8')

@@ -22,7 +22,7 @@ def goes(p, rel):
     if p.name.endswith(('.blend1', '.pyc')):
         return True
     if p.suffix.lower() in STILLS:
-        return not (rel.parts[0] == 'ask' or p.name == 'card.png' or 'statements' in rel.parts
+        return not (rel.parts[0] in ('ask', 'inputs') or p.name == 'card.png' or 'statements' in rel.parts
                     or p.name.lower().startswith('sheet'))
     return False
 

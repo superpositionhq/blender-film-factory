@@ -44,6 +44,13 @@ caches in the task folder, and with `--delete` removes them and records what wen
 `statements/`), every scene, clip, reading, grade, answer and record. A later `check`, `grade` or `regrade` still
 works from the saved readings and renders again only what it has to.
 
+**Whole-film tasks.** `"kind": "whole_film"` is a task for the entire film from its empty scene. `validate`
+refuses one while another task of the same film (a folder beside it with a `task.json`) has no bundle. A task
+may list files under `"inputs"` (paths inside the task folder, by convention `inputs/`): `solve` copies them to
+`reference/` beside the solver's scene and names them in its prompt, `harbor` puts them in
+`/app/input/reference/` and names them in `instruction.md`, and `bundle` and `tidy` keep them. `"script_seconds"`
+sets how long the solver's script may run (600 when absent).
+
 **Points before the floor.** `grade` prints, and `grade.json` and `examples/REGRADE.md` carry, the points a result
 earned before the score is floored at 0 (`points`, `positive_total`): the positive weight met less the weight of
 the errors that happened.

@@ -7,7 +7,41 @@ from . import verdict
 
 SCHEMA = 'film-task/1'
 PHASES = ('layout', 'look', 'motion_light', 'final')
-KINDS = ('correction', 'bug_fix', 'feature', 'change')
+KINDS = ('correction', 'bug_fix', 'feature', 'change', 'whole_film')
+SCRIPT_SECONDS = 600
+
+
+def script_seconds(task):
+    """How long the solver's script may run. 600 unless the task sets "script_seconds" (a whole film takes longer)."""
+    try:
+        return max(60, int(task.get('script_seconds') or SCRIPT_SECONDS))
+    except (TypeError, ValueError):
+        return SCRIPT_SECONDS
+
+
+def inputs(task):
+    """Files besides the start scene that the solver is given (a whole-film task's reference pictures): paths inside
+    the task folder, listed under "inputs". Each reaches the solver as reference/<file name>."""
+    d = task.get('_dir')
+    return [d / p for p in (task.get('inputs') or [])] if d else []
+
+
+def unfinished_siblings(task):
+    """For a whole-film task: the film's other tasks that have no bundle yet. A whole-film task reuses their checks
+    and pass marks, so it is not started while one of them is still being written."""
+    d = task.get('_dir')
+    out = []
+    for other in sorted(d.parent.iterdir()) if d else []:
+        f = other / 'task.json'
+        if other == d or not f.is_file():
+            continue
+        try:
+            kind = json.loads(f.read_text(encoding='utf-8')).get('kind')
+        except ValueError:
+            kind = None
+        if kind != 'whole_film' and not (d.parent / f'{other.name}.bundle.zip').is_file():
+            out.append(other.name)
+    return out
 DIMENSIONS = ('completeness', 'requirement_alignment', 'staging', 'modelling', 'materials', 'lighting', 'motion',
               'render_quality', 'engineering')
 PROBES = ('object', 'material', 'light', 'world', 'render', 'shots', 'framing', 'motion', 'contact', 'file', 'screen', 'picture', 'lighting', 'change', 'script')
@@ -86,6 +120,13 @@ def validate(task, final=False):
         err.append(f'phase must be one of {", ".join(PHASES)}')
     if task.get('kind') not in KINDS:
         err.append(f'kind must be one of {", ".join(KINDS)}')
+    if task.get('kind') == 'whole_film':
+        waiting = unfinished_siblings(task)
+        if waiting:
+            err.append('a whole-film task is written last: these tasks of the film have no bundle yet: ' + ', '.join(waiting))
+    for f in inputs(task):
+        if not f.is_file():
+            err.append(f'inputs: {f.name} is not in the task folder')
     seed = task.get('seed') or {}
     for key in ('start', 'reference'):
         if not seed.get(key):

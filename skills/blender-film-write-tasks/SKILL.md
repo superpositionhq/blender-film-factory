@@ -32,7 +32,11 @@ Tasks live outside the film, in `<BFF_ROOT>/tasks/<slug>/<task name>/`. Use this
 tools only. `T` below is `python3 <BFF_ROOT>/blender-film-factory/tools/task-check.py`. The reason behind each rule
 marked _(note n)_ is in [docs/write-tasks-why.md](../../docs/write-tasks-why.md).
 
-**Two modes.** Contractor mode is the default: parts 1 to 7, on the person's own machine with the agent they
+**Two kinds of task.** A *subject task* is one subject of the film, from a start with that subject stripped out
+to the finished film; parts 1 to 9 describe it. A *whole-film task* is the entire film from an empty scene; a
+film gets two of them, written **last**, after every subject task of the film is handed over (part 10).
+
+**Two modes.** Contractor mode is the default: parts 1 to 7 and 10, on the person's own machine with the agent they
 already use, no Docker, no key beyond the agent's own sign-in, ending with a bundle. Admin mode is part 8, done by
 the factory's owners after a bundle arrives: do it only when the person says they are working in admin mode or
 the machine config has `"role": "admin"`. In contractor mode never start it and never say it is missing.
@@ -103,7 +107,8 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
     in a line, and go on with what works. _(note 20)_
 11. **Write every change down** in `<task>/changes.md` with what forced it, and **keep `<task>/STATE.md` current**
     (below): it is how the session finds its place again and how the person is told where things stand.
-12. **An earlier task of the same film may be read; what is taken is listed.** Take only what is about the film:
+12. **An earlier task of the same film may be read; what is taken is listed.** (A whole-film task, part 10, is
+    the exception: it is assembled from the film's finished tasks.) Take only what is about the film:
     the checks on what must stay, the code that finds a named object or renders a shot, the list of spans used.
     Copy those, try each again on the new start and reference, and list them in `<task>/reused.md` ("nothing"
     when nothing). Take nothing about the subject: no instruction text, measure of the subject, pass mark,
@@ -919,3 +924,73 @@ Never drop one silently, and never bend one into a task by checking something ea
 instruction; would another good solution pass each; is anything counted twice or scored from something the
 instruction never says. Fix what they name under these rules, run `check` again, and say in one line what
 changed.
+
+## 10. Whole-film tasks: the entire film from an empty scene, written last
+
+**Not before the film's subject tasks are finished.** A whole-film task is built out of them: it reuses their
+measures and the pass marks the person's rows set. Do not start one, draft its wording, or pick its pictures
+while any subject task of the film is still being written: every subject task folder beside it must have its
+bundle (`T validate` refuses a whole-film task otherwise). If the person asks for one earlier, say in one line
+which tasks have to be finished first. When the subject tasks are done, write **two** whole-film tasks, the
+pictures one first:
+
+| Task | The solver is given | Folder |
+|---|---|---|
+| from pictures | a few stills of the finished film, and a few lines for what a still cannot show | `<film>-whole-film-pictures` |
+| from words | a written brief only | `<film>-whole-film-words` |
+
+Both have `"kind": "whole_film"` in `task.json`, the same two scenes, and one set of checks between them.
+
+**The two scenes.** The reference is the released film's scene, as the person accepted it. The start is the
+film's empty scene: the scene saved after the film's first step, before any object (`T snapshot <film> <task
+name> --start <first step> --reference <last step>`). `T leftovers` must say START CLEAN.
+
+**One rule decides which checks a task has: the solver was shown it or told it.** A check is in a task only
+when its thing can be seen in a picture the solver is given, or is said in the words it is given. Nothing is
+scored that the solver had no way to know.
+
+**The checks are assembled, not invented.** Three layers, listed with where each came from in `reused.md`:
+
+1. *The film's structure*, from the film's own shot list and shot facts (`shotlist.json`, `tools/shots.py`):
+   how many shots, their order and length, what is in frame in each, where a named thing happens in time.
+   These are facts of the film, so they need no judging by the person. Check what the brief or the pictures
+   establish (the kettle is in frame in shot 3), never a particular the film happened to choose (the camera
+   stands 1.4 m from it).
+2. *How each subject looks and moves*, taken whole from the film's subject tasks: the check's sentence, its
+   measure, and the pass mark the person's row set. Copy them unchanged. Prove each on the two scenes: the
+   empty start must not meet it and the reference must.
+3. *The closing line*: no placeholder left visible; the file opens and renders. There are no "must stay"
+   errors, because the start has nothing to keep.
+
+**If something the film plainly shows has no check** because no subject task covered it and the shot list does
+not record it, do not write a check for it here with a mark of your own. Either leave it unscored and say so
+in `known_gaps.md`, or write a subject task for it first (parts 1 to 9) and come back.
+
+**The pictures task.**
+- *Pictures:* one still for each shot, at the film's own size, at the frame the shot list gives for it (or
+  its middle), in `<task>/inputs/`, named in order. List them under `"inputs"` in `task.json`: the tools hand
+  them to the solver as `reference/<name>`. Add a second still of a shot only when one cannot show its subject.
+- *Words:* a still shows what is true at a moment and nothing that only exists over time. For each shot add
+  one or two lines, in the person's words where they gave them, for what moves, what changes and when, and
+  one line for the order and length of the shots. Nothing a picture already shows is said again.
+- *Checks:* every check whose thing is visible in a still given, and every check on movement or timing whose
+  thing those lines say.
+
+**The words task.**
+- *The brief:* the film's script as the person gave it (`Brief.md`), then for each subject the settled wording
+  of its subject task, unchanged, then the order and length of the shots. It is long; do not shorten the
+  subject paragraphs, they were already cut to the least they can say. Readers check it as in B, and the
+  person is shown it once, as "this is what the other AI will be given for the whole film".
+- *Checks:* the same set as the pictures task, less every check whose thing the brief does not say. Readers
+  match the list to the brief (B, step 2) to find them.
+
+**What changes in the phases.** B is assembly and one look by the person. C is copying and proving; a new
+measure is written only for the structure layer. In D there is nothing for class 1 (every mark came with its
+check) and nothing for class 2; **class 4 is where the work is**, since a whole film can be right in far more
+ways than one subject can: blind builds by other methods and every solver result get the viewers' sweep, thing
+by thing, and a check that says "not met" on a film that plainly has its thing is too tight for this task and
+is repaired in its subject task, not here. E and F are unchanged. A whole film takes a solver longer: set
+`"script_seconds"` in `task.json` (the time its script may run) and give `T solve` a longer `--limit`.
+
+**Weights.** Reused checks keep what the person answered for them. The structure checks are +7 until hand-over;
+the person is asked about them on the one page of G, in words ("every shot is there, in order").

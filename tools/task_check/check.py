@@ -334,6 +334,7 @@ def grade_script(task, script, out_dir, answers=None, limit=600, isolated=False,
     different results, earns 0 (the gates). Writes grade.json and reward.json like grade()."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    limit = max(limit, tasks.script_seconds(task))
     gates = {}
     a, gates['runs'] = run_script(task, script, out_dir, 'a', limit, isolated)
     detail = None

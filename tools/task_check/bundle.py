@@ -38,7 +38,7 @@ def wanted(p, rel=None):
     if p.name.endswith(SKIP_SUFFIX) or any(part in SKIP_DIR for part in p.parts) or p.name == '.DS_Store':
         return False
     if rel is not None and p.suffix.lower() in RENDERED:
-        return rel.parts[0] == 'ask' or p.name == 'card.png'
+        return rel.parts[0] in ('ask', 'inputs') or p.name == 'card.png'
     return True
 
 

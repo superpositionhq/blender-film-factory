@@ -196,3 +196,12 @@ the person are about what the person wants and what they see, never about how th
     set by how far the session happened to go, not by the person. A row on which everything passes has only
     shown that the cut-off lies further out. So rows reach a certain failure by default, "all of them" extends
     the row, and a thing they accept at any extreme is not a requirement and leaves the brief with one question.
+
+35. **Whole-film tasks, written last.** The film's tasks had each been one subject. The owner asked for the
+    largest task the film can give: the whole of it from an empty scene, once from a few pictures of the
+    finished film and once from words alone. Judging a whole film thing by thing would be dozens of rows for
+    the person, so these tasks invent nothing: structure comes from the shot list, each subject's look comes
+    with the measure and the pass mark its own task settled, and anything neither covers is left unscored or
+    gets a subject task first. That is why they are written last, and why the tool refuses one while a subject
+    task of the film has no bundle. A still cannot show movement or timing, so the pictures task carries a few
+    lines for those; a check is in a task only when the solver was shown or told its thing.
