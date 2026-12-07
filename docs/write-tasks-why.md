@@ -74,7 +74,8 @@ The skill says what to do; this file says what went wrong before it did.
     choice to offer. A session cannot judge time, but it can count tries, and the person can pick the way out.
 22. **After a solver run, back to the loop.** A solver run is the slow and costly test. On the first task every
     disagreement after a run was answered with another run, seven in all, each to learn one thing that copies
-    of the last result would have shown in minutes.
+    of the last result would have shown in minutes. The loop is where a fix is worked out; it is not where it is
+    proved. A fix has only met the clips it was made from until a fresh solver has run against it.
 23. **How clear the answer is.** A yes and a no were all the person could give. Twice they reversed an answer
     given in a hurry, and a pass mark set from one careless yes would have stayed wide. Whether a clip was
     clearly right or only just is the most useful thing they know and nobody was asking.

@@ -531,14 +531,16 @@ in the environment. Let it run in the background. Never start a solver another w
    that one thing put right, and with it made worse, add them to the clips, and turn the loop until the checks
    sort the result and its copies rightly and the four lines of `STATE.md` say yes again. Moving a pass mark
    because the person accepted the result needs none of that: move it and `T regrade`.
-7. **Run a solver again only when** the instruction changed (the solver was given different words), or a check
-   was added or its measure changed and the loop has made the four lines say yes again. Then E, with a new
-   agent.
-8. **The task is finished when** a script-form run has been analysed, every cell 3 and 4 it showed has been put
-   right and retested in the loop, every cell 5 is a check tested in the loop or a line in `known_gaps.md`, and
-   nothing the solver was given has changed since that run. A run that sorts into cells 1 and 2 only finishes
-   it at once. Do not run again to see a clean result, and do not build more clips. A result the person turned
-   down that still scores as solved, though the check for their reason failed, is one line in
+7. **Then a fresh solver run confirms it.** Whenever a measure, a check or the instruction changed because of a
+   run, the loop is where the fix is worked out and a new solver run (E, a new agent) is where it is tested:
+   the copies in the loop were made from results already seen, and a fix that sorts those rightly has not yet
+   met a result nobody has seen. Start it as soon as the four lines of `STATE.md` say yes again. The only
+   change that needs no new run is a pass mark moved because the person accepted that run's result.
+8. **The task is finished when the latest solver run needed no change to a measure, a check or the
+   instruction**: everything in it sorted into cells 1 and 2, or what did not was settled by a pass mark the
+   person's acceptance moved, or is a line in `known_gaps.md`. A run that was followed by a fix is never the
+   last run. Do not run again after a run that needed none, and do not build more clips. A result the person
+   turned down that still scores as solved, though the check for their reason failed, is one line in
    `tasks/<slug>/scoring_cases.jsonl` and is left: nothing in the task is wrong. _(note 18)_
 
 Keep every run.
