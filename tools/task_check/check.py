@@ -332,7 +332,8 @@ def grade_script(task, script, out_dir, answers=None, limit=600, isolated=False,
     """Score a solver's script: run it twice on fresh copies of the start scene, grade the first result, and
     require the second to read the same on every measured item. A script that does not run, or that gives two
     different results, earns 0 (the gates). Writes grade.json and reward.json like grade()."""
-    out_dir = Path(out_dir)
+    out_dir = Path(out_dir).resolve()
+    script = Path(script).resolve()                     # Blender is started elsewhere: both paths must be absolute
     out_dir.mkdir(parents=True, exist_ok=True)
     limit = max(limit, tasks.script_seconds(task))
     gates = {}

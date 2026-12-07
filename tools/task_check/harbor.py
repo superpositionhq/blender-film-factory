@@ -301,6 +301,7 @@ def run(task_dir, out, answer='both', solution=None, verify=True, final=False):
     """final=True is the export for hand-over (the bundle): the rules on how the weights balance count there.
     Before hand-over the export is a working one, for trying the script form or a container run, and they only warn."""
     task = tasks.load(task_dir)
+    out = Path(out).resolve()                                   # a relative --out must not depend on where Blender is started
     errors, _ = tasks.validate(task, final=final)
     if errors:
         raise SystemExit('the task file has errors (task-check.py validate): ' + '; '.join(errors[:3]))
