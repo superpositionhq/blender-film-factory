@@ -238,6 +238,11 @@ def validity(items, start_scored, ref_scored):
                 problems.append(f"{name}: the reference does not fully meet it (value {r['value']!r}, needs {r['threshold']!r})")
             if (s['hit'] or 0) > 0.0:
                 problems.append(f"{name}: the untouched start already meets it (value {s['value']!r}): it would pay for doing nothing")
+            for part in s.get('parts') or []:
+                if part.get('passed') and (s['hit'] or 0) == 0.0:
+                    problems.append(f"{part['id']}: the untouched start already meets this part of a positive check "
+                                    f"(value {part['value']!r}). It cannot earn anything, only lose the whole check: make it "
+                                    'an error check (a limit on overdoing the thing, or a keep error)')
         else:
             if (r['hit'] or 0) > 0.0:
                 problems.append(f"{name}: the reference trips this negative item (value {r['value']!r})")

@@ -98,7 +98,8 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
     out = d / 'examples'
     out.mkdir(exist_ok=True)
     (out / 'regrade.json').write_text(json.dumps(dict(schema='film-task-regrade/1', clips=table, solver_runs=runs,
-                                                      skipped=skipped, readings_read_again=again), indent=1, ensure_ascii=False), encoding='utf-8')
+                                                      skipped=skipped, readings_read_again=again,
+                                                      proved=base.get('proved'), disagreements=len(bad)), indent=1, ensure_ascii=False), encoding='utf-8')
     L = [f'# Regrade: {d.name}', '',
          f'{len(table)} judged clip(s), {len(runs)} solver result(s). {again} reading(s) read again in Blender; the rest '
          'came from the saved readings.', '',

@@ -297,8 +297,13 @@ def run(task_dir, out, answer='both', solution=None, verify=True, final=False):
     errors, _ = tasks.validate(task, final=final)
     if errors:
         raise SystemExit('the task file has errors (task-check.py validate): ' + '; '.join(errors[:3]))
-    if check.prove(task).get('verdict') != 'VALID':             # made again when anything changed since
+    base = check.prove(task)                                    # made again when anything changed since
+    if base.get('verdict') != 'VALID':
         raise SystemExit('prove the task first: task-check.py check must say VALID')
+    from . import ready
+    waits = ready.not_ready(task, base)
+    if waits:
+        raise SystemExit('not ready for an export (task-check.py ready):\n  ' + '\n  '.join(waits))
     if any('judge' in i for i in task['items']):
         raise SystemExit('this export does not carry judge items yet: every item must be measured')
     modes = [m.strip() for m in (task.get('answer') or ['scene', 'script'])] if answer == 'both' else [answer]

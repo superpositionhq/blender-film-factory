@@ -413,13 +413,13 @@ its provisional weight.
 - **One check reads one property.** A want with several properties a viewer can tell apart (how much there is,
   how soft its edge is, where it comes from) is several checks, each with its own sentence. Parts are only for
   the same property read in more than one shot, or for the two ends of one reading. A check that needs more
-  than three parts is split. _(note 25)_
+  than three parts is split (`T validate` and `T check` refuse it). _(note 25)_
 - What must stay is an error check. Keep those few: one for the objects and effects kept, one for the cameras
   and when each shot begins and ends, each with a part per thing.
 - Something the person asked for is never an error check. Errors are for what was right and got broken, and
   for faults the fix tends to bring.
 - A thing the start already meets cannot be a positive check: it becomes an error of the same size. The same
-  goes for a part: **no part the start already meets sits inside a positive check.** A limit on overdoing an
+  goes for a part: **no part the start already meets sits inside a positive check** (`T check` says INVALID). A limit on overdoing an
   asked-for thing ("the outline is ragged") is an error check about that thing, and what the start had and
   must keep is a keep error. _(note 25)_
 - Every result scored from a picture also has a check that the thing is really in the scene and not a flat
@@ -632,7 +632,25 @@ built differently has, by their answers, a thing every check reads, set one asid
 3. No check disagrees with the person on a thing they answered about.
 4. The last round named no new fault and made no wrong call.
 
-The moment all four say yes, go to E. Do not wait for a tidier measure. What has not been shown (for example
+**The tool decides the part it can read.** `T ready <task>` says READY or lists what is not yet so, and `T solve`
+(a real run) and `T harbor` refuse to start until it says READY:
+
+- every positive check has a ladder the person answered: the page's `answers.json` is saved in
+  `selftest/ladders/<check>/`, and each step is a line of `examples/examples.jsonl` with their answer on that
+  thing;
+- every error check has been seen to fire: the broken copy of C, step 7 is graded with
+  `T grade <task> <copy> --out selftest/keep/<check>/grade`, where the error fires and every positive check is
+  still met;
+- `T regrade` was run after the last change to a check, a pass mark, a measure or a scene, and no check
+  disagrees with the person on its thing.
+
+**Going back changes all of it.** After any change made back in B, C or D, the proof is made again by itself
+(part 5), the structure rules are tested again (`T check` says INVALID for a positive check with more than three
+parts, or with a part the untouched start already meets), and the task is NOT READY until `T regrade` has been
+run on the task as it now stands. A solver run made before the change says nothing about the task after it:
+make a new one (E). _(note 26)_
+
+The moment all four say yes and `T ready` says READY, go to E. Do not wait for a tidier measure. What has not been shown (for example
 "check R04 has said "met" only on the reference so far") is written in `STATE.md` and worked on while the solver runs.
 
 ### E. The real solver run

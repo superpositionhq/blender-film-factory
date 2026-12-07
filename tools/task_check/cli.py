@@ -56,6 +56,10 @@
                                                              <root>/tasks/<film slug>/<name>/ (beside films/, never in
                                                              the film) as self-contained start.blend and reference.blend
   python tools/task-check.py split <task> --out <dir>        the solver's half (task.json without items, start.blend)
+  python tools/task-check.py ready <task>                    what a real solver run and an export still wait for: a
+                                                             ladder the person answered for every positive check, every
+                                                             error check seen to fire, and a regrade made since the
+                                                             last change with no disagreement
 
 <task> is a folder holding task.json, start.blend and reference.blend. A judge item is answered by a file:
 check takes {"start": {"R05": 0}, "reference": {"R05": 1}}, grade takes {"R05": 0.75}.
@@ -70,7 +74,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import bundle, card, check, cover, harbor, leftovers, moved, regrade, separate, solve, spans, tasks
+from . import bundle, card, check, cover, harbor, leftovers, moved, ready, regrade, separate, solve, spans, tasks
 
 
 def opt(args, name):
@@ -258,7 +262,16 @@ def main(argv=None):
         if result.get('pending_judge'):
             print('waiting for a judge:', ', '.join(result['pending_judge']), '(pictures in check/start and check/reference)')
         print(result['verdict'], f"- card: {task['_dir'] / 'CARD.md'}")
+        if result['verdict'] == 'VALID':
+            for w in ready.not_ready(task, result):
+                print('not yet ready for a solver run or an export:', w)
         return {'VALID': 0, 'NEEDS JUDGE': 3}.get(result['verdict'], 2)
+    if cmd == 'ready':
+        waits = ready.not_ready(task, check.prove(task))
+        for w in waits:
+            print('not yet:', w)
+        print('READY' if not waits else f'NOT READY: {len(waits)} thing(s)')
+        return 4 if waits else 0
     if cmd == 'card':
         saved = task['_dir'] / 'check' / 'result.json'
         write_card(task, read_json(saved) if saved.is_file() else None)

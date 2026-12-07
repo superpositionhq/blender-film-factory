@@ -37,6 +37,19 @@ and `harbor` compare that stamp first. When it differs they run `check` again (o
 Blender; a judge's earlier answers are kept) and stop with the list of what is wrong when the reference no longer
 meets every check or the untouched start meets one. Nothing is graded by a task that does not prove.
 
+**Rules on how checks are built.** A positive check has at most three parts (`validate`, an error). No part of a
+positive check may be met by the untouched start: such a part cannot earn anything and can only lose the whole
+check, so `check` says INVALID and names the part. Make it an error check.
+
+**Ready.** `ready <task>` lists what a real solver run and an export still wait for, and `solve` (without `--nudge`)
+and `harbor` stop with that list. A task is ready when: every positive check has a ladder the person answered
+(`selftest/ladders/<check>/answers.json`, as `tools/ask-page.py` saves it, with every step marked); every error
+check has fired on something made to trip it (`selftest/keep/<check>/grade/grade.json`, where the error fires and
+every positive check is still met, or any judged clip in `examples/_grade/`); and `examples/regrade.json` was made
+on the task as it stands (it stores the proof's stamp) with no check disagreeing with the person on its thing. So
+any change to a check, a pass mark, a measure or a scene makes the task not ready until `regrade` is run again.
+Exit code 0 when ready, 4 when not.
+
 **Saved readings.** `check`, `grade` and `regrade` keep each reading in `readings.json` beside the pictures, with a
 stamp made from the scene file (size and time), the query, the start's object names and the code that reads it
 (`tools/blender/task_probe.py`; for a measure of the task's own, its file, every file in a subfolder of `measures/`

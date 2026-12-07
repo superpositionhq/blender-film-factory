@@ -60,6 +60,9 @@ def selector_names(item):
     return names
 
 
+MAX_PARTS = 3      # the same property in more than one shot, or the two ends of one reading
+
+
 def validate(task, final=False):
     """(errors, warnings) from the task file alone. The three rules about how the weights balance (two +10 items,
     one negative item, negatives under half the positives) are rules of the delivered rubric. Weights are
@@ -103,6 +106,9 @@ def validate(task, final=False):
             err.append(f'{tag}: id is R01, R02, ...')
         if len(str(i.get('description') or '')) < 15:
             err.append(f'{tag}: description says in a sentence what is judged')
+        if (i.get('weight') or 0) > 0 and len(i.get('parts') or []) > MAX_PARTS:
+            err.append(f"{tag}: {len(i['parts'])} parts in one positive check; at most {MAX_PARTS}. One check reads one "
+                       'property: split it into a check for each property')
         if i.get('dimension') not in DIMENSIONS:
             err.append(f'{tag}: dimension must be one of {", ".join(DIMENSIONS)}')
         if i.get('criterion_type') not in ('Objective', 'Subjective'):

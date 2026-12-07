@@ -38,7 +38,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import check, harbor, isolation, tasks
+from . import check, harbor, isolation, ready, tasks
 
 SEARCHES = (r'\bfind\s+/(?:\s|$)', r'\bfind\s+~', r'\bfind\s+/Users\b', r'\bfind\s+/home\b', r'\bmdfind\b', r'\blocate\s',
             r'\bfind\s+[A-Za-z]:\\', r'Get-ChildItem\s+-Path\s+[A-Za-z]:\\\s')
@@ -143,9 +143,13 @@ def run(task_dir, agent=None, answer='script', limit=None, model=None, nudge=Non
             raise SystemExit('a build needs the instruction in task.json')
         if not (task['_dir'] / 'start.blend').is_file():
             raise SystemExit('a build needs start.blend')
-    saved = task['_dir'] / 'check' / 'result.json'
-    if not build and (not saved.is_file() or json.loads(saved.read_text(encoding='utf-8')).get('verdict') != 'VALID'):
-        raise SystemExit('prove the task first: task-check.py check must say VALID')
+    if not build:
+        base = check.prove(task)                                   # made again when anything changed since
+        if base.get('verdict') != 'VALID':
+            raise SystemExit('prove the task first: task-check.py check must say VALID')
+        waits = ready.not_ready(task, base)
+        if waits:
+            raise SystemExit('not ready for a solver run (task-check.py ready):\n  ' + '\n  '.join(waits))
     if answer not in harbor.DELIVER:
         raise SystemExit('--answer is scene or script')
     agent = agent or which_agent()
