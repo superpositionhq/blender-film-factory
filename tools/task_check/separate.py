@@ -41,17 +41,18 @@ def examples(task):
         base = e.get('base') or e['name']
         if e['name'] in kept or base in kept:
             skipped.append((e['name'], 'kept out'))
-        elif v not in YES + NO:
-            skipped.append((e['name'], 'no verdict yet'))
+        elif v not in YES + NO and not e.get('things'):
+            skipped.append((e['name'], 'no answer yet'))
         elif not (ex / f"{e['name']}.blend").is_file():
             skipped.append((e['name'], 'no .blend'))
         else:
             fails = e.get('fails')
             # a clip turned down only for reasons that score nothing is, for the checks, an accepted clip
             accepted = v in YES or (isinstance(fails, list) and not fails)
-            rows.append(dict(name=e['name'], blend=ex / f"{e['name']}.blend", accepted=accepted, base=base,
-                             quality=e.get('quality') or '', words=e.get('words') or e.get('comment') or '',
-                             fails=fails if v in NO else None))
+            things = {str(k): str(x).strip().lower() for k, x in (e.get('things') or {}).items()}
+            rows.append(dict(name=e['name'], blend=ex / f"{e['name']}.blend", accepted=accepted if v in YES + NO else None,
+                             base=base, quality=e.get('quality') or '', words=e.get('words') or e.get('comment') or '',
+                             fails=fails if v in NO else None, things=things, close=e.get('close') or {}))
     return rows, skipped
 
 
@@ -66,6 +67,7 @@ def outside(v, acc, tol):
 
 
 def table(rows, flats, tol=0.004):
+    rows = [r for r in rows if r['accepted'] is not None]      # overall verdicts only; answers per thing are regrade's
     acc = [r for r in rows if r['accepted']]
     rej = [r for r in rows if not r['accepted']]
     keys = {}
@@ -96,6 +98,7 @@ def table(rows, flats, tol=0.004):
 
 
 def report(task, rows, skipped, fields, limit):
+    rows = [r for r in rows if r['accepted'] is not None]      # overall verdicts only; answers per thing are regrade's
     acc = [r for r in rows if r['accepted']]
     rej = [r for r in rows if not r['accepted']]
     bases = sorted({r['base'] for r in acc})

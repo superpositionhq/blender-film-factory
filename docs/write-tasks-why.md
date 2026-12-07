@@ -14,10 +14,15 @@ The skill says what to do; this file says what went wrong before it did.
    cannot be told from work.
 3. **Say where things stand.** A person answered nine pages over seven hours with no sign of how near the end was.
 4. **Point out a contradicting answer.** One mis-click removed a whole check before it was corrected.
-5. **"Does this look right to you?"** Nobody can keep twenty statements in mind over a two-second clip. A person
+5. **One thing per question.** Nobody can keep twenty statements in mind over a two-second clip. A person
    accepted two flames that fanned outward nearly straight; the instruction said the flames "have some curve".
    Their yes was taken to mean those flames met the instruction, so a reading for curve was built over an hour,
    and it failed the flames they had accepted.
+   The first answer to that was "does this look right to you?", and the overall yes or no that came back was
+   then used for each check: a mark was set from "the worst reading among the results they accepted" and a
+   regrade counted "accepted but a check failed" as a wrong call. A clip turned down for its outline still set
+   nothing for its colour, and a clip accepted with a weak tail moved the tail's mark although nobody had looked
+   at the tail. One question about one thing gives each check its own evidence.
 6. **After a No, what the film's version gets right.** A person turned down a result for looking like "two
    distinct shapes" and could not say more. Every question they had been asked was about a fault. Faults are
    without end; what the film's flame did right was one thing.
@@ -82,3 +87,7 @@ The skill says what to do; this file says what went wrong before it did.
 23. **How clear the answer is.** A yes and a no were all the person could give. Twice they reversed an answer
     given in a hurry, and a pass mark set from one careless yes would have stayed wide. Whether a clip was
     clearly right or only just is the most useful thing they know and nobody was asking.
+24. **No overall verdict.** The person observed that the sessions had come to steer by whether a result passed
+    or failed overall: asking for an overall verdict, reading the 0.9 "solved" flag as a target, and building
+    checks to agree with accept or reject. What a task is for is that it is hard and that each check rightly
+    says whether a result did its one thing. A run that misses many things, each one rightly, is a good task.

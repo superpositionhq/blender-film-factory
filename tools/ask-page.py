@@ -25,8 +25,8 @@ questions.json:
            stays open after a No until that line is given. The compare
            clip stays hidden until the person has said No, so a page of unmarked clips stays unmarked while they
            judge. Give "compare" on every clip that is not the film's own.
-           With "close": true a second pair of buttons follows the answer: after Yes, "Clearly right" or "Right, but
-           only just"; after No, "Clearly wrong" or "Close, but not right". Saved as "close": "clear" | "close". The
+           With "close": true a second pair of buttons follows the answer: after Yes, "Clearly yes" or "Yes, but
+           only just"; after No, "Clearly not" or "Close, but not quite". Saved as "close": "clear" | "close". The
            question is not complete until it is given.
   ladder   the clips play side by side in order, each with its own two buttons, "Looks right" and "Doesn't look
            right". The person answers each clip for itself, so no click has to be read as "this one and the ones
@@ -104,7 +104,7 @@ function draw(){const box=document.getElementById('qs');const keep=document.acti
       h+=opts.map(o=>`<button class="${a&&a.answer===o?'on':''}" onclick="save('${q.id}',${JSON.stringify(o).replace(/"/g,'&quot;')})">${esc(o)}</button>`).join('')+`</div>`;
       if(q.assume&&!a)h+=`<div class="hint">If you leave this, I will take: ${esc(q.assume)}</div>`;
       const no=q.kind==='yes_no'&&a&&a.answer==='No';
-      if(q.kind==='yes_no'&&q.close&&a&&(a.answer==='Yes'||a.answer==='No')){const L=a.answer==='Yes'?['Clearly right','Right, but only just']:['Clearly wrong','Close, but not right'];
+      if(q.kind==='yes_no'&&q.close&&a&&(a.answer==='Yes'||a.answer==='No')){const L=a.answer==='Yes'?['Clearly yes','Yes, but only just']:['Clearly not','Close, but not quite'];
         h+=`<div class="hint">How clear is that?</div><div class="btns">`+['clear','close'].map((v,i)=>`<button class="${a.close===v?'on':''}" onclick="save('${q.id}','${a.answer}',undefined,undefined,undefined,'${v}')">${L[i]}</button>`).join('')+`</div>`}
       if(q.note)h+=`<input type="text" data-note="${q.id}" placeholder="${no?'What looks wrong? A few words':'A few words on why (optional)'}" value="${esc((a||{}).note||'')}" onchange="save('${q.id}',(A['${q.id}']||{}).answer??null,this.value)">`;
       if(no&&q.compare){const said=((a||{}).note||'').trim(),L=q.compare.label||"The film's version";

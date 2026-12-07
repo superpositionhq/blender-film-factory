@@ -33,7 +33,7 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
 | C. Measures | a script per check, with a working pass mark | nothing |
 | D. Self-test loop | make a result with one thing changed; the checks answer; viewers look; sort; fix; repeat | one page at the end |
 | E. Real solver run | a fresh agent, alone, hands in a bpy script | nothing |
-| F. Analysis of the run | the same sorting, with the person's eye; back to D or E when something was wrong | judges the result |
+| F. Analysis of the run | the same sorting, with the person's eye; back to D or E when something was wrong | says, thing by thing, what the eye could not settle |
 | G. Hand over | how much each thing matters; prove; bundle | one page |
 
 ## 1. Rules that apply everywhere
@@ -79,7 +79,13 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
     Copy those, try each again on the new start and reference, and list them in `<task>/reused.md` ("nothing"
     when nothing). Take nothing about the subject: no instruction text, measure of the subject, pass mark,
     verdict or clip. _(note 2)_
-13. **Nothing the solver could use reaches it.** It gets the instruction and the start scene. The checks, the
+13. **There is no overall verdict on a result.** What a task is for is that it is hard, and that its checks say
+    rightly, thing by thing, which of the things the instruction describes a result does and which it does not.
+    Every question to the person, every viewer's answer, every pass mark and every sorting is about one thing in
+    the instruction. Nobody is asked whether a result passes, fails, is accepted or looks right overall, and the
+    total score and the "solved" flag never decide a step: a high or a low total is not itself a finding.
+    _(note 24)_
+14. **Nothing the solver could use reaches it.** It gets the instruction and the start scene. The checks, the
     measures, the reference, the examples, every report, the film and its step scripts never reach it, and the
     instruction says nothing of the checks or their limits.
 
@@ -108,9 +114,9 @@ The person knows the film and nothing about tasks, checks or solvers.
 |---|---|
 | The record leaves something open (B) | one plain question about what they want, with the picture beside it |
 | The short wording is ready (B) | "This is what the other AI will be given. Is it still what you want?" |
-| A clip (D, F) | "Does this look right to you?", then how clear that is, and after a No a few words on what looks wrong |
-| After a No | on that same point, what the film's version gets right |
-| A clip the viewers could not settle (C, D) | "Does this one have it?" |
+| A clip and one thing the viewers could not settle (C, D, F) | "Here, is [the thing, in their words] like the film's version?", then how clear that is |
+| After a No | on that same thing, what the film's version gets right |
+| The end of a page (D, F) | "Is there anything else in these that you would change?" |
 | Hand-over (G) | how much each thing matters |
 
 **How to ask.**
@@ -126,24 +132,28 @@ The person knows the film and nothing about tasks, checks or solvers.
   since the last page. Once a solver is running, say how long it has to go. _(note 3)_
 - Never ask for approval of a page. When an answer contradicts an earlier one, point it out and let them
   correct it before acting on it. _(note 4)_
-- **"Does this look right to you?"**, never "does this meet the description". Their yes means it looks right to
-  them. Whether a clip does each thing the instruction says is the viewers' job (part 3), and the person never
-  sees that. _(note 5)_
-- **Then how clear it is** (`"close": true` on the question): after Yes, "Clearly right" or "Right, but only
-  just"; after No, "Clearly wrong" or "Close, but not right". And leave room for a few words either way, since
-  a clip can be right overall and still have something they like less, or wrong overall with something they
-  like more than the film's. Take all of it down as they say it. It is used like this:
-  - *Right, but only just*: this clip is at the edge. Its readings are the best evidence there is for where a
-    pass mark belongs.
-  - *Clearly right, and it would move a pass mark a long way*: before the mark moves, show them the clip again
-    beside the nearest one they turned down for that thing and ask if they meant it. One careless yes must not
-    open a mark wide.
-  - *Close, but not right*: a near miss. It is the clip to show beside that thing at hand-over (G), and the
-    best test of whether its check draws the line where they do.
-  - *Clearly wrong*: the checks must fail it by a distance, not by a hair.
-  - What they liked or disliked beside their verdict goes into `person_words.md` under the clip. It changes
+- **One thing per question, never the whole clip.** Ask about one thing the instruction describes, in their
+  words, with the clip beside the film's version: "Here, is the outline of the steam like the film's version?".
+  Never "does this look right", "would you accept this" or "does this meet the description": nobody can weigh
+  a dozen things over a two-second clip, and an overall yes or no says nothing about which check was right.
+  Ask only about the things the viewers could not settle or where the viewers and the checks disagree; the
+  rest the viewers have answered. Several things on one clip are several questions. _(note 5)_
+- **Then how clear it is** (`"close": true` on the question): after Yes, "Clearly yes" or "Yes, but only
+  just"; after No, "Clearly not" or "Close, but not quite". Leave room for a few words either way. Take all of
+  it down as they say it. It is used like this:
+  - *Yes, but only just*: this clip is at the edge for that thing. Its reading is the best evidence there
+    is for where that check's pass mark belongs.
+  - *Clearly yes, and it would move a pass mark a long way*: before the mark moves, show them the clip again
+    beside the nearest one they said does not have that thing and ask if they meant it. One careless yes must
+    not open a mark wide.
+  - *Close, but not quite*: a near miss on that thing. It is the clip to show beside that thing at hand-over
+    (G), and the best test of whether its check draws the line where they do.
+  - *Clearly not*: the check must fail it by a distance, not by a hair.
+- **At the end of a page, one open question**: "Is there anything else in these that you would change?". What
+  they name is a thing for the table (part 5): a check that missed it, or a fault nothing checks.
+  - What they liked or disliked beside their answer goes into `person_words.md` under the clip. It changes
     nothing by itself; it is where the next question to them comes from.
-- **After every No, ask what the film's version gets right on that same point**, with their words quoted and
+- **After every No, ask what the film's version gets right on that same thing**, with their words quoted and
   both clips in front of them (`"compare"` on the question). What they found wrong names one way of failing;
   what the film gets right says what is wanted. Take it as they said it; never ask for a number. Save both
   (`"note"`, `"right"`) in `examples/examples.jsonl` and `instruction_check/person_words.md`. _(note 6)_
@@ -160,10 +170,12 @@ python3 <BFF_ROOT>/blender-film-factory/tools/ask-page.py <task>/ask/<name>/ques
 It prints an address; open it in the agent's browser pane if there is one and give the person the address.
 Answers are saved to `answers.json` as they are given. Kinds: yes or no, a ladder, a choice.
 
-Every clip the person judges is one line in `examples/examples.jsonl`
-(`{"name", "end": "build | step | aimed | own | solver", "how", "nudge", "verdict": "yes | no", "words", "right", "fails": [checks their reasons name]}`)
-with its scene as `examples/<name>.blend`. Clips are shuffled, unmarked, with the film's own among them. **A
-rejection counts only against the checks its reasons name.** The session never answers for the person.
+Every clip the person answers about is one line in `examples/examples.jsonl`
+(`{"name", "end": "build | step | aimed | own | solver", "how", "nudge", "things": {"<check>": "has | lacks"}, "close": {"<check>": "clear | close"}, "words", "right"}`)
+with its scene as `examples/<name>.blend`. `things` holds their answer for each check whose thing they were
+asked about, and nothing else: a check they were not asked about is not in it. Clips are shuffled, unmarked,
+with the film's own among them. **An answer counts only for its own thing.** The session never answers for the
+person. (Older lines with an overall `"verdict"` are kept as a record; that verdict sets nothing.)
 
 ## 3. Readers and viewers
 
@@ -225,10 +237,10 @@ changes, and the viewers' "where and when" is the first place to look for a bett
 person has already judged, the reference and the start among them, with the same question. Where they are all
 three plain and wrong against the person on a thing, their answers on that thing settle nothing: every clip
 about it goes to the person until a differently worded question passes the same trial. On every page the person
-is also shown two of the clips knocked out since the last one, picked at random and unmarked: if they accept
-one, the viewers are tried again.
+is also shown two of the clips knocked out since the last one, picked at random and unmarked, with the thing
+it was knocked out for: if they say it has that thing, the viewers are tried again.
 
-A viewer saying a clip looks right never makes it accepted: only the person accepts a result. Every clip knocked
+A viewer's answer never stands over the person's on the same thing. Every clip knocked
 out is a line in `examples/knocked_out.jsonl` (the clip, what the viewers said, the sheet they saw) so the person
 can ask to see it, and it still tests the checks, marked as the viewers' answer and not the person's.
 _(note 9)_
@@ -238,8 +250,9 @@ _(note 9)_
 - Score = (weight of the checks met, less the weight of any error that happened) / all the positive weight, from
   0 to 1. Every check earns all of its weight or none; a check with `parts` passes when every part passes.
   There is no part credit and no cap. _(note 10)_
-- Solved: score 0.9 or more, every +10 check passes, no error of -7. The score is what is read; "solved" is
-  kept beside it.
+- The tool also writes a "solved" flag (score 0.9 or more, every +10 check met, no error of -7). It is the
+  factory's own, not the buyer's: the buyer reads the mean score of its model's runs. This skill never uses it
+  to decide anything (rule 13).
 
   | weight | the thing the check reads |
   |---|---|
@@ -255,12 +268,13 @@ _(note 9)_
   half the positive weight) only warn before hand-over and never stop a proof or a run.
 - **A pass mark has two lives.** A *working* mark is set when the measure is written (C): midway between the
   reference's reading and the nearest known-bad one. It moves in the loop on what viewers plainly see. As soon
-  as the person has accepted a result besides the reference for that check, the mark is **the worst reading
-  among the results they accepted**: the lowest for "at least", the highest for "at most", both ends for a
-  range, with no margin. From then it moves only when they accept a result beyond it. It is never moved toward
-  the reference to make a task harder. A clip turned down for another reason counts on neither side. _(note 11)_
-- A good result nobody has seen will often miss one check, since each mark sits on the outermost accepted
-  result. That costs it one check's weight. When the person accepts it, the mark moves.
+  as the person has said of a result besides the reference that it has this check's thing, the mark is **the
+  worst reading among the results they said have it**: the lowest for "at least", the highest for "at most",
+  both ends for a range, with no margin. From then it moves only when they say a result beyond it has the
+  thing. It is never moved toward the reference to make a task harder. What they said about other things on
+  the same clip has no bearing on this mark. _(note 11)_
+- A good result nobody has seen will often miss one check, since each mark sits on the outermost result the
+  person said has that thing. When they say it has the thing, the mark moves.
 
 The checker does the sums. The person is never shown any of this.
 
@@ -278,7 +292,7 @@ answer always stands over the viewers'.
 
 And outside the table: **6. the run itself failed** (the agent quit, the environment or the grader broke).
 
-A clip that the eye and the checks both turn down for different things is not agreement: it is a cell 2 for one
+A clip where the eye and the checks both find something missing, but different things, is not agreement: it is a cell 2 for one
 thing and a cell 4 or 5 for the other.
 
 **What to do, cheapest first:**
@@ -286,8 +300,8 @@ thing and a cell 4 or 5 for the other.
 | Cell | Do |
 |---|---|
 | 1, 2 | Nothing. Cell 2 is the task being hard there. Only when several solvers fail the same sentence the same way while following it: reword that sentence (E below). |
-| 3 | A. the pass mark, when the person accepted this result: it moves out to this reading. If that would let in a result they turned down, B. If the eye is fine and a viewer says a thing the instruction asks is not done, the sentence asks for more than the person needs: D. |
-| 4 | A. the pass mark, only when tightening fails nothing the person accepted. Otherwise B. |
+| 3 | A. the pass mark, when the person said this result has the thing: it moves out to this reading. If that would let in a result they said lacks it, B. If the eye is fine and a viewer says a thing the instruction asks is not done, the sentence asks for more than the person needs: D. |
+| 4 | A. the pass mark, only when tightening fails nothing the person said has the thing. Otherwise B. |
 | 5 | The two tests below; then C, or a line in `known_gaps.md`. |
 | 6 | F. run again. It is never a low score. |
 
@@ -300,7 +314,7 @@ thing and a cell 4 or 5 for the other.
 
 **Cell 5 is decided by two tests, both run and neither guessed.** (1) Does the reference avoid the fault? If the
 reference shows the same thing, stop: write it in `known_gaps.md`; nothing scores it. (2) Is there a check that
-passes every result the person accepted and fails this one? Find out by building it (part C). Both yes: it goes
+fails this one and passes every result the person did not find this fault in? Find out by building it (part C). Both yes: it goes
 into the instruction. **Widen a statement that is already there before adding one**: most often the result did
 what a statement says at one place or moment and no further, and the fix is that statement made to cover the
 whole of it. Where widening goes past the person's words, ask one direct question with the clip beside it. Test
@@ -440,15 +454,15 @@ zero.
    which has it and what in the picture told them. What they point at is the list of readings to try. When
    they cannot tell, change the frames before writing code. Do not start from the dictionary meaning of the
    person's word. _(note 15)_
-2. **Make test clips for it**: copies of each accepted result with the fault put in at several strengths, and
-   without it. Viewers confirm each shows what it was built to show.
+2. **Make test clips for it**: copies of each result that has the thing (the reference, and results the person
+   or the viewers said have it) with the fault put in at several strengths, and without it. Viewers confirm each shows what it was built to show.
 3. **Write a reading and run it on all of them.** For every clip it puts on the wrong side, draw what the
    reading found on the frame (the edge it traced, the patch it counted) and look. Either the drawing misses
    what a viewer sees, or some other property moves the number. For each such property (from the list of what
    a viewer can notice, part D, `unsaid`) build a pair that differs only in that and require the reading not
    to flip.
 4. **Repeat** until one reading puts every with-fault clip on one side and every without-fault clip on the
-   other, then run it on the results the person turned down for that fault.
+   other, then run it on every result the person answered about for this thing, both ways.
 5. **Set the working pass mark** (part 4) in `measures_trial/<check>/provisional.json` with the readings it
    came from.
 6. **Read the reference and the start with it, and save that.** A new reading, or a new part of a check, goes
@@ -465,8 +479,8 @@ viewer can see can be measured with enough examples to measure it against. A han
 look right for the wrong reason, or leaves nothing to tell two readings apart. So widen the spread, in a loop
 that needs nobody. Keep it in `measures_trial/<check>/spread/`:
 
-1. **Make many, cheaply, several at once.** Start fresh builders on the smaller model, each given a copy of an
-   accepted result (or the start) and one line: have the thing strongly; have it only just; nearly have it;
+1. **Make many, cheaply, several at once.** Start fresh builders on the smaller model, each given a copy of the
+   reference, another result that has the thing, or the start, and one line: have the thing strongly; have it only just; nearly have it;
    not have it at all; have it built another way; have it, or not, while something else a viewer can notice is
    changed. Take the "something else" from the list of what a viewer can notice (part D, `unsaid`), one or two
    at a time, so that every other property is seen both with the thing and without it. Two or three dozen is a normal spread. Add clips swept by a script where a
@@ -505,7 +519,7 @@ instruction only if they say so themselves. _(note 16)_
 Write the checks into `task.json` (format in [docs/task-check.md](../../docs/task-check.md)) and prove it:
 
 ```
-T check <task>         # the start must score 0, the reference must be solved
+T check <task>         # the start must score 0, the reference must meet every check
 ```
 
 If the reference fails a check, the check is wrong: fix it so it asks exactly what its sentence asks.
@@ -524,15 +538,15 @@ through B. Builds on the smaller model run several at once; builds on the sessio
 
 | | Way | What it is | Hunts for |
 |---|---|---|---|
-| 1. One thing changed | a fault put in | a copy of an accepted result with one thing broken, at several strengths | cell 4 |
+| 1. One thing changed | a fault put in | a copy of a result that has the thing, with that thing broken, at several strengths | cell 4 |
 | | something that should not matter | a pair differing only in one other property a viewer can notice | cell 3 |
-| 2. Where the line is | a ladder toward too much | steps away from an accepted result until it stops looking right | the far pass mark |
+| 2. Where the line is | a ladder toward too much | steps away from a result that has the thing until it stops looking like the film's version there | the far pass mark |
 | | a ladder toward too little | steps back toward the start | the near pass mark |
 | | aimed at a blind spot | built to look wrong while passing every check, or right while failing one | cells 3 and 4 |
 | 3. What the instruction does not say | a blind build, `unsaid` | a fresh agent told to do everything asked and the unusual thing where the instruction is silent | cell 5 |
 | 4. Built differently | a blind build, `method` | a fresh agent told to build it another way (a volume, curves, particles, geometry nodes) | cell 3 |
 | | a blind build, `reading` | a fresh agent told to read a loose word another way | unclear wording |
-| | the session's own build by another method | when no blind build comes out acceptable | cell 3, and something acceptable to judge |
+| | the session's own build by another method | when no blind build has the main things like the film's version | cell 3, and a result built another way that has them |
 
 ```
 T solve <task> --nudge "<one line>" --kind method|reading|unsaid     # a blind build: one pass, saves the scene
@@ -548,7 +562,7 @@ and the builder is told to do the unusual thing on two or three of the unsaid on
 
 **Which model builds.** `unsaid` and `reading` builds are there to bring faults, so run them on a smaller, faster
 model of the same family (`--model`; in Claude Code `--model sonnet`): several fit in the time of one, and a
-model unlike the session fails in other ways. `method` builds, and anything meant to come out acceptable, run
+model unlike the session fails in other ways. `method` builds, and anything meant to come out with the things done, run
 on the session's own model. Never the smallest model: a builder that cannot drive Blender fails everything
 and teaches nothing. The person's sign-in covers these; no extra key is used.
 
@@ -566,27 +580,27 @@ and teaches nothing. The person's sign-in covers these; no extra key is used.
 
 **The loop stops when** every check has been rightly failed by something made to fail it and rightly passed by
 something that differs from the reference, and a whole round brings no wrong call. Then the person gets **one
-page**: the clips the viewers could not settle, the candidates that look right to the viewers, and one clip
-either side of the line for each check that changed, with the film's own among them. Their answers are the
-final call: sort again by the table with their eye, fix, and run the loop again for any check they overturned.
-Pass marks become "the worst reading they accepted" from here (part 4). When they accept a second result built
-differently, set one aside untouched (`examples/kept_out.json`) and grade it once before hand-over: it must
-pass.
+page**: for each check, the clips the viewers could not settle on its thing, and one clip either side of its
+line for each check that changed, each asked about that one thing, with the film's own among them. Their
+answers are the final call: sort again by the table with their eye, fix, and run the loop again for any check
+they overturned. Pass marks become "the worst reading they said has it" from here (part 4). When a second result
+built differently has, by their answers, a thing every check reads, set one aside untouched
+(`examples/kept_out.json`) and grade it once before hand-over: each check must agree with their answers on it.
 
 **Ready for a real run.** `STATE.md` has these four lines, each "yes" or "not yet, because ...":
 
 1. The untouched start scores 0 and the reference scores 1 (`T check` says VALID).
 2. Every fault the eye has named on a clip has a check that said "not met" on that clip.
-3. No check says "not met" on a clip the person accepted.
+3. No check disagrees with the person on a thing they answered about.
 4. The last round named no new fault and made no wrong call.
 
 The moment all four say yes, go to E. Do not wait for a tidier measure. What has not been shown (for example
-"no result built another way has been accepted") is written in `STATE.md` and worked on while the solver runs.
+"no result built another way has been seen with every thing done") is written in `STATE.md` and worked on while the solver runs.
 
 ### E. The real solver run
 
 Before the first run, see that the film's own steps, run as one script, score 1
-(`T harbor <task> --answer script --out <a scratch folder>` must say SOLVED). If they do not, the script form is
+(`T harbor <task> --answer script --out <a scratch folder>` must score 1). If they do not, the script form is
 broken, not the solver.
 
 ```
@@ -609,8 +623,10 @@ in the environment. Let it run in the background. Never start a solver another w
 3. **The checks' answer is already written** when the run is graded. Three viewers then look at its clip beside
    the film's version (part 3): the sweep, a focused look at anything not called like the film's version, and
    always the open look for what else differs.
-4. **Show the person its clip beside the film's own, unmarked**: "Does this look right to you?", a few words on
-   what looks wrong, and after a No what the film's version gets right there.
+4. **Ask the person, thing by thing, about what the eye has not settled**: each thing the viewers could not
+   settle or where the viewers and the checks disagree, one question each (part 2), with the run's clip beside
+   the film's own, and the open question at the end. What the viewers settled plainly and the checks agree with
+   is not asked.
 5. **Sort each thing by the table of part 5**, with the person's eye, and do what it says. For every check the
    run failed, also say from the record whether the solver understood and did not manage it (cell 2, nothing
    to do) or did something the words allow (the sentence is unclear: action E).
@@ -618,18 +634,17 @@ in the environment. Let it run in the background. Never start a solver another w
    again.** For every cell 3, 4 or 5, go back to D with this run's result as the base: make copies of it with
    that one thing put right, and with it made worse, add them to the clips, and turn the loop until the checks
    sort the result and its copies rightly and the four lines of `STATE.md` say yes again. Moving a pass mark
-   because the person accepted the result needs none of that: move it and `T regrade`.
+   because the person said the result has that thing needs none of that: move it and `T regrade`.
 7. **Then a fresh solver run confirms it.** Whenever a measure, a check or the instruction changed because of a
    run, the loop is where the fix is worked out and a new solver run (E, a new agent) is where it is tested:
    the copies in the loop were made from results already seen, and a fix that sorts those rightly has not yet
    met a result nobody has seen. Start it as soon as the four lines of `STATE.md` say yes again. The only
-   change that needs no new run is a pass mark moved because the person accepted that run's result.
+   change that needs no new run is a pass mark moved because the person said that run's result has the thing.
 8. **The task is finished when the latest solver run needed no change to a measure, a check or the
-   instruction**: everything in it sorted into cells 1 and 2, or what did not was settled by a pass mark the
-   person's acceptance moved, or is a line in `known_gaps.md`. A run that was followed by a fix is never the
-   last run. Do not run again after a run that needed none, and do not build more clips. A result the person
-   turned down that still scores as solved, though the check for their reason failed, is one line in
-   `tasks/<slug>/scoring_cases.jsonl` and is left: nothing in the task is wrong. _(note 18)_
+   instruction**: every thing in it sorted into cells 1 and 2, or what did not was settled by a pass mark their
+   answer on that thing moved, or is a line in `known_gaps.md`. A run that was followed by a fix is never the
+   last run. Do not run again after a run that needed none, and do not build more clips. What the total came to
+   is not part of this: a run that misses many things, each rightly, is a finished analysis. _(note 18)_
 
 Keep every run.
 
@@ -638,22 +653,24 @@ Keep every run.
 **1. How much each thing matters.** This is the last question, asked when the instruction and the checks will
 not change again.
 
-- For each thing the instruction describes, go through every clip and run they turned down: was this the only
-  thing they named, one of several, or did nothing they saw have it wrong?
-- Propose an answer for each: turned down for it alone, "I would turn a result down for this alone"; named only
-  among others, "It counts against a result, but not enough alone"; a qualifier or a secondary object, "A small
-  thing". Where nothing tested it, propose from how they spoke of it and say so.
+- For each thing the instruction describes, read what they said whenever they found it missing (their words
+  and `close` on each answer, `person_words.md`, the open question): did they speak of it as something that
+  spoils the result by itself ("that's a reject", "that's wrong"), as one fault among others, or as a small
+  thing?
+- Propose an answer for each from those words: "I would turn a result down for this alone", "It counts against
+  a result, but not enough alone" or "A small thing". Where they never found it missing, propose from how they
+  spoke of it in their directions and say so.
 - One page (`choice` questions, the proposal as `assume`): each thing in the instruction's own words, those
   three answers word for word, and the reason for the proposal in a line. **The clip beside a question must be a
-  near miss**: the mildest result they turned down for that thing, labelled as such, or no clip. Nothing is
+  near miss**: the mildest result they said lacks that thing, labelled as such, or no clip. Nothing is
   built for this page, and nothing on it says weight, points, score or check. _(note 19)_
 - The three answers are +10, +7 and +3; errors keep -7 and -3. The checker needs two things of the first kind
   and errors under half of the rest (`T validate`). If only one thing is of the first kind, ask which other
   they would most mind being wrong; never pick it for them. Record it in `weights.md`.
 
 **2. Prove.** `T separate <task>` (every measure on every judged clip, the start and the reference, to set the
-marks of part 4), `T check`, then `T regrade`, which must list nothing that is not already in `known_gaps.md` or
-`scoring_cases.jsonl`. Readings are saved, so a moved mark or weight costs seconds; never grade clips in a loop
+marks of part 4), `T check`, then `T regrade`, which must list no thing on which a check and the person disagree that is not
+already in `known_gaps.md`. Readings are saved, so a moved mark or weight costs seconds; never grade clips in a loop
 of your own or pass `--fresh` without a reason. From here the instruction, the checks and the weights are
 frozen: a change to any of them means this part again and every run that was to count made again.
 
@@ -677,8 +694,8 @@ Start a slow step as soon as everything it reads is settled.
 |---|---|---|
 | the readers of one round | the draft, the checks in words | together |
 | the viewers of one clip | the sheet | together |
-| blind builds and the builders of a spread, several at once on the smaller model | the instruction, the start, an accepted result | when the wording is through B, alongside C |
-| the test clips of a measure | the accepted results | while other measures are written |
+| blind builds and the builders of a spread, several at once on the smaller model | the instruction, the start, a result that has the thing | when the wording is through B, alongside C |
+| the test clips of a measure | the results that have the thing | while other measures are written |
 | the solver run | the instruction, the start | when the four lines of `STATE.md` say yes, alongside more of D |
 | regrading after a check changes | the checks, the clips | while the next result is made |
 
