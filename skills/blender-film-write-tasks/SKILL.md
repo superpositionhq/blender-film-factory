@@ -373,16 +373,19 @@ T spans <BFF_ROOT>/films/<slug>
 writes `tasks/<slug>/SPANS.md`: every step in order with the direction it served, the person's directions and
 verdicts in their words, and the runs of steps on one direction.
 
-A **span** is the stretch between two saved scenes. It is a task when every step in it was directed by the
-person, they accepted where it ends, it asks for at least two things a viewer would notice or took several
-steps, and at least three checks can be written for it.
+A **span** is the stretch between two saved scenes: a before and an after. It is a task when the person
+reviewed its subject more than once and accepted where it ends, a viewer can plainly tell the start from the end
+on at least two things, and at least three checks can be written for it. **How the film got from the one to the
+other does not matter**: the steps between need not have been directed by the person, and the agent's own steps
+on the subject count the same as directed ones. What marks a span worth taking is several rounds of review on
+one subject, because that shows the subject was not got right first time. _(note 29)_
 
 1. Group the directions by subject (two are one subject when one cannot be fixed and judged without the other)
-   and **join the runs of one subject**: one task for everything directed on it, from before its first run to
-   its accepted last. A late run alone starts where most of the work is done.
+   and **join the runs of one subject**: one task for all the work on it, from before the first step that
+   touched it, directed or not, to its accepted last. A late run alone starts where most of the work is done.
 2. **A reference close to its start is too easy.** Look at both. Join more runs or drop it.
 3. Exclude subjects already used (`tasks/<slug>/spans_chosen.md`). Pick one unused candidate you expect to be
-   hard to recreate and record there the steps, directions, accepting verdict and why. Tell the person in one
+   hard to recreate, preferring the subject the person sent back most often, and record there the steps, directions, accepting verdict and why. Tell the person in one
    sentence which part of the film you are starting; do not ask them to choose.
 4. **The two scenes.** The reference is always a scene the film saved. The start is a saved scene
    (`T snapshot <film> <task name> --start <step> --reference <step>`) or, for joined runs, **built forwards**

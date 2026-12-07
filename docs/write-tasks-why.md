@@ -135,3 +135,10 @@ The skill says what to do; this file says what went wrong before it did.
     whole attempts had been used to hunt for where each mark should sit, round after round; the person's answer
     on a row of four to six steps settles it once. The score's floor at 0 had also hidden that several results
     lost more points to errors than they earned, so the points before the floor are printed.
+
+29. **A span is a before and an after; the steps between need not be directed.** A span used to need every step
+    in it directed by the person. On a third task the agent's own undirected steps had made most of the visible
+    change before the person's first review, so the directed span that was left ran between two scenes a viewer
+    could hardly tell apart, and half the points in the person's notes had to leave the brief. What a task needs
+    is a start and an accepted end that are plainly different, on a subject that went through several rounds of
+    review. Who asked for each step in between tells nothing about how hard the subject is.
