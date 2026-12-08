@@ -133,7 +133,7 @@ def blender_tool_unavailable(record):
     return bool(responses) and all(row.get('error') and row.get('result') is None for row in responses)
 
 
-def run(task_dir, agent=None, answer='script', limit=None, model=None, nudge=None, kind=None, grader_graphics=False):
+def run(task_dir, agent=None, answer='script', limit=None, model=None, nudge=None, kind=None, grader_graphics=False, without_pictures=False):
     task = tasks.load(task_dir)
     build = bool(nudge and nudge.strip())
     limit = int(limit or (900 if build else 7200))
@@ -161,11 +161,12 @@ def run(task_dir, agent=None, answer='script', limit=None, model=None, nudge=Non
     film = root / 'films' / d.parent.name
     forbidden = [p for p in (root, d, film, check.REPO.resolve()) if p.is_absolute() and len(p.parts) > 2]
     out = (d / 'builds' / f"{time.strftime('%Y%m%d-%H%M%S')}-{kind or 'nudge'}" if build
-           else d / 'solver_runs' / f"{time.strftime('%Y%m%d-%H%M%S')}-{agent}-{answer}")
+           else d / 'solver_runs' / f"{time.strftime('%Y%m%d-%H%M%S')}-{agent}-{answer}{'-without-pictures' if without_pictures else ''}")
     out.mkdir(parents=True)
     work = Path(tempfile.mkdtemp(prefix='task-solve-')).resolve()
     shutil.copy2(d / 'start.blend', work / 'scene.blend')
-    given = tasks.inputs(task)
+    task['_without_pictures'] = bool(without_pictures)
+    given = tasks.given(task)
     if given:
         (work / 'reference').mkdir()
         for f in given:

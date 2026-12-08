@@ -232,4 +232,10 @@ the person are about what the person wants and what they see, never about how th
 39. **One whole-film task, not two.** Part 10 first asked for a task from pictures and a task from words, to
     compare them. The owner wanted one: two tasks double the proving, the solver runs and the person's page for
     one film. The one task gives both the full brief and the stills.
+40. **The whole-film task is run with its pictures, then without.** The owner's question was how much of the
+    difficulty the pictures carry: find a task that is hard with them, take them away, and see whether it is
+    still hard or cannot be done. Running one task twice answers that; writing a second task from words would
+    have changed the brief and the checks as well as the pictures. Each check records whether its thing is in
+    the brief, a still or both, so a check lost only because its picture was withheld is told apart from one
+    lost to the work.
 

@@ -240,7 +240,7 @@ def export(task, out, mode, meta, solution=None, limit=None):
                 'tests/checker/machine/lib'):
         (dest / sub).mkdir(parents=True)
     title = task.get('title') or task['name']
-    pics = tasks.inputs(task)
+    pics = tasks.given(task)
     seen = ('\n\nThe reference pictures are in `/app/input/reference/`: ' + ', '.join(f.name for f in pics) + '.') if pics else ''
     (dest / 'instruction.md').write_text(f"# {title}\n\n{task['instruction'].strip()}{seen}\n\n{DELIVER[mode].format(limit=limit)}\n",
                                          encoding='utf-8')
@@ -253,7 +253,7 @@ def export(task, out, mode, meta, solution=None, limit=None):
     (dest / 'environment' / 'reset-task').write_text(RESET, encoding='utf-8')
     shutil.copy2(d / 'start.blend', dest / 'environment' / 'input' / 'scene.blend')
     shutil.copy2(d / 'start.blend', dest / 'data' / 'input_files' / 'scene.blend')
-    for f in tasks.inputs(task):                        # reference pictures: /app/input/reference/ in the container
+    for f in tasks.given(task):                         # reference pictures: /app/input/reference/ in the container
         for where in ('environment/input', 'data/input_files'):
             (dest / where / 'reference').mkdir(exist_ok=True)
             shutil.copy2(f, dest / where / 'reference' / f.name)
@@ -297,10 +297,11 @@ def export(task, out, mode, meta, solution=None, limit=None):
     return dest, note
 
 
-def run(task_dir, out, answer='both', solution=None, verify=True, final=False):
+def run(task_dir, out, answer='both', solution=None, verify=True, final=False, without_pictures=False):
     """final=True is the export for hand-over (the bundle): the rules on how the weights balance count there.
     Before hand-over the export is a working one, for trying the script form or a container run, and they only warn."""
     task = tasks.load(task_dir)
+    task['_without_pictures'] = bool(without_pictures)     # a second export of the same task, to run it from the words alone
     out = Path(out).resolve()                                   # a relative --out must not depend on where Blender is started
     errors, _ = tasks.validate(task, final=final)
     if errors:

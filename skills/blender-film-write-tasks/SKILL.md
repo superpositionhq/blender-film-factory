@@ -1023,9 +1023,17 @@ by thing, and a check that says "not met" on a film that plainly has its thing i
 is repaired in its subject task, not here. E and F are unchanged. A whole film takes a solver longer: set
 `"script_seconds"` in `task.json` (the time its script may run) and give `T solve` a longer `--limit`.
 
-**In the hand-over**, list for every check a solver run lost whether its thing was in the brief, in a still,
-or both (`runs_inputs.md`). A check lost by every run whose thing is only in a still is one to say in the
-brief as well.
+**With the pictures first, then without.** The task is written, proved and handed over with its stills. When
+its solver runs (E) show it is hard with them, the same task is run again with the stills taken away, to see
+whether it is then still hard or cannot be done: `T solve <task> --without-pictures`, and for container runs a
+second export, `T harbor <task> --out <other dir> --without-pictures`. Nothing in the task changes; the solver
+gets the brief alone and is not told pictures exist.
+
+So that the second set of runs can be read, `inputs_check/<task>.md` says for every check where its thing is:
+in the brief, in a still, or in both. In `runs_inputs.md` give each run two figures: its score on all the
+checks, and its score on the checks whose thing the brief says. A run without pictures that loses only checks
+whose thing was in a still alone lost them to the missing pictures, not to the work. Do not edit the brief to
+make up for the stills between the two sets of runs: that is a different task.
 
 **Weights.** Reused checks keep what the person answered for them. The structure checks are +7 until hand-over;
 the person is asked about them on the one page of G, in words ("every shot is there, in order").

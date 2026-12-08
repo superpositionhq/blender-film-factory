@@ -26,6 +26,12 @@ def inputs(task):
     return [d / p for p in (task.get('inputs') or [])] if d else []
 
 
+def given(task):
+    """The pictures this run hands to the solver: the task's inputs, or none in a run made without them (to see
+    whether the task can still be done from the words alone)."""
+    return [] if task.get('_without_pictures') else inputs(task)
+
+
 def unfinished_siblings(task):
     """For a whole-film task: the film's other tasks that have no bundle yet. A whole-film task reuses their checks
     and pass marks, so it is not started while one of them is still being written."""

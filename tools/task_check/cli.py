@@ -20,7 +20,7 @@
   python tools/task-check.py moved <film> [--thread <name>] [--before <step> --after <step>] [--out <dir>] [--width 320]
                                                              for each direction a person gave: which measurements read
                                                              differently before and after the work (MOVED.md)
-  python tools/task-check.py solve <task> [--agent claude|codex] [--answer scene|script] [--limit 7200] [--model m] [--grader-graphics]
+  python tools/task-check.py solve <task> [--agent claude|codex] [--answer scene|script] [--limit 7200] [--model m] [--grader-graphics] [--without-pictures]
                                                              one isolated attempt by a fresh headless agent in an empty
                                                              folder, given the instruction word for word: its record,
                                                              what it reached outside its folder, and its score
@@ -28,7 +28,7 @@
                                                              a blind build: the same fresh agent with one line added,
                                                              one pass, not graded, kept in <task>/builds/. Needs no
                                                              checks. Material to show the person, never a solver run
-  python tools/task-check.py harbor <task> --out <dir> [--answer scene|script|both] [--solution f.py] [--no-verify]
+  python tools/task-check.py harbor <task> --out <dir> [--answer scene|script|both] [--solution f.py] [--no-verify] [--without-pictures]
                                                              the proved task as Harbor tasks: one folder where the solver
                                                              saves the scene, one where it hands in a bpy script
   python tools/task-check.py bundle <task> [--out <file.zip>] one zip to send: the Harbor folders, the whole task folder,
@@ -224,10 +224,11 @@ def main(argv=None):
     if cmd == 'solve':
         return solve.run(args[1], agent=opt(args, '--agent'), answer=opt(args, '--answer') or 'script',
                          limit=opt(args, '--limit'), model=opt(args, '--model'), nudge=opt(args, '--nudge'),
-                         kind=opt(args, '--kind'), grader_graphics='--grader-graphics' in args)
+                         kind=opt(args, '--kind'), grader_graphics='--grader-graphics' in args,
+                         without_pictures='--without-pictures' in args)
     if cmd == 'harbor':
         return harbor.run(args[1], opt(args, '--out'), answer=opt(args, '--answer') or 'both', solution=opt(args, '--solution'),
-                          verify='--no-verify' not in args)
+                          verify='--no-verify' not in args, without_pictures='--without-pictures' in args)
     if cmd == 'bundle':
         return bundle.run(args[1], out=opt(args, '--out'))
     if cmd == 'regrade':
