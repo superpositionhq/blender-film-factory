@@ -1116,7 +1116,7 @@ different here. What is different is how many rows there are, so:
   cropped to the kettle, not five shots of film. Use a clip only for a thing that exists over time.
 - *One page for the whole film, in sections by part* (the room and its light; the kettle and hob; the props;
   each shot's framing), rows in the order the film shows them, so the person answers everything in one sitting.
-  The page waits until every part's rows are ready (part 1, "As few pages as there can be").
+  The page waits until every part's rows are ready (part 2, "As few pages as there can be").
 - *Three kinds of check need no row of their own.* Say which in `task.json`, per check:
   - `"mark": "fact"`: a fact of the film with no amount (five shots, in this order; the camera does not move
     in shot 3). It is tested like an error instead: a copy of the reference with that one fact broken must
