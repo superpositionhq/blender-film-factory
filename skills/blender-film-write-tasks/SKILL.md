@@ -995,9 +995,15 @@ not record it, do not write a check for it here with a mark of your own. Either 
 in `known_gaps.md`, or write a subject task for it first (parts 1 to 9) and come back.
 
 **The pictures task.**
-- *Pictures:* one still for each shot, at the film's own size, at the frame the shot list gives for it (or
-  its middle), in `<task>/inputs/`, named in order. List them under `"inputs"` in `task.json`: the tools hand
-  them to the solver as `reference/<name>`. Add a second still of a shot only when one cannot show its subject.
+- *Pictures:* one still for each shot, rendered from the reference scene at the film's own size, in
+  `<task>/inputs/`, named in order. List them under `"inputs"` in `task.json`: the tools hand them to the
+  solver as `reference/<name>`. **Which frame:** for each shot, list the things the checks read in it, render
+  a sheet of its frames (every tenth, say), and take the frame in which the most of those things can be seen
+  at once and at their plainest (the steam at full strength, not as it starts; the flame lit). Not the middle
+  frame by habit. Add a second still of a shot only for a thing the first cannot show (a state before and
+  after: the flame lit and the flame out), and never more than three for one shot: a row of stills is a
+  video. Record the frame chosen and what it shows in `inputs/frames.md`. The blind reader's list is the test
+  that the choice worked.
 - *Words:* a still shows what is true at a moment and nothing that only exists over time. For each shot add
   one or two lines, in the person's words where they gave them, for what moves, what changes and when, and
   one line for the order and length of the shots. Nothing a picture already shows is said again.
