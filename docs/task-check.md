@@ -73,6 +73,11 @@ the frames of the task's stills for each; keeps the ways whose stills match the 
 `otherways/another_way.blend` and grades it (`--no-grade` to skip). `otherways/OTHERWAYS.md` lists the lines, the ways
 and any check that answers differently. On a whole-film task `ready` waits for it.
 
+**Audit.** `audit <task>` copies what the solver gets into `audit/1_what_the_builder_gets/` and the checks, marks
+and measure code into `audit/2_grader/`, and starts one fresh agent there that may only read (Codex from Claude Code,
+Claude from Codex, or `--agent`). It reads the first folder blind, then the second, and writes `audit/REPORT.md`.
+`--prepare` makes the folders and `PROMPT.md` only. Nothing is run, so every line of the report is a claim to test.
+
 **Ready.** `ready <task>` lists what a real solver run and an export still wait for, and `solve` (without `--nudge`)
 and `harbor` stop with that list. A task is ready when: every positive check has a ladder the person answered
 (`selftest/ladders/<check>/answers.json`, as `tools/ask-page.py` saves it: a cut-off, or an older row with every

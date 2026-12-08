@@ -107,6 +107,17 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
      as it does on the reference. Run it once at the end of C and again after any measure changes; `T ready`
      asks for it on a whole-film task. It cannot make a real rebuild (a flame as a volume): the blind builds
      of D are for that.
+   - *One audit from outside, at the end of C.* `T audit <task>` starts one fresh agent that may only read, the
+     other agent than your own when it is installed (another model reads differently). It gets what the solver
+     gets and reads it blind: what it would build, what is unclear, what it expects to be scored. Then it gets
+     the checks, the marks and the measure code and lists the checks a good result could fail, the ones a wrong
+     result could pass, what it expected to be scored and is not, code that can stop with an error, weights
+     that look wrong, and files that disagree. It runs nothing and takes about ten minutes. Its report
+     (`audit/REPORT.md`) is a list of claims: test each on a scene, write true or false in `changes.md`, repair
+     the true ones where a good result built another way would fail or stop a measure, close the cheap passes
+     that can be closed, and put the rest in `known_gaps.md` with the reason. Never loosen a mark the person
+     placed because the audit says it is tight. Run it before the rows go to the person, so that nothing it
+     finds moves a mark they have already placed; run it again only if the measures were rewritten.
 5. **The person reacts; the session analyses, and gets on with it.** They are asked about things they can see,
    and only about what the session and its viewers cannot settle by looking. They are never asked to approve a
    document, review an experiment, weigh checks, or say which way the work should go: they do not have what the

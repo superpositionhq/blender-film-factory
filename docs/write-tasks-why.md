@@ -290,3 +290,7 @@ the person are about what the person wants and what they see, never about how th
    placed again and everything was graded again. All of it could be read from the code on the day the measure
    was written. The rule of part 1 now has a way to write a measure, a reader with a fixed list of other ways,
    and a proof made by the tool.
+47. **One read-only audit by another agent, before the rows.** The audit of note 46 was run by hand, at the end,
+   by the admin session. It cost ten minutes and no Blender and found more than the task's own readers had,
+   because it had seen none of the work and read the brief and pictures before the checks. The tool now sets it
+   up the same way every time, and it is run when the measures are written, not after the person has answered.

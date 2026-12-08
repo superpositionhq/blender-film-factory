@@ -61,6 +61,11 @@
   python tools/task-check.py split <task> --out <dir>        the solver's half (task.json without items, start.blend)
   python tools/task-check.py tidy <task> [--delete]          after hand-over: the still pictures, backups and caches a
                                                              scene can make again, by folder; --delete removes them
+  python tools/task-check.py audit <task> [--agent claude|codex] [--prepare]
+                                                             one fresh read-only agent (the other one than the session's
+                                                             own, when installed) reads what the solver gets, blind, then
+                                                             the checks and measure code: <task>/audit/REPORT.md, claims
+                                                             to test on a scene. --prepare: only make the folders
   python tools/task-check.py otherways <task> [--lint] [--no-grade]
                                                              the same film built another way: measure code that depends
                                                              on how a thing was made (--lint: only this, no Blender),
@@ -86,7 +91,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import bundle, card, check, cover, harbor, leftovers, moved, otherways, ready, regrade, separate, solve, spans, tasks, tidy
+from . import audit, bundle, card, check, cover, harbor, leftovers, moved, otherways, ready, regrade, separate, solve, spans, tasks, tidy
 
 
 def opt(args, name):
@@ -281,6 +286,8 @@ def main(argv=None):
             for w in ready.not_ready(task, result):
                 print('not yet ready for a solver run or an export:', w)
         return {'VALID': 0, 'NEEDS JUDGE': 3}.get(result['verdict'], 2)
+    if cmd == 'audit':
+        return audit.run(task, agent=opt(args, '--agent'), prepare_only='--prepare' in args)
     if cmd == 'otherways':
         if '--lint' in args:
             found = otherways.lint(task)
