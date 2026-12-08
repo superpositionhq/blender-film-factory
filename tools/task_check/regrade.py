@@ -7,6 +7,9 @@ Every example in <task>/examples/examples.jsonl that has a verdict and a .blend 
 Readings are saved with a stamp (check.measure), so after one measure is added or rewritten Blender reads that
 measure only on each clip, and when only pass marks or weights changed Blender is not started at all.
 
+A step of a ladder ("end": "step") that has no full grade yet is read on the checks the person answered about
+only (check.read_only): the other checks' measures do not run on it.
+
 A disagreement is about one check on one clip: the person said the clip has that check's thing ("things":
 {"R02": "has"}) and the check is not met, or said it lacks it and the check is met. For a negative check (an error)
 "has" means the error is there. The report also lists, for each check, its readings on the clips the person said
@@ -65,13 +68,22 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
     rows, skipped = separate.examples(d)
     rows = [r for r in rows if r['name'] not in ('start', 'reference')]
     table, again, by_one = [], 0, {}
+    measured = {i['id'] for i in task['items'] if 'measure' in i or 'parts' in i}
     for r in rows:
-        g = check.grade(task, r['blend'], d / 'examples' / '_grade' / r['name'], fresh=fresh, isolated=isolated, grader_graphics=grader_graphics)
+        things = {check_id(k, ids): v for k, v in (r.get('things') or {}).items()}
+        into = d / 'examples' / '_grade' / r['name']
+        asked = sorted(k for k in things if k in ids)
+        if r.get('end') == 'step' and asked and set(asked) <= measured and not (into / 'grade.json').is_file():
+            # a step of a ladder that was never graded in full: the person answered about its own thing only, so
+            # only that check is read. The steps either side of their cut-off are graded in full (T ready).
+            one = check.read_only(task, r['blend'], into, asked, fresh=fresh)
+            g = dict(items=one['items'], reward=None, solved=False, read_again=one['read_again'])
+        else:
+            g = check.grade(task, r['blend'], into, fresh=fresh, isolated=isolated, grader_graphics=grader_graphics)
         again += len(g.get('read_again') or [])
         fails = failing(g)
         named = None if r['fails'] is None else [check_id(x, ids) for x in r['fails']]
         why = []
-        things = {check_id(k, ids): v for k, v in (r.get('things') or {}).items()}
         byid = {i['id']: i for i in g['items']}
         for cid, said in sorted(things.items()):
             it = byid.get(cid)
@@ -103,7 +115,7 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
                           points=g.get('points'), positive_total=g.get('positive_total'),
                           solved=g['solved'], fails=fails, read_again=g.get('read_again') or [], disagrees=why,
                           things=things, values={i['id']: i.get('value') for i in g['items']}))
-        print(f"  {r['name']}: {g['reward']}" + (f" - {'; '.join(why)}" if why else ''), flush=True)
+        print(f"  {r['name']}: {'its own check only' if g['reward'] is None else g['reward']}" + (f" - {'; '.join(why)}" if why else ''), flush=True)
     runs = []
     for scene in sorted((d / 'solver_runs').glob('*/scene.blend')) if (d / 'solver_runs').is_dir() else []:
         g = check.grade(task, scene, scene.parent / 'grade', fresh=fresh, isolated=isolated, grader_graphics=grader_graphics)
@@ -161,7 +173,7 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
     L += ['', '## Every clip', '', 'Points are before the score is floored at 0.', '',
           '| Clip | Answers | Score | Checks not met |', '|---|---|---|---|']
     L += [f"| {t['name']} | {', '.join(f'{k} {v}' for k, v in sorted(t['things'].items())) or ('overall: ' + ('yes' if t['accepted'] else 'no') if t['accepted'] is not None else '')} | "
-          f"{t['reward']}{pts(t)} | {', '.join(t['fails']) or 'none'} |" for t in table]
+          f"{'its own check only' if t['reward'] is None else t['reward']}{pts(t)} | {', '.join(t['fails']) or 'none'} |" for t in table]
     if runs:
         L += ['', '## Solver results', '', '| Run | Score | Checks not met |', '|---|---|---|']
         L += [f"| {r['run']} | {r['reward']}{pts(r)}{' solved' if r['solved'] else ''} | {', '.join(r['fails']) or 'none'} |" for r in runs]

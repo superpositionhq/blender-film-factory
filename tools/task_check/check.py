@@ -65,18 +65,25 @@ def stamps(task, blend, exclude, queries):
     return out
 
 
-def measure(blend, task, work, exclude, with_shots=True, fresh=False, isolated=False, grader_graphics=False):
+def measure(blend, task, work, exclude, with_shots=True, fresh=False, isolated=False, grader_graphics=False, only=None):
     """Run the probe on one .blend. Returns its output with 'values': one reduced value per measured item.
 
     Readings are kept in <work>/readings.json with a stamp each (see stamps). A reading whose stamp has not changed
     is not read again, so after one measure is added or rewritten Blender reads that measure only, and when nothing
-    changed Blender is not started. A reading that ended in an error is always read again. `fresh` reads everything."""
+    changed Blender is not started. A reading that ended in an error is always read again. `fresh` reads everything.
+
+    `only` (check ids) reads those checks' parts and nothing else: no other measure runs and no picture is made.
+    Readings already saved for the other checks stay saved, so a full measure later reads only what is missing."""
     exe = bffroot.blender()
     if not exe:
         raise SystemExit('Blender not found (machine/bootstrap.py)')
     work = Path(work)
     queries, shots = plan(task, with_shots)
     now = stamps(task, blend, exclude, queries + [dict(s, probe='shot') for s in shots])
+    every_query, every_shot = queries, shots
+    if only is not None:
+        wanted = {s['id'] for i in task['items'] if i['id'] in only and ('measure' in i or 'parts' in i) for s in tasks.parts(i)}
+        queries, shots = [q for q in queries if q['id'] in wanted], []
     kept = {}
     saved = work / 'readings.json'
     if saved.is_file() and not fresh:
@@ -121,13 +128,20 @@ def measure(blend, task, work, exclude, with_shots=True, fresh=False, isolated=F
         out['rows'].update(got['rows'])
         out['errors'].update(got['errors'])
         out['shots'].update(got['shots'])
+    if only is not None:                        # what was read before for the other checks is kept as it was
+        for q in every_query:
+            if q['id'] not in out['rows'] and have.get(q['id']) == now[q['id']] and q['id'] in (kept.get('rows') or {}):
+                out['rows'][q['id']] = kept['rows'][q['id']]
+        for s in every_shot:
+            if have.get(s['id']) == now[s['id']] and s['id'] in (kept.get('shots') or {}):
+                out['shots'][s['id']] = kept['shots'][s['id']]
     good = {k: v for k, v in now.items() if k in out['rows'] or k in out['shots']}
     saved.write_text(json.dumps(dict(stamps=good, blender=out['blender'], objects=out['objects'], rows=out['rows'],
                                      shots=out['shots']), indent=1), encoding='utf-8')
     out['values'] = {}
     for i in task['items']:
         for s in (tasks.parts(i) if 'measure' in i or 'parts' in i else []):
-            if s['id'] not in out['errors']:
+            if s['id'] not in out['errors'] and (only is None or s['id'] in out['rows']):
                 out['values'][s['id']] = verdict.reduce_rows(out['rows'].get(s['id']), s['measure'])
     return out
 
@@ -384,4 +398,29 @@ def grade(task, blend, out_dir, answers=None, fresh=False, isolated=False, grade
     (out_dir / 'grade.json').write_text(json.dumps(detail, indent=1), encoding='utf-8')
     if not pending:
         (out_dir / 'reward.json').write_text(json.dumps({'reward': reward}), encoding='utf-8')
+    return detail
+
+
+def read_only(task, blend, out_dir, only, fresh=False):
+    """Read a scene on some checks only, for a version of the reference that changes one thing (a step of a
+    check's ladder, a broken copy): the other checks' measures do not run, so it costs what those checks cost and
+    not the whole grade. Writes <out_dir>/reading.json. It is not a grade: there is no reward, and nothing here
+    says what the other checks make of the scene. A full grade of the same scene into the same folder later reads
+    only what this left out."""
+    base = prove(task)
+    ids = [i['id'] for i in task['items']]
+    unknown = [x for x in only if x not in ids]
+    if unknown:
+        raise SystemExit(f"--only names no check of this task: {', '.join(unknown)}")
+    part = dict(task, items=[i for i in task['items'] if i['id'] in only])
+    judged = [i['id'] for i in part['items'] if 'measure' not in i and 'parts' not in i]
+    if judged:
+        raise SystemExit(f"--only reads measured checks; these are judged from pictures: {', '.join(judged)}")
+    out_dir = Path(out_dir)
+    cand = measure(blend, task, out_dir / 'candidate', base['start_objects'], with_shots=False, fresh=fresh, only=set(only))
+    sc = score(part, cand, base['start_values'], base['reference_values'])
+    detail = dict(schema='film-task-reading/1', task=task['name'], only=list(only), proved=base.get('proved'),
+                  items=[dict(id=i['id'], weight=i['weight'], **sc[i['id']]) for i in part['items']],
+                  read_again=cand['read_again'])
+    (out_dir / 'reading.json').write_text(json.dumps(detail, indent=1), encoding='utf-8')
     return detail

@@ -601,12 +601,18 @@ zero.
      that still cannot be ordered is not shown to the person**: the thing cannot be seen at the film's size, so
      the measure reads something a viewer does not, or the thing is not separate from another (rule 3). Go
      back to the measure or the grouping.
-   - **Grade every step** and list them in order, furthest toward the start first, in
-     `selftest/ladders/<check>/steps.json` (`["<example name>", ...]`). Along the ladder every part of this
-     check must move, and every other check must give the same answer on every step as on the reference. A
-     part that stays put comes out of the check. If another check changes its answer, the two read one thing
+   - **Read every step on its own check only, and list them** in order, furthest toward the start first, in
+     `selftest/ladders/<check>/steps.json` (`["<example name>", ...]`):
+     `T grade <task> examples/<step>.blend --out examples/_grade/<step> --only <check>`. That runs this check's
+     measure and no other, so a step costs seconds, not a whole grade of the film, and the row can go to
+     viewers and to the person as soon as its steps are built. Along the ladder every part of this check must
+     move; a part that stays put comes out of the check.
+   - **Grade in full only the steps beside the mark.** Once the person has answered the row, grade the two
+     steps either side of their cut-off without `--only`, into the same folders (what was read already is not
+     read again). On those two no other check may change its answer: if one does, the two read one thing
      between them (merge them, rule 3), or the step changed more than one thing: repair that before going on.
-     `T ready` tests all of it.
+     A step that is rebuilt, dropped or far from the mark is never graded in full. Full grades run in the
+     background and never delay a page. `T ready` tests all of it.
 
 Only clips the viewers could not settle go to the person, together on one page, as "does this one have it?".
 Their answers are labels (`measures_trial/<check>/labelled.json`, kept apart from the viewers'), and every
@@ -765,8 +771,9 @@ built differently has, by their answers, a thing every check reads, set one asid
 - every positive check has a ladder that viewers could order (`order.json`) and the person answered with a
   cut-off: the page's `answers.json` is saved in `selftest/ladders/<check>/` beside `steps.json`, and each step they answered is a line of
   `examples/examples.jsonl` with their answer on that thing;
-- along each ladder every part of its check moves, the check's answer changes somewhere, and no other check
-  changes its answer;
+- along each ladder every part of its check moves and the check's answer changes somewhere (each step read
+  with `--only` at least); the steps either side of the mark are graded in full, and no other check changes
+  its answer between them;
 - every error check has been seen to fire: the broken copy of C, step 7 is graded with
   `T grade <task> <copy> --out selftest/keep/<check>/grade`, where the error fires and every positive check is
   still met;

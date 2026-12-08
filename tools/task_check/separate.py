@@ -52,7 +52,7 @@ def examples(task):
             things = {str(k): str(x).strip().lower() for k, x in (e.get('things') or {}).items()}
             rows.append(dict(name=e['name'], blend=ex / f"{e['name']}.blend", accepted=accepted if v in YES + NO else None,
                              base=base, quality=e.get('quality') or '', words=e.get('words') or e.get('comment') or '',
-                             fails=fails if v in NO else None, things=things, close=e.get('close') or {}))
+                             fails=fails if v in NO else None, things=things, close=e.get('close') or {}, end=e.get('end')))
     return rows, skipped
 
 

@@ -266,3 +266,10 @@ the person are about what the person wants and what they see, never about how th
     as few and far apart. Now the step beside the reference is the smallest viewers can order, viewers test
     that it is in doubt before the person sees the row, and a row answered with the reference gets three
     finer steps, not one.
+44. **A step of a row is read on its own check; only the steps beside the mark get a full grade.** In a
+    whole-film task with 43 checks, every version made for a row was graded in full: 376 renders and over nine
+    minutes each, about thirteen an hour, whatever the version changed. A version with a larger teaspoon rendered
+    every flame and steam frame again, all identical to the film's. The person waited hours for pages whose
+    rows needed one reading per step. Read alone, the teaspoon check took under a second and a flame colour
+    check five seconds, with the same readings. The test that no other check moves is kept where it decides a
+    score: on the two steps either side of the person's cut-off.

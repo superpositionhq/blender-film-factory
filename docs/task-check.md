@@ -13,6 +13,7 @@ python3 tools/task-check.py snapshot <film> <name> --start <step> --reference <s
 python3 tools/task-check.py validate <task>          # the task file alone
 python3 tools/task-check.py check <task>             # measure both scenes: VALID / INVALID / NEEDS JUDGE; writes CARD.md
 python3 tools/task-check.py grade <task> <scene.blend> --out <dir>    # reward 0..1 for another scene
+python3 tools/task-check.py grade <task> <scene.blend> --out <dir> --only R05   # read that check alone (a ladder step): reading.json, no reward
 python3 tools/task-check.py regrade <task>           # every clip the person answered about again: only where a check and their answer on its thing disagree
 python3 tools/task-check.py split <task> --out <dir> # the solver's half: the instruction and start.blend
 python3 tools/task_check/probe_tests/run.py          # the checker's own test, on scenes it builds itself
@@ -70,8 +71,9 @@ step marked; "I can't see a difference", "all of them" and "none of them" do not
 extended); viewers could put its steps in order
 (`selftest/ladders/<check>/order.json` with `"ordered": true`); that ladder is
 listed in `selftest/ladders/<check>/steps.json` (example names in order, three or more, each graded under
-`examples/_grade/`), every part of the check reads differently somewhere along it, the check's answer changes
-along it, and no other check's answer does; every error
+`examples/_grade/`, with `--only <check>` at least), every part of the check reads differently somewhere along
+it, the check's answer changes along it, the two steps either side of that change are graded in full, and no
+other check's answer changes between them; every error
 check has fired on something made to trip it (`selftest/keep/<check>/grade/grade.json`, where the error fires and
 every positive check is still met, or any judged clip in `examples/_grade/`); and `examples/regrade.json` was made
 on the task as it stands (it stores the proof's stamp) with no check disagreeing with the person on its thing. So

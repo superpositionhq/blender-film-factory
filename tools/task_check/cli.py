@@ -12,6 +12,9 @@
                                                              copies of the start; it must run and give the same result
                                                              both times): <dir>/grade.json and, once every
                                                              judge item is answered, <dir>/reward.json {"reward": 0..1}
+  python tools/task-check.py grade <task> <scene.blend> --out <dir> --only R05[,R06]   read those checks only (a ladder step, a
+                                                             broken copy): <dir>/reading.json, no reward; the other
+                                                             checks' measures do not run
   python tools/task-check.py spans <film>                    every step in order with the direction it served, and the
                                                              runs of steps on one direction between two saved scenes
                                                              (SPANS.md): the material tasks are picked from
@@ -287,6 +290,14 @@ def main(argv=None):
         if not out or len(args) < 3:
             sys.exit(__doc__)
         target = Path(args[2]).resolve()
+        if opt(args, '--only'):
+            if target.suffix == '.py':
+                raise SystemExit('--only reads a scene, not a script')
+            r = check.read_only(task, target, Path(out).resolve(), [x for x in opt(args, '--only').split(',') if x], fresh='--fresh' in args)
+            for i in r['items']:
+                print(f"  {i['id']} ({i['weight']:+d}): {card.show(i['value'])} ({card.mark(i, i['weight'])})")
+            print(f"read {', '.join(r['only'])} only: no reward (reading.json)")
+            return 0
         grader = check.grade_script if target.suffix == '.py' else check.grade
         extra = {} if target.suffix == '.py' else {'fresh': '--fresh' in args}
         if '--grader-graphics' in args and '--isolated' not in args:

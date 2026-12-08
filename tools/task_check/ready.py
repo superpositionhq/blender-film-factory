@@ -4,6 +4,8 @@
     in a whole-film task, two kinds of check need no ladder of their own: "mark": "fact" (a fact of the film, which
     must have failed on a broken copy) and "mark_from": "<task>/<check>" (the person's answered ladder in a subject
     task of the film, with carried.json showing the mark still sits where they put it)
+    every step of a ladder is read on its own check (grade --only is enough); the steps either side of the pass
+    mark are graded in full, and no other check may change its answer between them
   every error check has fired on something made to trip it      selftest/keep/<check>/grade/grade.json, or any judged clip
   every saved result was graded again after the last change     examples/regrade.json, made on the task as it stands,
                                                                 with no check disagreeing with the person on its thing
@@ -38,20 +40,38 @@ def ladder_answered(folder):
 
 
 def ladder_steps(d, check_id):
-    """The graded steps of a check's ladder, in order: selftest/ladders/<check>/steps.json names the examples."""
+    """The steps of a check's ladder, in order: selftest/ladders/<check>/steps.json names the examples. Each step
+    is {name, own, full}: `own` is this check's reading on it, from its full grade (grade.json) or from a reading
+    of this check alone (reading.json, `grade --only`); `full` is the full grade when there is one. None when a
+    step has neither."""
     names = _json(d / 'selftest' / 'ladders' / check_id / 'steps.json')
     if not isinstance(names, list):
         return None
-    grades = [_json(d / 'examples' / '_grade' / str(n) / 'grade.json') for n in names]
-    return None if any(g is None for g in grades) else grades
+    out = []
+    for n in names:
+        full = _json(d / 'examples' / '_grade' / str(n) / 'grade.json')
+        src = full or _json(d / 'examples' / '_grade' / str(n) / 'reading.json')
+        own = next((i for i in (src or {}).get('items') or [] if i['id'] == check_id), None)
+        if own is None:
+            return None
+        out.append(dict(name=str(n), own=own, full=full))
+    return out
 
 
 def ladder_faults(task, check_id, steps):
     """A part of the check that reads the same on every step is not reading the thing the ladder changes. Another
     check that changes its answer along the ladder reads this thing too, or a step changed more than one thing."""
     out = []
-    rows = [{i['id']: i for i in g.get('items') or []} for g in steps]
-    own = [r.get(check_id) or {} for r in rows]
+    own = [s['own'] for s in steps]
+    # Every step is read on its own check. Only the steps either side of the mark are graded in full: that is
+    # where a result's score is decided, so that is where no other check may move.
+    cross = [k for k in range(len(own) - 1) if bool(own[k].get('passed')) != bool(own[k + 1].get('passed'))]
+    for k in cross:
+        for s in steps[k:k + 2]:
+            if s['full'] is None:
+                out.append(f"{check_id}: the step {s['name']} sits beside its pass mark and has no full grade: grade "
+                           f"it without --only into examples/_grade/{s['name']}, so the other checks are read on it")
+    rows = [{i['id']: i for i in s['full'].get('items') or []} for s in steps if s['full'] is not None]
     parts = [o.get('parts') or [dict(id=check_id, value=o.get('value'))] for o in own]
     for k in range(min(len(p) for p in parts)):
         values = [json.dumps(p[k].get('value'), sort_keys=True) for p in parts]
