@@ -218,7 +218,7 @@ the person are about what the person wants and what they see, never about how th
     marks in 9 and 15 minutes, and one of three runs of the buyer's model did too: the winning scripts
     replaced one material on an object that was already placed and timed. The task from the same film whose
     start had been rebuilt without its subject did not go that way: the same two stronger models scored 0.81
-    and 0.72 on it and no run of any model scored full marks. So the absent start is now the standard,
+    and 0.72 on it. So the absent start is now the standard,
     the grey blockout is kept only where the scene cannot do without the subject, and a start with a working
     version to correct is not accepted.
 
