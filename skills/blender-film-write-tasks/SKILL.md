@@ -1005,11 +1005,20 @@ in `known_gaps.md`, or write a subject task for it first (parts 1 to 9) and come
   thing those lines say.
 
 **The words task.**
-- *The brief:* the film's script as the person gave it (`Brief.md`), then for each subject the settled wording
-  of its subject task, unchanged, then the order and length of the shots. It is long; do not shorten the
-  subject paragraphs, they were already cut to the least they can say. Readers check it as in B, and the
-  person sees it at the top of the next page they get, as "this is what the other AI will be given for the
-  whole film", with no question attached.
+- *The brief:* it is not the script the film started from. That script is the first part; the rest is
+  everything the person added while the film was made and while its tasks were written. In order:
+  1. the film's script as the person gave it (`Brief.md`);
+  2. for each subject that has a subject task, the settled wording of that task: its sentences on what is
+     wanted and what to rule out, in the person's words. Leave out the sentences that describe the start
+     (what was wrong or missing there) and the keep list, since a whole film has no start to correct;
+  3. for every other subject, what the person directed during the film: their `user.direction` rows on it and
+     the wording of the verdict that accepted it, said once each, in their words;
+  4. the order and length of the shots.
+
+  It is long; do not shorten the subject paragraphs, they were already cut to the least they can say. Where
+  a later direction overrode the script, the direction stands and the script's sentence is taken out. Readers
+  check it as in B, and the person sees it at the top of the next page they get, as "this is what the other AI
+  will be given for the whole film", with no question attached.
 - *Checks:* the same set as the pictures task, less every check whose thing the brief does not say. Readers
   match the list to the brief (B, step 2) to find them.
 
