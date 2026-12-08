@@ -212,3 +212,13 @@ the person are about what the person wants and what they see, never about how th
     writer's time. They were right by the skill's own rule 5: they are asked about what they want and what they
     see, never to approve a document. The brief is their words, its open places were each asked, and readers
     match it to their answers. It is shown as context where they will read it anyway, with no question.
+37. **The start does not have the subject at all.** Note 31 let a session choose between a start without the
+    subject and a start with an early version of it, and two tasks were begun before it from starts that
+    already had a working version to correct. On the second of these, two of the stronger models scored full
+    marks in 9 and 15 minutes, and one of three runs of the buyer's model did too: the winning scripts
+    replaced one material on an object that was already placed and timed. The task from the same film whose
+    start had been rebuilt without its subject did not go that way: the same two stronger models scored 0.81
+    and 0.72 on it and no run of any model scored full marks. So the absent start is now the standard,
+    the grey blockout is kept only where the scene cannot do without the subject, and a start with a working
+    version to correct is not accepted.
+

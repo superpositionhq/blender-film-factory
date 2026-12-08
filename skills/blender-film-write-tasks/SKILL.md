@@ -419,23 +419,27 @@ one subject, because that shows the subject was not got right first time. _(note
    hard to recreate, preferring the subject the person sent back most often, and record there the steps, directions, accepting verdict and why. Tell the person in one
    sentence which part of the film you are starting; do not ask them to choose.
 4. **The two scenes.** The reference is always a scene the film saved, the one the person accepted, and it is
-   never changed: the task builds toward what they approved. **The start is stripped back on purpose.** Build
-   it forwards from the film's own step scripts with the subject's steps left out
+   never changed: the task builds toward what they approved. **The start does not have the subject.** Whatever
+   the reference has that the task asks for is absent from the start. Build the start forwards from the film's
+   own step scripts with every step that touched the subject left out, directed or not
    (`T snapshot <film> <task name> --reference <step> --leave-out <the subject's steps>`), so that everything
-   else in the film is finished and the subject is either
-   - **not there at all**: every step that touched it left out, directed or not; or
-   - **in its early placeholder state**: only its first rough step kept (its blockout), everything after left out.
+   else in the film is finished and the subject is not there at all. This is the standard for every subject
+   task, and it will usually mean building a start the film never passed through.
 
-   Prefer whichever of the two leaves a start a viewer can plainly tell from the reference on every thing the
-   brief will ask for; when both do, take the subject out entirely. The start need not be a state the film was
+   The one exception is a subject the rest of the scene cannot do without (other things are attached to it, or
+   the shots are framed on it). Then keep only its first rough step, the plain grey blockout, and leave out
+   everything after. A start that already has a working version of the subject, to be corrected, is not a
+   start: a task that only re-tunes something already placed and timed is too easy. The start need not be a
+   state the film was
    ever in. It is still made only of the film's real steps: never take the finished scene and put faults back by
    hand, and never worsen what a step made. A saved scene is used as the start
    (`--start <step> --reference <step>`) only when it already is that stripped-back state. Record in
-   `spans_chosen.md` which steps were left out and which of the two starts was taken.
+   `spans_chosen.md` which steps were left out and, where the blockout was kept, why the subject could not be
+   taken out.
    `T leftovers <task>` must say START CLEAN. _(note 31)_
 5. Compare the scenes object by object (`start_build/differences.md`). An object no left-out step touched must
    read the same in both; fix one that does not with `tools/blender/take_from_reference.py`. Render the start:
-   the fault the person named must be there. A difference their directions do not cover is one question to
+   the subject must not be in it (or only its grey blockout). A difference their directions do not cover is one question to
    them.
 
 A span that cannot become a task is one line in `tasks/<slug>/skipped.jsonl` (part 9).
