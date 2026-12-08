@@ -1048,7 +1048,7 @@ of the brief that is.
 
 **What changes in the phases.** B is the brief, the stills and the blind readers. C is the largest part: the
 list, the search of the existing tasks, the rework, the new checks, proving each on the empty start and the
-reference. In D there is nothing for class 2. **Class 4 is where most of the testing is**, since a whole film
+reference, and building the rows. D class 1 is the person's rows, as above; there is nothing for class 2. **Class 4 is where most of the testing is**, since a whole film
 can be right in far more ways than one subject can: blind builds by other methods and every solver result get
 the viewers' sweep, thing by thing, and a check that says "not met" on a film that plainly has its thing is
 too tight and is repaired here. E and F are unchanged. A whole film takes a solver longer: set
@@ -1066,8 +1066,31 @@ checks, and its score on the checks whose thing the brief says. A run without pi
 whose thing was in a still alone lost them to the missing pictures, not to the work. Do not edit the brief to
 make up for the stills between the two sets of runs: that is a different task.
 
-**Pass marks and weights.** A check that began from a subject task starts from what the person answered there
-(their cut-off on its row, their weight). How the marks of checks that are new in a whole-film task are
-settled is not decided yet: give each a working mark as in section 4, and list it in `STATE.md` as not
-settled. The structure checks are +7 until hand-over;
+**Pass marks: the person sets them on rows, as in any task.** A whole film has many things with an amount
+(how shiny the kettle is, how much of the frame the window takes, how dark the room is). Their marks come from
+the person's answers on ladders, made and shown exactly as sections 2 and 4, C step 8 and D class 1 say: for
+each such check, versions of the reference film with only that thing changed in coarse steps, from a plainly
+wrong end to the film; viewers must be able to put neighbouring steps in order before the person sees the
+row; one cut-off question per row in plain words; "all of them" extends the row. Nothing about that is
+different here. What is different is how many rows there are, so:
+
+- *Show the thing, not the film.* A row for the kettle's surface is a still of the shot that shows it best,
+  cropped to the kettle, not five shots of film. Use a clip only for a thing that exists over time.
+- *One page per part of the film* (the room and its light; the kettle and hob; the props; each shot's
+  framing), rows in the order the film shows them, so the person answers a part in one sitting.
+- *Three kinds of check need no row of their own.* Say which in `task.json`, per check:
+  - `"mark": "fact"`: a fact of the film with no amount (five shots, in this order; the camera does not move
+    in shot 3). It is tested like an error instead: a copy of the reference with that one fact broken must
+    fail it (`selftest/keep/<check>/grade`).
+  - `"mark_from": "<task folder>/<check>"`: a check that began from a subject task whose row the person
+    already answered. Their answer carries over only if the mark still sits where they put it: read this
+    task's version of the measure on the two steps either side of their cut-off (from that task's ladder),
+    set the mark between those readings, and record them in `selftest/ladders/<check>/carried.json`. If the
+    steps can no longer be read or built, or the reworked measure does not put them in the same order, the
+    check gets its own row.
+  - the closing-line errors, as in any task.
+- Until a row is answered the check has its working mark (section 4), and `T ready` says so.
+
+**Weights.** A check that began from a subject task keeps the weight the person gave it there. The fact checks
+are +7 until hand-over;
 the person is asked about them on the one page of G, in words ("every shot is there, in order").

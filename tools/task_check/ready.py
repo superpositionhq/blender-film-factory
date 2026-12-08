@@ -1,6 +1,9 @@
 """Whether a task is ready for a real solver run or an export: the rules of the writing skill that rest on saved work.
 
   the person has answered a ladder for every positive check     selftest/ladders/<check>/answers.json
+    in a whole-film task, two kinds of check need no ladder of their own: "mark": "fact" (a fact of the film, which
+    must have failed on a broken copy) and "mark_from": "<task>/<check>" (the person's answered ladder in a subject
+    task of the film, with carried.json showing the mark still sits where they put it)
   every error check has fired on something made to trip it      selftest/keep/<check>/grade/grade.json, or any judged clip
   every saved result was graded again after the last change     examples/regrade.json, made on the task as it stands,
                                                                 with no check disagreeing with the person on its thing
@@ -76,7 +79,28 @@ def not_ready(task, base):
     d = task['_dir']
     out = []
     positive = [i['id'] for i in task['items'] if i['weight'] > 0]
+    whole = task.get('kind') == 'whole_film'
     for i in task['items']:
+        if i['weight'] > 0 and whole and i.get('mark') == 'fact':
+            # a fact of the film (five shots, in order): nothing for the person to place a mark on. It still has to
+            # be seen to fail: a copy of the reference with that one fact broken.
+            own = _json(d / 'selftest' / 'keep' / i['id'] / 'grade' / 'grade.json')
+            got = next((x for x in (own or {}).get('items') or [] if x['id'] == i['id']), None)
+            if got is None or got.get('passed'):
+                out.append(f"{i['id']}: a fact check has never failed on anything: grade a copy of the reference with "
+                           f"that one fact broken into selftest/keep/{i['id']}/grade")
+            continue
+        if i['weight'] > 0 and whole and i.get('mark_from'):
+            # the person placed this mark in a subject task of the film, on a check that reads the same thing
+            src = str(i['mark_from']).split('/')
+            if len(src) != 2 or not ladder_answered(d.parent / src[0] / 'selftest' / 'ladders' / src[1]):
+                out.append(f"{i['id']}: mark_from {i['mark_from']!r} is not an answered ladder of a task of this film "
+                           '(<task folder>/<check>): make this check its own ladder')
+            if not _json(d / 'selftest' / 'ladders' / i['id'] / 'carried.json'):
+                out.append(f"{i['id']}: no record that the mark still sits where the person put it "
+                           f"(selftest/ladders/{i['id']}/carried.json: this check's reading on the steps either side of "
+                           'their cut-off, read here)')
+            continue
         if i['weight'] > 0:
             if not ladder_answered(d / 'selftest' / 'ladders' / i['id']):
                 out.append(f"{i['id']}: the person has not answered its ladder (selftest/ladders/{i['id']}/answers.json): "

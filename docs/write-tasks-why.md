@@ -249,4 +249,11 @@ the person are about what the person wants and what they see, never about how th
     the whole film and were never meant to; the list of checks comes from the brief and the stills, existing
     checks are read first and used as a starting point, and they may need rework. The names list is what lets
     a check find a thing in a scene someone else built.
+42. **A whole-film task sets its marks on rows too.** Part 10 first said a whole-film task made no ladders, on
+    the belief that every mark would arrive with a reused check, and its ready gate still asked for one per
+    check, so nothing could run. The owner's ruling: rows of versions of the reference are proven, a whole
+    film plainly has things with an amount that nobody has judged yet, so the same rows are made here. The
+    gate now lets through, without a row of their own, a fact with no amount (once a broken copy has failed
+    it) and a check whose row the person answered in a subject task (once its mark is shown to sit where they
+    put it).
 
