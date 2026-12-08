@@ -212,6 +212,24 @@ python3 <BFF_ROOT>/blender-film-factory/tools/ask-page.py <task>/ask/<name>/ques
 ```
 
 It prints an address; open it in the agent's browser pane if there is one and give the person the address.
+
+**As few pages as there can be, and work never stops for one.** Every page is a break for the person, and a
+person who does not know a page is open blocks the task without knowing it. _(note 45)_
+
+- *Rows go up together.* Before the first page of rows, the rows of every thing that will have one are built and
+  through their ordering test. A page does not go up for one family of checks while another family's rows are
+  still being made; what is to be scored is settled (C) before any row is shown. A row that has failed its
+  ordering test twice does not keep the page back: it is left off and dealt with as C step 8 says.
+- *One page of re-asks at most.* Every finer row and every row asked again goes on one later page, together,
+  once all the answers of the first page are in. A third page of rows means the steps were too coarse: note it
+  in `skill_notes.md`.
+- *While a page is open, everything that does not read its answers goes on*: grades, broken copies, measures
+  still being tried, blind builds, regrading. Say in the hand-over line what is running meanwhile.
+- *The first line says who is waiting.* When a page is open the first line of the message is "Waiting on you:"
+  with the page's address and how many questions it has. When nothing is needed from them the first line says
+  "Nothing is needed from you" and what is running.
+- *A turn ends only for one of two reasons*: a page is open for the person, or a background job is running that
+  will report back. Never end a turn with a list of next steps and nothing running: do the first of them.
 Answers are saved to `answers.json` as they are given. Kinds: yes or no, a ladder, a choice.
 
 Every clip the person answers about is one line in `examples/examples.jsonl`
@@ -1096,8 +1114,9 @@ different here. What is different is how many rows there are, so:
 
 - *Show the thing, not the film.* A row for the kettle's surface is a still of the shot that shows it best,
   cropped to the kettle, not five shots of film. Use a clip only for a thing that exists over time.
-- *One page per part of the film* (the room and its light; the kettle and hob; the props; each shot's
-  framing), rows in the order the film shows them, so the person answers a part in one sitting.
+- *One page for the whole film, in sections by part* (the room and its light; the kettle and hob; the props;
+  each shot's framing), rows in the order the film shows them, so the person answers everything in one sitting.
+  The page waits until every part's rows are ready (part 1, "As few pages as there can be").
 - *Three kinds of check need no row of their own.* Say which in `task.json`, per check:
   - `"mark": "fact"`: a fact of the film with no amount (five shots, in this order; the camera does not move
     in shot 3). It is tested like an error instead: a copy of the reference with that one fact broken must

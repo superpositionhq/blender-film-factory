@@ -273,3 +273,11 @@ the person are about what the person wants and what they see, never about how th
     rows needed one reading per step. Read alone, the teaspoon check took under a second and a flame colour
     check five seconds, with the same readings. The test that no other check moves is kept where it decides a
     score: on the two steps either side of the person's cut-off.
+
+45. **As few pages as there can be, and a turn never ends with nothing running.** On a whole-film task the
+   person got five pages of rows in one day: two families whose rows were ready at the same time went up one
+   after the other because only one page may be open, a third came after checks were added late, and two were
+   re-asks. Each page sat unanswered for a while because the person did not know it was open, and twice the
+   session ended a turn with a list of next steps, nothing running and nothing asked, and stayed idle until
+   someone noticed. All rows now go up on one page, re-asks on one more, the first line of a message says
+   whether the person is being waited on, and a turn ends only when a page is open or a job will report back.
