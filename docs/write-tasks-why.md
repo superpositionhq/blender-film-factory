@@ -281,3 +281,12 @@ the person are about what the person wants and what they see, never about how th
    session ended a turn with a list of next steps, nothing running and nothing asked, and stayed idle until
    someone noticed. All rows now go up on one page, re-asks on one more, the first line of a message says
    whether the person is being waited on, and a turn ends only when a page is open or a job will report back.
+46. **Whether a check cares how a thing was built is tested when the measure is written, not at the end.** A
+   whole-film task was proved, its rows answered and its pass marks set, and then a reader from outside who was
+   given only the brief, the stills and the measure code found in ten minutes that a spout made as a curve
+   stopped four measures, that one check looked for a material called "glass", that a part still named by its
+   default tripped the leftovers error, that the room colours were sampled through a mask of the wrong size,
+   and that an opaque board passed as a window. Every one was true. Fixing them moved readings, so marks were
+   placed again and everything was graded again. All of it could be read from the code on the day the measure
+   was written. The rule of part 1 now has a way to write a measure, a reader with a fixed list of other ways,
+   and a proof made by the tool.

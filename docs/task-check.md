@@ -64,6 +64,15 @@ single part, with the part. No part of a
 positive check may be met by the untouched start: such a part cannot earn anything and can only lose the whole
 check, so `check` says INVALID and names the part. Make it an error check.
 
+**Built another way.** `otherways <task>` asks whether any check cares how a thing was made. `--lint` reads the
+measure code for lines that read the base mesh as stored, pick objects by kind, read a material's nodes or settings,
+or look for a name the brief does not give (the names in backticks in the instruction); a line is answered with a
+comment `# built-any-way: <why>`. Without `--lint` it also makes copies of `reference.blend` with every other name
+changed, everything put under one moved and turned empty, and each plain mesh's shape moved into a modifier; renders
+the frames of the task's stills for each; keeps the ways whose stills match the reference's; stacks those into
+`otherways/another_way.blend` and grades it (`--no-grade` to skip). `otherways/OTHERWAYS.md` lists the lines, the ways
+and any check that answers differently. On a whole-film task `ready` waits for it.
+
 **Ready.** `ready <task>` lists what a real solver run and an export still wait for, and `solve` (without `--nudge`)
 and `harbor` stop with that list. A task is ready when: every positive check has a ladder the person answered
 (`selftest/ladders/<check>/answers.json`, as `tools/ask-page.py` saves it: a cut-off, or an older row with every

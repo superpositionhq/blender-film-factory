@@ -150,6 +150,9 @@ def not_ready(task, base):
         if not any(_fired(_json(g), i['id']) for g in graded):
             out.append(f"{i['id']}: this error has never fired on anything: grade a copy of the reference with that one "
                        f"thing broken into selftest/keep/{i['id']}/grade")
+    if whole:
+        from . import otherways
+        out += otherways.faults(task, base)
     r = _json(d / 'examples' / 'regrade.json')
     if r is None or r.get('proved') != base.get('proved'):
         out.append('the saved results were not graded again since the last change to a check, a pass mark, a measure or '

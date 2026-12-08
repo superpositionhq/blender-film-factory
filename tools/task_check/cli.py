@@ -61,6 +61,13 @@
   python tools/task-check.py split <task> --out <dir>        the solver's half (task.json without items, start.blend)
   python tools/task-check.py tidy <task> [--delete]          after hand-over: the still pictures, backups and caches a
                                                              scene can make again, by folder; --delete removes them
+  python tools/task-check.py otherways <task> [--lint] [--no-grade]
+                                                             the same film built another way: measure code that depends
+                                                             on how a thing was made (--lint: only this, no Blender),
+                                                             then copies of the reference that show the same picture
+                                                             with other names, another place in the world and shapes
+                                                             that come from modifiers, stacked and graded: every check
+                                                             must answer as on the reference (otherways/OTHERWAYS.md)
   python tools/task-check.py ready <task>                    what a real solver run and an export still wait for: a
                                                              ladder the person answered for every positive check, every
                                                              error check seen to fire, and a regrade made since the
@@ -79,7 +86,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import bundle, card, check, cover, harbor, leftovers, moved, ready, regrade, separate, solve, spans, tasks, tidy
+from . import bundle, card, check, cover, harbor, leftovers, moved, otherways, ready, regrade, separate, solve, spans, tasks, tidy
 
 
 def opt(args, name):
@@ -274,6 +281,22 @@ def main(argv=None):
             for w in ready.not_ready(task, result):
                 print('not yet ready for a solver run or an export:', w)
         return {'VALID': 0, 'NEEDS JUDGE': 3}.get(result['verdict'], 2)
+    if cmd == 'otherways':
+        if '--lint' in args:
+            found = otherways.lint(task)
+            for x in found:
+                print(f"{x['file']}:{x['line']}: {x['why']}\n    {x['text']}")
+            print(f'{len(found)} line(s) that depend on how a thing was built')
+            return 4 if found else 0
+        r = otherways.run(task, grade='--no-grade' not in args)
+        for w, v in r['ways'].items():
+            print(f"  {w}: {'same picture, used' if v['used'] else 'left out'} {v['picture'] or v['made']}")
+        g = r.get('grade')
+        if g:
+            print(f"copy graded: reward {g['reward']}; " + (f"answer differently: {', '.join(g['differ'])}" if g['differ'] else 'every check answers as on the reference'))
+        print(f"{len(r['lint'])} line(s) of measure code depend on how a thing was built")
+        print(task['_dir'] / 'otherways' / 'OTHERWAYS.md')
+        return 4 if r['lint'] or (g or {}).get('differ') else 0
     if cmd == 'ready':
         waits = ready.not_ready(task, check.prove(task))
         for w in waits:

@@ -83,6 +83,30 @@ compare with words. A **viewer** is a fresh agent given pictures to look at.
    gains a part, a limit or a condition the instruction does not already say. _(note 1)_
 4. **A check reads the result, never how it was built.** A result that has the thing, built another way, meets
    the check.
+   This is kept in three ways, all in C, before any row is shown or any pass mark is set on the reading
+   _(note 46)_:
+   - *How a measure is written.* It reads the picture, or the shape as Blender finally makes it (the evaluated
+     object, after modifiers, curves and geometry nodes). It does not read the points of the base mesh, a
+     material's settings or nodes, how many objects a thing is made of, or any name the brief does not give. It
+     does not take only meshes when the thing could be a curve, a volume or points. `T otherways <task> --lint`
+     lists the lines that do; each is fixed, or answered on the line with `# built-any-way: <why it cannot
+     matter>`.
+   - *A reader with the list of other ways.* When a family of measures is written, start one fresh reader
+     (part 3) with the checks' sentences, the measures' code and this list, and nothing else: the thing made as
+     a curve; by a modifier or geometry nodes on an empty mesh; as one mesh where the film has many parts, and
+     as many where it has one; as a volume or particles where the film has surfaces, and the other way round;
+     with other names for everything the brief does not name; at half and at twice the size; placed elsewhere
+     in the world; lit or coloured by another kind of material that looks the same. For each measure it says
+     which of these would change the reading or stop it, with the line. It also says, for each, the cheapest
+     scene that would meet the measure without the thing being seen. Build the one or two likeliest of each
+     kind as copies of the reference and read them with `--only`: seconds each. A reading that moves is
+     repaired; a fake that passes is closed or goes in `known_gaps.md` with the reason.
+   - *The proof.* `T otherways <task>` makes copies of the reference that show the same picture and are built
+     differently (other names, another place in the world, shapes that come from modifiers), drops any whose
+     stills differ from the reference's, stacks the rest into one copy and grades it. Every check must answer
+     as it does on the reference. Run it once at the end of C and again after any measure changes; `T ready`
+     asks for it on a whole-film task. It cannot make a real rebuild (a flame as a volume): the blind builds
+     of D are for that.
 5. **The person reacts; the session analyses, and gets on with it.** They are asked about things they can see,
    and only about what the session and its viewers cannot settle by looking. They are never asked to approve a
    document, review an experiment, weigh checks, or say which way the work should go: they do not have what the
@@ -584,6 +608,8 @@ zero.
    into `task.json` and `T check` runs before any other clip is graded with it. The reading on the reference
    and on the start is then in `check/REFERENCE.md` with every other check's. A reading that was only tried in
    `measures_trial/` and never proved this way is not part of the task.
+   Then the reader with the list of other ways and `T otherways --lint` (part 1, rule 4), before its ladder is
+   built: a mark set on a reading that is repaired afterwards has to be placed again.
 7. **For a keep error, break the kept thing** (class 2 of part D). Make a copy of the reference with that one
    kept thing changed and nothing else. The error must fire and no positive check may change its answer. No
    viewer is needed. Keep them in `selftest/keep/`.
