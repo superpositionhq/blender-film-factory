@@ -229,4 +229,7 @@ the person are about what the person wants and what they see, never about how th
     everything it wanted was still failed outright by one of three runs of the buyer's model, so a full account
     does not make a task easy when the build is large. The blind reader's list is the test that the first rule
     of this part (shown it or told it) was kept, done by someone who has seen only the inputs.
+39. **One whole-film task, not two.** Part 10 first asked for a task from pictures and a task from words, to
+    compare them. The owner wanted one: two tasks double the proving, the solver runs and the person's page for
+    one film. The one task gives both the full brief and the stills.
 

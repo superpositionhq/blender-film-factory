@@ -34,7 +34,7 @@ marked _(note n)_ is in [docs/write-tasks-why.md](../../docs/write-tasks-why.md)
 
 **Two kinds of task.** A *subject task* is one subject of the film, from a start with that subject stripped out
 to the finished film; parts 1 to 9 describe it. A *whole-film task* is the entire film from an empty scene; a
-film gets two of them, written **last**, after every subject task of the film is handed over (part 10).
+film gets one, written **last**, after every subject task of the film is handed over (part 10).
 
 **Two modes.** Contractor mode is the default: parts 1 to 7 and 10, on the person's own machine with the agent they
 already use, no Docker, no key beyond the agent's own sign-in, ending with a bundle. Admin mode is part 8, done by
@@ -940,15 +940,9 @@ changed.
 measures and the pass marks the person's rows set. Do not start one, draft its wording, or pick its pictures
 while any subject task of the film is still being written: every subject task folder beside it must have its
 bundle (`T validate` refuses a whole-film task otherwise). If the person asks for one earlier, say in one line
-which tasks have to be finished first. When the subject tasks are done, write **two** whole-film tasks, the
-pictures one first:
-
-| Task | The solver is given | Folder |
-|---|---|---|
-| from pictures | a few stills of the finished film, and a few lines for what a still cannot show | `<film>-whole-film-pictures` |
-| from words | a written brief only | `<film>-whole-film-words` |
-
-Both have `"kind": "whole_film"` in `task.json`, the same two scenes, and one set of checks between them.
+which tasks have to be finished first. When the subject tasks are done, write **one** whole-film task, in
+`<film>-whole-film`, with `"kind": "whole_film"` in `task.json`. The solver is given a written brief and a few
+stills of the finished film, and nothing else.
 
 **The two scenes.** The reference is the released film's scene, as the person accepted it. The start is the
 film's empty scene: the scene saved after the film's first step, before any object (`T snapshot <film> <task
@@ -962,19 +956,19 @@ scored that the solver had no way to know.
 - *Pictures are frames of the reference*, rendered from the released film's scene. Never a picture made for
   the task: no mood board, sketch, illustration or picture of another film. A picture that is not the film
   leaves open what is wanted, and then a check either accepts almost anything or marks down a fair answer.
-- *Pictures say how each thing looks and where it is; words say what happens over time*: what moves, what
-  changes, when, in what order. No video is given.
+- *The brief says everything that is wanted; the stills show how it looks and where it is.* What happens
+  over time (what moves, what changes, when, in what order) can only be in the brief. No video is given.
 - *Neither says how to build it.* No object or material names from the film's scene, no node setups, no
   values, no Blender features to use.
 - *The task is hard because the whole film has to be built and made to work, not because the solver has to
   guess what is wanted.* Write the words as a full account of what the result must show. Do not leave things
   out or make the wording vaguer to make the task harder.
 
-**The blind reader's list.** Before C, give a fresh reader only what the solver will be given (the pictures
-and the words for the pictures task; the brief for the words task) and ask it to list everything a result must
+**The blind reader's list.** Before C, give a fresh reader only what the solver will be given (the brief and the
+stills) and ask it to list everything a result must
 show. Do this three times. Match the lists to the checks (`inputs_check/<task>.md`): a check none of the three
-lists names is one the solver could not have known, so say its thing in the inputs or leave the check out of
-that task. A thing all three lists name that no check reads goes to `known_gaps.md` (or to a subject task
+lists names is one the solver could not have known, so say its thing in the brief, show it in a still, or
+leave the check out. A thing all three lists name that no check reads goes to `known_gaps.md` (or to a subject task
 first, as below).
 
 **The checks are assembled, not invented.** Three layers, listed with where each came from in `reused.md`:
@@ -994,23 +988,7 @@ first, as below).
 not record it, do not write a check for it here with a mark of your own. Either leave it unscored and say so
 in `known_gaps.md`, or write a subject task for it first (parts 1 to 9) and come back.
 
-**The pictures task.**
-- *Pictures:* one still for each shot, rendered from the reference scene at the film's own size, in
-  `<task>/inputs/`, named in order. List them under `"inputs"` in `task.json`: the tools hand them to the
-  solver as `reference/<name>`. **Which frame:** for each shot, list the things the checks read in it, render
-  a sheet of its frames (every tenth, say), and take the frame in which the most of those things can be seen
-  at once and at their plainest (the steam at full strength, not as it starts; the flame lit). Not the middle
-  frame by habit. Add a second still of a shot only for a thing the first cannot show (a state before and
-  after: the flame lit and the flame out), and never more than three for one shot: a row of stills is a
-  video. Record the frame chosen and what it shows in `inputs/frames.md`. The blind reader's list is the test
-  that the choice worked.
-- *Words:* a still shows what is true at a moment and nothing that only exists over time. For each shot add
-  one or two lines, in the person's words where they gave them, for what moves, what changes and when, and
-  one line for the order and length of the shots. Nothing a picture already shows is said again.
-- *Checks:* every check whose thing is visible in a still given, and every check on movement or timing whose
-  thing those lines say.
-
-**The words task.**
+**The brief, the stills and the checks.**
 - *The brief:* it is not the script the film started from. That script is the first part; the rest is
   everything the person added while the film was made and while its tasks were written. In order:
   1. the film's script as the person gave it (`Brief.md`);
@@ -1025,8 +1003,17 @@ in `known_gaps.md`, or write a subject task for it first (parts 1 to 9) and come
   a later direction overrode the script, the direction stands and the script's sentence is taken out. Readers
   check it as in B, and the person sees it at the top of the next page they get, as "this is what the other AI
   will be given for the whole film", with no question attached.
-- *Checks:* the same set as the pictures task, less every check whose thing the brief does not say. Readers
-  match the list to the brief (B, step 2) to find them.
+- *The stills:* one still for each shot, rendered from the reference scene at the film's own size, in
+  `<task>/inputs/`, named in order. List them under `"inputs"` in `task.json`: the tools hand them to the
+  solver as `reference/<name>`. **Which frame:** for each shot, list the things the checks read in it, render
+  a sheet of its frames (every tenth, say), and take the frame in which the most of those things can be seen
+  at once and at their plainest (the steam at full strength, not as it starts; the flame lit). Not the middle
+  frame by habit. Add a second still of a shot only for a thing the first cannot show (a state before and
+  after: the flame lit and the flame out), and never more than three for one shot: a row of stills is a
+  video. Record the frame chosen and what it shows in `inputs/frames.md`. The blind reader's list is the test
+  that the choice worked.
+- *Checks:* every check whose thing the brief says or a still shows. Readers match the list to the brief and
+  the stills (B, step 2).
 
 **What changes in the phases.** B is assembly and one look by the person. C is copying and proving; a new
 measure is written only for the structure layer. In D there is nothing for class 1 (every mark came with its
@@ -1036,11 +1023,9 @@ by thing, and a check that says "not met" on a film that plainly has its thing i
 is repaired in its subject task, not here. E and F are unchanged. A whole film takes a solver longer: set
 `"script_seconds"` in `task.json` (the time its script may run) and give `T solve` a longer `--limit`.
 
-**The two tasks are compared at the end.** Both get the same solver runs (E). In each task's hand-over, list
-for every check a run lost whether its thing was in that task's inputs, and where (`runs_compared.md` in the
-words task's folder, one table for the pair). A check lost in the words task and met in the pictures task, by
-the same solver, whose thing the brief does say, is the brief saying it too weakly: fix the brief's sentence
-(B applies) and run again.
+**In the hand-over**, list for every check a solver run lost whether its thing was in the brief, in a still,
+or both (`runs_inputs.md`). A check lost by every run whose thing is only in a still is one to say in the
+brief as well.
 
 **Weights.** Reused checks keep what the person answered for them. The structure checks are +7 until hand-over;
 the person is asked about them on the one page of G, in words ("every shot is there, in order").
