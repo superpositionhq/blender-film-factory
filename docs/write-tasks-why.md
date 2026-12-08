@@ -257,3 +257,12 @@ the person are about what the person wants and what they see, never about how th
     it) and a check whose row the person answered in a subject task (once its mark is shown to sit where they
     put it).
 
+
+43. **A row's steps get smaller toward the reference.** A whole-film page showed thirteen rows of two or three
+    versions and the film. The versions were far from the film (no climb at all, all one colour, half the
+    flames), so on six rows the person picked the film itself, and on five of those the answer said only that
+    the mark lay somewhere in a wide gap. The follow-up page put one step in the middle of each gap and was
+    answered the same way. The rule had said "coarse first" and "never bunch steps", and a session read that
+    as few and far apart. Now the step beside the reference is the smallest viewers can order, viewers test
+    that it is in doubt before the person sees the row, and a row answered with the reference gets three
+    finer steps, not one.

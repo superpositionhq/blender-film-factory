@@ -582,6 +582,13 @@ zero.
      turned down**: at least to the start's level, and past it when the start is not plainly wrong on this
      thing; for too much, well past anything a sensible result would do. A row that stops where everything
      still passes has not found the cut-off, it has only shown the cut-off lies further out.
+   - **Small next to the reference.** The steps get smaller toward the reference: the step beside it is the
+     smallest change the viewers can still put in order, and each step further out about doubles it. A row
+     whose step beside the reference is already plainly wrong can only be answered with the reference, and
+     that answer says no more than "somewhere between those two". Before a row is shown, three viewers say of
+     the step beside the reference whether they would accept it: if all three turn it down at once, the row
+     is too coarse there, so add smaller steps until one is in doubt. This is a test of the row's spacing; it
+     sets no mark. A thing with no amount between (it is built or it is not) has no such step and needs none.
    - **Still or clip, by the thing.** A thing that is true at a moment (how much, how soft an edge, where it
      comes from) is shown as stills at one fixed frame, cropped and enlarged to where viewers said it shows
      (part 3, the focused look). A thing that only exists over time (it varies, it answers a movement, when
@@ -680,7 +687,13 @@ answers its own question. _(note 25)_
    what changes and which end is which, with the film's version marked, asking for the first step where the
    thing is as it should be or the last that still has it (part 2). Every thing's row goes to them, whatever
    the viewers think of where the cut-off is. Where their cut-off falls between two steps that look far
-   apart, show one finer row between those two. **Where they would accept every step of a row ("all of
+   apart, show one finer row between those two: at least three new steps in that gap, each about halving
+   what is left of the change toward the better end, down to the smallest viewers can order. One step in the
+   middle is not a finer row. **Where the first step they accept is the reference itself, that is this
+   case**: the step beside the reference was too far from it, no mark is set from the answer, and the finer
+   row goes between that step and the reference. If a finer row is again answered with the reference, the
+   mark is put between the reference's reading and the smallest step viewers could order, and the row is
+   not shown a third time. **Where they would accept every step of a row ("all of
    them"), the row did not reach far enough: extend it further out and show it again, until a step is turned
    down.** No mark is set from a row on which nothing failed. If they still accept the row's end once it
    has been taken as far as the thing can go (to the start's level and beyond), the thing is not something
@@ -1069,8 +1082,8 @@ make up for the stills between the two sets of runs: that is a different task.
 **Pass marks: the person sets them on rows, as in any task.** A whole film has many things with an amount
 (how shiny the kettle is, how much of the frame the window takes, how dark the room is). Their marks come from
 the person's answers on ladders, made and shown exactly as sections 2 and 4, C step 8 and D class 1 say: for
-each such check, versions of the reference film with only that thing changed in coarse steps, from a plainly
-wrong end to the film; viewers must be able to put neighbouring steps in order before the person sees the
+each such check, versions of the reference film with only that thing changed, from a plainly wrong end to the
+film in steps that get smaller toward the film; viewers must be able to put neighbouring steps in order before the person sees the
 row; one cut-off question per row in plain words; "all of them" extends the row. Nothing about that is
 different here. What is different is how many rows there are, so:
 
