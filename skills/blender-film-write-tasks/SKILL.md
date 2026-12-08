@@ -958,6 +958,25 @@ name> --start <first step> --reference <last step>`). `T leftovers` must say STA
 when its thing can be seen in a picture the solver is given, or is said in the words it is given. Nothing is
 scored that the solver had no way to know.
 
+**What the solver is given, and what it is not.**
+- *Pictures are frames of the reference*, rendered from the released film's scene. Never a picture made for
+  the task: no mood board, sketch, illustration or picture of another film. A picture that is not the film
+  leaves open what is wanted, and then a check either accepts almost anything or marks down a fair answer.
+- *Pictures say how each thing looks and where it is; words say what happens over time*: what moves, what
+  changes, when, in what order. No video is given.
+- *Neither says how to build it.* No object or material names from the film's scene, no node setups, no
+  values, no Blender features to use.
+- *The task is hard because the whole film has to be built and made to work, not because the solver has to
+  guess what is wanted.* Write the words as a full account of what the result must show. Do not leave things
+  out or make the wording vaguer to make the task harder.
+
+**The blind reader's list.** Before C, give a fresh reader only what the solver will be given (the pictures
+and the words for the pictures task; the brief for the words task) and ask it to list everything a result must
+show. Do this three times. Match the lists to the checks (`inputs_check/<task>.md`): a check none of the three
+lists names is one the solver could not have known, so say its thing in the inputs or leave the check out of
+that task. A thing all three lists name that no check reads goes to `known_gaps.md` (or to a subject task
+first, as below).
+
 **The checks are assembled, not invented.** Three layers, listed with where each came from in `reused.md`:
 
 1. *The film's structure*, from the film's own shot list and shot facts (`shotlist.json`, `tools/shots.py`):
@@ -1001,6 +1020,12 @@ ways than one subject can: blind builds by other methods and every solver result
 by thing, and a check that says "not met" on a film that plainly has its thing is too tight for this task and
 is repaired in its subject task, not here. E and F are unchanged. A whole film takes a solver longer: set
 `"script_seconds"` in `task.json` (the time its script may run) and give `T solve` a longer `--limit`.
+
+**The two tasks are compared at the end.** Both get the same solver runs (E). In each task's hand-over, list
+for every check a run lost whether its thing was in that task's inputs, and where (`runs_compared.md` in the
+words task's folder, one table for the pair). A check lost in the words task and met in the pictures task, by
+the same solver, whose thing the brief does say, is the brief saying it too weakly: fix the brief's sentence
+(B applies) and run again.
 
 **Weights.** Reused checks keep what the person answered for them. The structure checks are +7 until hand-over;
 the person is asked about them on the one page of G, in words ("every shot is there, in order").

@@ -221,4 +221,12 @@ the person are about what the person wants and what they see, never about how th
     and 0.72 on it. So the absent start is now the standard,
     the grey blockout is kept only where the scene cannot do without the subject, and a start with a working
     version to correct is not accepted.
+38. **A whole-film task gives frames of the film and a full account in words, and its checks are tested against
+    a blind reader's list.** The owner asked how much to show the solver of a whole film, and whether pictures
+    that only set a mood would do. A picture that is not the film leaves the target open, so its checks must
+    either accept nearly anything or mark down fair answers; frames of the reference fix what words say badly
+    (layout, proportion, colour, framing) and give away nothing about motion. A subject task that spelled out
+    everything it wanted was still failed outright by one of three runs of the buyer's model, so a full account
+    does not make a task easy when the build is large. The blind reader's list is the test that the first rule
+    of this part (shown it or told it) was kept, done by someone who has seen only the inputs.
 
