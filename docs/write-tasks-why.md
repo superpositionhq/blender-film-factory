@@ -238,4 +238,15 @@ the person are about what the person wants and what they see, never about how th
     have changed the brief and the checks as well as the pictures. Each check records whether its thing is in
     the brief, a still or both, so a check lost only because its picture was withheld is told apart from one
     lost to the work.
+41. **A whole-film task has its own verifier; existing checks are a starting point and are reworked.** Part 10
+    first said the checks were "assembled, not invented": copied unchanged from the subject tasks, with
+    anything they did not cover left unscored. Its first run on a real film stopped in C. Every reused measure
+    found its subject through its own task's start scene (whatever was not in the start; the film's own object
+    names; stored pictures of one scene), so on a film built from an empty scene it read the whole room as
+    steam or found nothing, and the released film scored 0.47 on its own checks. What was left was three
+    checks an empty room with five cameras would pass, and the kettle, hob, window, props and framing had no
+    check because no subject task had been about them. The owner's ruling: the subject tasks never covered
+    the whole film and were never meant to; the list of checks comes from the brief and the stills, existing
+    checks are read first and used as a starting point, and they may need rework. The names list is what lets
+    a check find a thing in a scene someone else built.
 

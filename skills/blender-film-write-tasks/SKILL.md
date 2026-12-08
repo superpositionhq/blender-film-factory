@@ -936,8 +936,8 @@ changed.
 
 ## 10. Whole-film tasks: the entire film from an empty scene, written last
 
-**Not before the film's subject tasks are finished.** A whole-film task is built out of them: it reuses their
-measures and the pass marks the person's rows set. Do not start one, draft its wording, or pick its pictures
+**Not before the film's subject tasks are finished.** A whole-film task starts from what they settled: their
+wording, their checks and the person's answers. Do not start one, draft its wording, or pick its pictures
 while any subject task of the film is still being written: every subject task folder beside it must have its
 bundle (`T validate` refuses a whole-film task otherwise). If the person asks for one earlier, say in one line
 which tasks have to be finished first. When the subject tasks are done, write **one** whole-film task, in
@@ -958,7 +958,8 @@ scored that the solver had no way to know.
   leaves open what is wanted, and then a check either accepts almost anything or marks down a fair answer.
 - *The brief says everything that is wanted; the stills show how it looks and where it is.* What happens
   over time (what moves, what changes, when, in what order) can only be in the brief. No video is given.
-- *Neither says how to build it.* No object or material names from the film's scene, no node setups, no
+- *Neither says how to build it.* No object or material names from the film's scene (the short list of
+  names below is the one exception), no node setups, no
   values, no Blender features to use.
 - *The task is hard because the whole film has to be built and made to work, not because the solver has to
   guess what is wanted.* Write the words as a full account of what the result must show. Do not leave things
@@ -968,25 +969,55 @@ scored that the solver had no way to know.
 stills) and ask it to list everything a result must
 show. Do this three times. Match the lists to the checks (`inputs_check/<task>.md`): a check none of the three
 lists names is one the solver could not have known, so say its thing in the brief, show it in a still, or
-leave the check out. A thing all three lists name that no check reads goes to `known_gaps.md` (or to a subject task
-first, as below).
+leave the check out. A thing all three lists name that no check reads needs a check (below).
 
-**The checks are assembled, not invented.** Three layers, listed with where each came from in `reused.md`:
+**The whole-film task has its own verifier, made for the whole film.** The subject tasks do not cover the
+film: each took one subject, and most of what the brief asks for (the room, the props, the light, the framing
+of each shot) was never a task. So the list of checks is not what the subject tasks happen to have. It is
+written from the inputs:
 
-1. *The film's structure*, from the film's own shot list and shot facts (`shotlist.json`, `tools/shots.py`):
-   how many shots, their order and length, what is in frame in each, where a named thing happens in time.
-   These are facts of the film, so they need no judging by the person. Check what the brief or the pictures
-   establish (the kettle is in frame in shot 3), never a particular the film happened to choose (the camera
-   stands 1.4 m from it).
-2. *How each subject looks and moves*, taken whole from the film's subject tasks: the check's sentence, its
-   measure, and the pass mark the person's row set. Copy them unchanged. Prove each on the two scenes: the
-   empty start must not meet it and the reference must.
-3. *The closing line*: no placeholder left visible; the file opens and renders. There are no "must stay"
-   errors, because the start has nothing to keep.
+1. **List every thing a result must show**, from the brief sentence by sentence and from each still, joined
+   with the blind readers' lists (`checks_wanted.md`). One line per thing, with where it is said or shown.
+   Rule 3 applies as in any task: one thing, one check, and the grouping is worked out from evidence.
+2. **For each thing, look for an existing check first.** Read `task.json`, `checks.md`, the measures and the
+   person's answers (`ask/`, `selftest/ladders/`) in every task folder of this film that exists. Where one
+   reads this thing, it is the starting point: take its sentence, its measure and what the person answered.
+   Record the source in `reused.md`. There may be none; then write the check as in C.
+3. **Expect to rework what you take.** A subject task's measure was written for a result that began as that
+   task's start scene, and will usually lean on it. Before using one, read its code for each of these and
+   repair it:
+   - it finds its subject as "whatever is not in the start", or by comparing with stored pictures or readings
+     of one scene: make it find the subject in the result itself, and make any comparison picture from the
+     result (the same scene with the subject hidden);
+   - it picks objects by the film's own names: use only the names the brief gives (below), or find the thing
+     from the render;
+   - its paths or helper files assume its own task's folder: copy each task's measures into
+     `measures/<source task>/` and fix the paths;
+   - its pass mark was set on an earlier state of the film (other lighting, colour or sampling): read the
+     reworked measure on the subject task's reference and on this task's reference. If they differ, the mark
+     has to be placed again from what the person answered, not carried over as a number.
+   A reworked check is a new check that began from an old one: prove it here on both scenes, and test it as
+   in D. Do not edit the subject task it came from.
+4. **The structure of the film** (how many shots, their order and length, the camera's move in each) is read
+   from the result's own cameras and markers, checked against the film's shot list. Check what the brief or
+   the stills establish (the kettle is in frame in shot 3), never a particular the film happened to choose
+   (the camera stands 1.4 m from it).
+5. **The closing line**: nothing left in the scene that is not part of the film; the file opens and renders.
+   "Added since the start" means nothing here, since everything is added: write this check for the whole-film
+   case. There are no "must stay" errors, because the start has nothing to keep.
 
-**If something the film plainly shows has no check** because no subject task covered it and the shot list does
-not record it, do not write a check for it here with a mark of your own. Either leave it unscored and say so
-in `known_gaps.md`, or write a subject task for it first (parts 1 to 9) and come back.
+**So that a check can find its thing, the brief gives a short list of names.** A film built by someone else
+has its own object names, and a check cannot tell which object is the kettle. The brief ends with a list of
+what to call the things the checks must find (the kettle, its lid, the burner, the flame, each steam, the
+camera of each shot): plain names chosen for the task, one line, no more than the checks need. This is the
+one exception to "no names": it says what to call a thing, never how to make it. A check may pick an object
+by name only when the name is on that list, and a result that does not use the names fails those checks,
+which the brief says.
+
+**A thing with no check is not left out quietly.** Every line of `checks_wanted.md` ends as one of: a check;
+part of another check (say which); or unscored, with the reason, in `known_gaps.md`. "No subject task covered
+it" is not a reason. Unscored is for a thing no measure can read fairly yet, and the hand-over says how much
+of the brief that is.
 
 **The brief, the stills and the checks.**
 - *The brief:* it is not the script the film started from. That script is the first part; the rest is
@@ -1015,12 +1046,12 @@ in `known_gaps.md`, or write a subject task for it first (parts 1 to 9) and come
 - *Checks:* every check whose thing the brief says or a still shows. Readers match the list to the brief and
   the stills (B, step 2).
 
-**What changes in the phases.** B is assembly and one look by the person. C is copying and proving; a new
-measure is written only for the structure layer. In D there is nothing for class 1 (every mark came with its
-check) and nothing for class 2; **class 4 is where the work is**, since a whole film can be right in far more
-ways than one subject can: blind builds by other methods and every solver result get the viewers' sweep, thing
-by thing, and a check that says "not met" on a film that plainly has its thing is too tight for this task and
-is repaired in its subject task, not here. E and F are unchanged. A whole film takes a solver longer: set
+**What changes in the phases.** B is the brief, the stills and the blind readers. C is the largest part: the
+list, the search of the existing tasks, the rework, the new checks, proving each on the empty start and the
+reference. In D there is nothing for class 2. **Class 4 is where most of the testing is**, since a whole film
+can be right in far more ways than one subject can: blind builds by other methods and every solver result get
+the viewers' sweep, thing by thing, and a check that says "not met" on a film that plainly has its thing is
+too tight and is repaired here. E and F are unchanged. A whole film takes a solver longer: set
 `"script_seconds"` in `task.json` (the time its script may run) and give `T solve` a longer `--limit`.
 
 **With the pictures first, then without.** The task is written, proved and handed over with its stills. When
@@ -1035,5 +1066,8 @@ checks, and its score on the checks whose thing the brief says. A run without pi
 whose thing was in a still alone lost them to the missing pictures, not to the work. Do not edit the brief to
 make up for the stills between the two sets of runs: that is a different task.
 
-**Weights.** Reused checks keep what the person answered for them. The structure checks are +7 until hand-over;
+**Pass marks and weights.** A check that began from a subject task starts from what the person answered there
+(their cut-off on its row, their weight). How the marks of checks that are new in a whole-film task are
+settled is not decided yet: give each a working mark as in section 4, and list it in `STATE.md` as not
+settled. The structure checks are +7 until hand-over;
 the person is asked about them on the one page of G, in words ("every shot is there, in order").
