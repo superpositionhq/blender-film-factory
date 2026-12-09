@@ -380,6 +380,13 @@ _(note 9)_
 - Each mark sits on the outermost reading the person said has the thing, so a new result with the thing a
   little further out misses that check. When they say it has the thing, the mark moves.
 
+- **A grade that could not finish is not a score.** When the grader stops (it cannot render on this machine,
+  a measure raises, the time runs out, the machine is lost), the result has no score: find why, repair or run
+  again, and never record it as 0. The same when two grades of one result differ (render noise moving a
+  reading across its mark): that is the measure's fault, to be repaired by a steadier reading, and the result
+  is not marked down for it. A result is scored 0 only by a grade that finished and found nothing met.
+  _(note 53)_
+
 The checker does the sums. The person is never shown any of this.
 
 ## 5. The table every result is sorted by
@@ -788,6 +795,15 @@ movement, speed, how varied, whether it reads as one piece, how it meets what it
 and the builder is told to do the unusual thing on two or three of the unsaid ones. Record them in
 `builds/nudges.md`. A build is never a solver run and says nothing about whether the task is fair. _(note 17)_
 
+**One build with the least work, always.** Before the solver run, the session makes one result itself that
+does the least a lazy solver would: every object the instruction names as a plain shape of about the right
+size, place and colour; every event at its time; and each of the cheapest fakes the reader of rule 4 named.
+Nothing in it is made well. Grade it. It should score **under 0.6**. When it scores more, list the checks it
+met: each is paying for a thing being there and not for the thing the person asked for. Repair the measure so
+that it reads the thing (its shape, its surface, how it moves), or say in `known_gaps.md` why it cannot. Never
+change a weight for this: weights are the person's (G). Record it in `builds/least_work.md` with its score and
+the checks it met. _(note 51)_
+
 **Which model builds.** `unsaid` and `reading` builds are there to bring faults, so run them on a smaller, faster
 model of the same family (`--model`; in Claude Code `--model sonnet`): several fit in the time of one, and a
 model unlike the session fails in other ways. `method` builds, and anything meant to come out with the things done, run
@@ -1153,14 +1169,27 @@ too tight and is repaired here. E and F are unchanged. A whole film takes a solv
 **With the pictures first, then without.** The task is written, proved and handed over with its stills. When
 its solver runs (E) show it is hard with them, the same task is run again with the stills taken away, to see
 whether it is then still hard or cannot be done: `T solve <task> --without-pictures`, and for container runs a
-second export, `T harbor <task> --out <other dir> --without-pictures`. Nothing in the task changes; the solver
-gets the brief alone and is not told pictures exist.
+second export, `T harbor <task> --out <other dir> --without-pictures`. The brief and the start do not change;
+the solver gets the brief alone and is not told pictures exist.
 
-So that the second set of runs can be read, `inputs_check/<task>.md` says for every check where its thing is:
-in the brief, in a still, or in both. In `runs_inputs.md` give each run two figures: its score on all the
-checks, and its score on the checks whose thing the brief says. A run without pictures that loses only checks
-whose thing was in a still alone lost them to the missing pictures, not to the work. Do not edit the brief to
-make up for the stills between the two sets of runs: that is a different task.
+**The checks are not the same set without the pictures.** With only the words, many more films are right
+answers, and a mark the person placed against the film's pictures would fail them. So `inputs_check/<task>.md`
+says two things for every check: where its **thing** is (in the brief, in a still, or in both), and where its
+**amount** is. An amount is in the brief only when the words give it: a fact, a count, a time, an order, a
+place, or a size or colour the brief states in so many words. A mark the person set on a row of pictures (how
+pale, how dark, how much of the flame is reddish, how hard an edge) is in the stills alone, even when the
+brief names the thing. Then, for the run without pictures:
+
+- a check whose thing and amount are both in the brief counts as it is;
+- a check whose thing is in the brief and whose amount is in the stills alone counts with its **working mark**
+  (section 4), not the person's: anything on the right side of midway between the start and the film fits the
+  words;
+- a check whose thing is in a still alone does not count.
+
+In `runs_inputs.md` give each run its score on all the checks and its score on this set. For a run without
+pictures only the second is a score; the first shows what the missing pictures cost. The tool does not make
+this set yet: work the second figure out from the run's readings and say so. Do not edit the brief to make up
+for the stills between the two sets of runs: that is a different task. _(note 50)_
 
 **Pass marks: the person sets them on rows, as in any task.** A whole film has many things with an amount
 (how shiny the kettle is, how much of the frame the window takes, how dark the room is). Their marks come from
@@ -1175,6 +1204,13 @@ different here. What is different is how many rows there are, so:
 - *One page for the whole film, in sections by part* (the room and its light; the kettle and hob; the props;
   each shot's framing), rows in the order the film shows them, so the person answers everything in one sitting.
   The page waits until every part's rows are ready (part 2, "As few pages as there can be").
+- *One row for a kind, where the things are judged the same way.* Several checks often ask one question of
+  different things: is this surface the colour the brief names (the tiles, the counter, the cupboards, the
+  mug). Make one row from the one or two of them most seen in the film, in a reading all of them share (how
+  far the colour is from the film's, how much lighter or darker), and use the person's answer for each check
+  of the kind, saying in `selftest/ladders/<check>/carried.json` which row it came from. A thing of the kind gets its own row only
+  when viewers looking at its steps cannot order them with the shared reading, or the person says at the row
+  that one of the things matters differently. _(note 52)_
 - *Three kinds of check need no row of their own.* Say which in `task.json`, per check:
   - `"mark": "fact"`: a fact of the film with no amount (five shots, in this order; the camera does not move
     in shot 3). It is tested like an error instead: a copy of the reference with that one fact broken must

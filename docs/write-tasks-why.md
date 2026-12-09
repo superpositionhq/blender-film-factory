@@ -307,3 +307,19 @@ the person are about what the person wants and what they see, never about how th
    only ways offered were to merge the checks or rebuild the steps, hours of work that would have replaced the
    pictures the person judged. A step that is turned down loses nothing by being turned down twice. The fault
    worth stopping for is the other one: a step the person accepted that another check does not.
+50. **Without the pictures, the checks are a smaller set with wider marks.** A whole-film task was proved with
+   its stills and then run without them on the same checks. A counter had to read at least 0.86 light, a line
+   set from the person's answer on pictures of the film; the brief says "pale wood", and a film at 0.75 fits
+   those words. The run's score mixed real misses with marks no words-only solver could know. The run without
+   pictures now counts only the checks whose thing the brief says, and where the amount came from a row of
+   pictures it uses the working mark.
+51. **A build with the least work must score low.** A blind build made in 14 minutes scored 0.82 on a
+   whole-film task, and the real solver 0.83 in 26: most of the points were for things being present at the
+   right place and time. Nobody had asked what the laziest result would earn, so the checks that paid for
+   presence were found only on the hand-over page.
+52. **One row for a kind.** The person was asked on separate rows whether the tiles, the counter, the cupboards
+   and the mug were the colour the brief names. It is one judgment, how far a colour may be from the film's,
+   asked four times, and the four lines came out at different distances for no reason the person gave.
+53. **A grade that stops is not a 0.** A solver's film got no reward because the grader could not render on the
+   machine it ran on, and on another task a model's result was zeroed when two grades of it differed by render
+   noise. Neither says anything about the film that was handed in.
