@@ -92,7 +92,7 @@ extended); viewers could put its steps in order
 listed in `selftest/ladders/<check>/steps.json` (example names in order, three or more, each graded under
 `examples/_grade/`, with `--only <check>` at least), every part of the check reads differently somewhere along
 it, the check's answer changes along it, the two steps either side of that change are graded in full, and no
-other check's answer changes between them; every error
+other check is lost on the one the check accepts (the one it turns down may be turned down by others too); every error
 check has fired on something made to trip it (`selftest/keep/<check>/grade/grade.json`, where the error fires and
 every positive check is still met, or any judged clip in `examples/_grade/`); and `examples/regrade.json` was made
 on the task as it stands (it stores the proof's stamp) with no check disagreeing with the person on its thing. So

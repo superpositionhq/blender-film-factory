@@ -60,7 +60,7 @@ def ladder_steps(d, check_id):
 
 def ladder_faults(task, check_id, steps):
     """A part of the check that reads the same on every step is not reading the thing the ladder changes. Another
-    check that changes its answer along the ladder reads this thing too, or a step changed more than one thing."""
+    check that is lost on a step this check accepts reads this thing too, or a step changed more than one thing."""
     out = []
     own = [s['own'] for s in steps]
     # Every step is read on its own check. Only the steps either side of the mark are graded in full: that is
@@ -71,7 +71,12 @@ def ladder_faults(task, check_id, steps):
             if s['full'] is None:
                 out.append(f"{check_id}: the step {s['name']} sits beside its pass mark and has no full grade: grade "
                            f"it without --only into examples/_grade/{s['name']}, so the other checks are read on it")
-    rows = [{i['id']: i for i in s['full'].get('items') or []} for s in steps if s['full'] is not None]
+    # Other checks are looked at only on the steps this check accepts. A step it turns down is turned down
+    # already: that a second check also leaves it (one honest change often has two visible effects, and a mark
+    # set with no margin is easily crossed) costs a result nothing it had. A step this check accepts and another
+    # check does not is the fault: a result that is right about this thing loses points for it elsewhere.
+    kept = [(s['name'], {i['id']: i for i in s['full'].get('items') or []}) for s, o in zip(steps, own)
+            if s['full'] is not None and o.get('passed')]
     parts = [o.get('parts') or [dict(id=check_id, value=o.get('value'))] for o in own]
     for k in range(min(len(p) for p in parts)):
         values = [json.dumps(p[k].get('value'), sort_keys=True) for p in parts]
@@ -83,11 +88,12 @@ def ladder_faults(task, check_id, steps):
     for i in task['items']:
         if i['id'] == check_id:
             continue
-        answers = {(r.get(i['id']) or {}).get('passed') if i['weight'] > 0 else ((r.get(i['id']) or {}).get('hit') or 0) > 0
-                   for r in rows}
-        if len(answers) > 1:
-            out.append(f"{i['id']}: changes its answer along the ladder of {check_id}: the two read one thing between "
-                       'them, or a step changed more than one thing')
+        lost = [name for name, r in kept if i['id'] in r and
+                (not r[i['id']].get('passed') if i['weight'] > 0 else (r[i['id']].get('hit') or 0) > 0)]
+        if lost:
+            out.append(f"{i['id']}: {'not met' if i['weight'] > 0 else 'fires'} on {', '.join(lost)}, which {check_id} accepts: "
+                       'the two read one thing between them, the step changed more than one thing, or the mark of '
+                       f"{i['id']} sits too close to what that step shows")
     return out
 
 

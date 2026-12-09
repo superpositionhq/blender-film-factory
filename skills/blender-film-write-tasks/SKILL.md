@@ -664,8 +664,12 @@ zero.
      move; a part that stays put comes out of the check.
    - **Grade in full only the steps beside the mark.** Once the person has answered the row, grade the two
      steps either side of their cut-off without `--only`, into the same folders (what was read already is not
-     read again). On those two no other check may change its answer: if one does, the two read one thing
-     between them (merge them, rule 3), or the step changed more than one thing: repair that before going on.
+     read again). **On the step they accepted, every other check must still answer as it does on the
+     reference.** If one does not, a result that is right about this thing would lose points for it elsewhere:
+     the two read one thing between them (merge them, rule 3), the step changed more than one thing, or that
+     other check's mark sits too close to what the step shows; repair that before going on. The step they
+     turned down may be turned down by other checks too: one honest change often has two visible effects, and
+     nothing is repaired for it. _(note 49)_
      A step that is rebuilt, dropped or far from the mark is never graded in full. Full grades run in the
      background and never delay a page. `T ready` tests all of it.
 
@@ -827,8 +831,8 @@ built differently has, by their answers, a thing every check reads, set one asid
   cut-off: the page's `answers.json` is saved in `selftest/ladders/<check>/` beside `steps.json`, and each step they answered is a line of
   `examples/examples.jsonl` with their answer on that thing;
 - along each ladder every part of its check moves and the check's answer changes somewhere (each step read
-  with `--only` at least); the steps either side of the mark are graded in full, and no other check changes
-  its answer between them;
+  with `--only` at least); the steps either side of the mark are graded in full, and on the accepted one no
+  other check is lost;
 - every error check has been seen to fire: the broken copy of C, step 7 is graded with
   `T grade <task> <copy> --out selftest/keep/<check>/grade`, where the error fires and every positive check is
   still met;

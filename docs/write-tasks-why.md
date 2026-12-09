@@ -299,3 +299,11 @@ the person are about what the person wants and what they see, never about how th
    finished, and the solver run sat behind them, though nothing in those grades could change what it would be
    handed or what it would make. The run now starts early and is graded once the task is ready; the tool keeps a
    hash of what was handed over and refuses to grade the run if any of it has changed.
+49. **Another check matters only on the step a row's own check accepts.** A whole-film task had every grade
+   current and no disagreement with the person, and could not be made ready: nine times, the step the person
+   had turned down for one thing also fell just outside their mark for another (flames leaving the burner too
+   upright were also a little too red). Each step had changed one control, and the two things were judged
+   apart. The rule asked that no other check change its answer between the two steps beside a mark, and the
+   only ways offered were to merge the checks or rebuild the steps, hours of work that would have replaced the
+   pictures the person judged. A step that is turned down loses nothing by being turned down twice. The fault
+   worth stopping for is the other one: a step the person accepted that another check does not.
