@@ -294,3 +294,8 @@ the person are about what the person wants and what they see, never about how th
    by the admin session. It cost ten minutes and no Blender and found more than the task's own readers had,
    because it had seen none of the work and read the brief and pictures before the checks. The tool now sets it
    up the same way every time, and it is run when the measures are written, not after the person has answered.
+48. **The solver run starts when what the solver is handed is settled, not when the checks are.** On a
+   whole-film task the brief, the stills and the start were final hours before the last grades of the self-test
+   finished, and the solver run sat behind them, though nothing in those grades could change what it would be
+   handed or what it would make. The run now starts early and is graded once the task is ready; the tool keeps a
+   hash of what was handed over and refuses to grade the run if any of it has changed.

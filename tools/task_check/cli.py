@@ -27,6 +27,14 @@
                                                              one isolated attempt by a fresh headless agent in an empty
                                                              folder, given the instruction word for word: its record,
                                                              what it reached outside its folder, and its score
+  python tools/task-check.py solve <task> --early [same options]
+                                                             the same attempt, started before the task is ready: it is
+                                                             kept and not graded. Only what the solver is handed has to
+                                                             be settled (the instruction, the start, the pictures)
+  python tools/task-check.py solve <task> --grade <solver_runs/run>
+                                                             grade an early run once ready says READY; refused if what
+                                                             the solver was handed has changed since (that run does not
+                                                             count)
   python tools/task-check.py solve <task> --nudge "<one line>" [--kind method|reading|unsaid] [--limit 900]
                                                              a blind build: the same fresh agent with one line added,
                                                              one pass, not graded, kept in <task>/builds/. Needs no
@@ -236,11 +244,13 @@ def main(argv=None):
     if cmd == 'moved':
         return moved.run(args[1], out=opt(args, '--out'), thread=opt(args, '--thread'), before=opt(args, '--before'),
                          after=opt(args, '--after'), width=int(opt(args, '--width') or 320), fresh='--fresh' in args)
+    if cmd == 'solve' and opt(args, '--grade'):
+        return solve.grade_early(args[1], opt(args, '--grade'), grader_graphics='--grader-graphics' in args)
     if cmd == 'solve':
         return solve.run(args[1], agent=opt(args, '--agent'), answer=opt(args, '--answer') or 'script',
                          limit=opt(args, '--limit'), model=opt(args, '--model'), nudge=opt(args, '--nudge'),
                          kind=opt(args, '--kind'), grader_graphics='--grader-graphics' in args,
-                         without_pictures='--without-pictures' in args)
+                         without_pictures='--without-pictures' in args, early='--early' in args)
     if cmd == 'harbor':
         return harbor.run(args[1], opt(args, '--out'), answer=opt(args, '--answer') or 'both', solution=opt(args, '--solution'),
                           verify='--no-verify' not in args, without_pictures='--without-pictures' in args)

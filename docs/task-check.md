@@ -78,6 +78,11 @@ and measure code into `audit/2_grader/`, and starts one fresh agent there that m
 Claude from Codex, or `--agent`). It reads the first folder blind, then the second, and writes `audit/REPORT.md`.
 `--prepare` makes the folders and `PROMPT.md` only. Nothing is run, so every line of the report is a claim to test.
 
+**An early solver run.** `solve <task> --early` makes the attempt before the task is ready and does not grade it:
+`run.json` gets `"early": true` and `"given"`, a hash of the instruction, the start scene, the pictures handed over,
+the form of the answer and the script's time limit. `solve <task> --grade <run folder>` grades it once `ready` says
+READY, and refuses (the run does not count) if that hash no longer matches.
+
 **Ready.** `ready <task>` lists what a real solver run and an export still wait for, and `solve` (without `--nudge`)
 and `harbor` stop with that list. A task is ready when: every positive check has a ladder the person answered
 (`selftest/ladders/<check>/answers.json`, as `tools/ask-page.py` saves it: a cut-off, or an older row with every

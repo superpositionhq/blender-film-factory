@@ -133,7 +133,59 @@ def blender_tool_unavailable(record):
     return bool(responses) and all(row.get('error') and row.get('result') is None for row in responses)
 
 
-def run(task_dir, agent=None, answer='script', limit=None, model=None, nudge=None, kind=None, grader_graphics=False, without_pictures=False):
+def given_stamp(task, answer):
+    """A hash of everything the solver is handed: the instruction, the start scene, the pictures, the form of the
+    answer and the script's time limit. A run made early is graded later only if this is unchanged."""
+    import hashlib
+    h = hashlib.sha256()
+    h.update((task.get('instruction') or '').strip().encode('utf-8'))
+    h.update(f'|{answer}|{tasks.script_seconds(task)}|'.encode('utf-8'))
+    for f in [task['_dir'] / 'start.blend', *tasks.given(task)]:
+        h.update(f.name.encode('utf-8'))
+        h.update(hashlib.sha256(f.read_bytes()).digest())
+    return h.hexdigest()[:16]
+
+
+def grade_early(task_dir, run_dir, grader_graphics=False):
+    """Grade a run that was made before the task was ready (--early), now that it is. Refused while the task is
+    not ready, and when anything the solver was handed has changed since: that run was of another task."""
+    task = tasks.load(task_dir)
+    out = Path(run_dir).resolve()
+    info = json.loads((out / 'run.json').read_text(encoding='utf-8'))
+    if not info.get('early'):
+        raise SystemExit('this run was not made with --early: it was graded when it was made')
+    task['_without_pictures'] = bool(info.get('without_pictures'))
+    now = given_stamp(task, info['answer'])
+    if now != info.get('given'):
+        info.update(counts=False, note='what the solver was handed (instruction, start, pictures, answer form or limit) '
+                                       'has changed since this run: it was a run of another task and does not count')
+        (out / 'run.json').write_text(json.dumps(info, indent=1), encoding='utf-8')
+        raise SystemExit('THIS RUN DOES NOT COUNT: what the solver was handed has changed since it ran. Make the run again.')
+    base = check.prove(task)
+    if base.get('verdict') != 'VALID':
+        raise SystemExit('prove the task first: task-check.py check must say VALID')
+    waits = ready.not_ready(task, base)
+    if waits:
+        raise SystemExit('not ready to grade a solver run (task-check.py ready):\n  ' + '\n  '.join(waits))
+    thing = out / ('scene.blend' if info['answer'] == 'scene' else 'solution.py')
+    if not info.get('handed_in') or not thing.is_file():
+        raise SystemExit('nothing was handed in: there is nothing to grade')
+    if info.get('outside'):
+        raise SystemExit('this run does not count (outside.json): it is not graded')
+    if info['answer'] == 'scene':
+        g = check.grade(task, thing, out / 'grade', isolated=True, grader_graphics=grader_graphics)
+    else:
+        g = check.grade_script(task, thing, out / 'grade', isolated=True, grader_graphics=grader_graphics)
+        info['gates_passed'] = g.get('gates_passed')
+    info.update(reward=g['reward'], solved=g['solved'], graded=True, counts=True, proved=base.get('proved'))
+    (out / 'run.json').write_text(json.dumps(info, indent=1), encoding='utf-8')
+    print(f"reward {g['reward']}{' SOLVED' if g['solved'] else ''} (a run made early, graded now that the task is ready)")
+    print(out)
+    return 0
+
+
+def run(task_dir, agent=None, answer='script', limit=None, model=None, nudge=None, kind=None, grader_graphics=False, without_pictures=False,
+        early=False):
     task = tasks.load(task_dir)
     build = bool(nudge and nudge.strip())
     limit = int(limit or (900 if build else 7200))
@@ -143,7 +195,10 @@ def run(task_dir, agent=None, answer='script', limit=None, model=None, nudge=Non
             raise SystemExit('a build needs the instruction in task.json')
         if not (task['_dir'] / 'start.blend').is_file():
             raise SystemExit('a build needs start.blend')
-    if not build:
+    if early and not build:
+        if not (task.get('instruction') or '').strip() or not (task['_dir'] / 'start.blend').is_file():
+            raise SystemExit('an early run needs the instruction in task.json and start.blend')
+    if not build and not early:
         base = check.prove(task)                                   # made again when anything changed since
         if base.get('verdict') != 'VALID':
             raise SystemExit('prove the task first: task-check.py check must say VALID')
@@ -198,7 +253,7 @@ def run(task_dir, agent=None, answer='script', limit=None, model=None, nudge=Non
         if thing.is_file() and code == 0 and not timed_out:
             isolation.copy_regular(thing, out / thing.name)
             handed_in = True
-        if handed_in and not build and not found and not grade_error:
+        if handed_in and not build and not early and not found and not grade_error:
             if answer == 'scene':
                 g = check.grade(task, out / thing.name, out / 'grade', isolated=True, grader_graphics=grader_graphics)
             else:
@@ -211,12 +266,17 @@ def run(task_dir, agent=None, answer='script', limit=None, model=None, nudge=Non
                 handed_in=handed_in, counts=handed_in and not found and grade_error is None,
                 outside=len(found), reward=reward, solved=solved, grading_error=grade_error,
                 gates_passed=gates, work_folder=str(work), isolated=True)
+    if early and not build:
+        info.update(early=True, graded=False, counts=False, without_pictures=bool(without_pictures), given=given_stamp(task, answer),
+                    note='made before the task was ready: not graded yet. Grade it with solve --grade <this folder> '
+                         'once ready says READY; it counts only if what the solver was handed is unchanged')
     if build:
         info.update(build=True, nudge=nudge.strip(), kind=kind, counts=False,
                     note='a blind build with a nudge: not a solver run, not graded, no evidence of fairness')
     (out / 'run.json').write_text(json.dumps(info, indent=1), encoding='utf-8')
     print(f"finished in {seconds} s (exit {code}{', timed out' if timed_out else ''}); "
           + ('a build, not graded' if build and handed_in else
+             'an early run, not graded yet (solve --grade)' if early and handed_in else
              f"reward {reward}{' SOLVED' if solved else ''}" if handed_in else 'nothing handed in'))
     if found:
         print(f'THIS RUN DOES NOT COUNT: the record names {len(found)} place(s) outside the solver\'s folder (outside.json)')

@@ -854,6 +854,23 @@ broken, not the solver.
 T solve <task>          # one bpy script is the answer (the default); --answer scene only when asked for
 ```
 
+**Start it early.** The solver is handed the instruction, the start scene and the pictures, and nothing else. Its
+result does not depend on the checks, the measures or the pass marks, so the run does not wait for them: start it
+with `T solve <task> --early` as soon as those three things are settled, while C and D go on, and grade it with
+`T solve <task> --grade <solver_runs/run>` when `T ready` says READY. A long run and a long grading queue then
+take the time of the longer one, not the sum. _(note 48)_
+
+- *Settled* means: the instruction is through B and has been read for sentences that give too much away (each
+  sentence traced to the script, the shot list or a direction of the person's; one the session added with no
+  source comes out); the audit of part 1, rule 4 has been run and nothing it found still changes the wording; the
+  stills are chosen; the start is built. It does not wait for rows the person has yet to answer: their answers
+  move marks, not words.
+- *If the instruction, the start or a picture changes afterwards, that run was of another task.* The tool
+  refuses to grade it and says so; make the run again. Do not keep its score, and do not edit what the solver
+  was handed back to what it was in order to keep the run.
+- The run is still not read, watched or steered while it works (part 1, rule 7), and nothing about it is used
+  to change a check before it is graded: the checks' answer is written first, as F says.
+
 It starts the agent's own command line, headless, in a new empty folder with only the start scene, and gives it
 the instruction word for word. **The solver is the session's own model at its own effort, never a smaller one**:
 this run tests the description and the checks on a serious attempt by someone who has only the description,
@@ -955,7 +972,7 @@ Start a slow step as soon as everything it reads is settled.
 | the viewers of one clip | the sheet | together |
 | blind builds and the builders of a spread, several at once on the smaller model | the instruction, the start, a result that has the thing | when the wording is through B, alongside C |
 | the test clips of a measure | the results that have the thing | while other measures are written |
-| the solver run | the instruction, the start | when the four lines of `STATE.md` say yes, alongside more of D |
+| the solver run, started early (`T solve <task> --early`) | the instruction, the start, the pictures | as soon as those three are settled, alongside C and D; graded with `T solve <task> --grade <run>` when `T ready` says READY |
 | regrading after a check changes | the checks, the clips | while the next result is made |
 
 Never together: two pages of questions. If something a running step read changes after all, that run does not
