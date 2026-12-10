@@ -896,7 +896,7 @@ the instruction word for word. **The solver is the session's own model at its ow
 this run tests the description and the checks on a serious attempt by someone who has only the description,
 and a weak solver fails for reasons that say nothing about either. It is not there to show the task can be done:
 the reference shows that. The script it hands in is run twice on fresh copies of the start. A script that
-errors, or leaves a different scene the second time, scores 0: that is the solver's result, unless the error is
+errors, or whose second run answers a check differently, scores 0: that is the solver's result, unless the error is
 in the environment. Let it run in the background. Never start a solver another way, and never write its prompt.
 
 ### F. Analysis of the solver run

@@ -346,8 +346,10 @@ def same_reading(a, b):
 
 def grade_script(task, script, out_dir, answers=None, limit=600, isolated=False, grader_graphics=False):
     """Score a solver's script: run it twice on fresh copies of the start scene, grade the first result, and
-    require the second to read the same on every measured item. A script that does not run, or that gives two
-    different results, earns 0 (the gates). Writes grade.json and reward.json like grade()."""
+    require every measured check to give the same answer on the second. A script that does not run, or whose two
+    results answer a check differently, earns 0 (the gates). Readings that move between the two runs while every
+    check answers the same (render noise, a random number with no seed) are listed and cost nothing.
+    Writes grade.json and reward.json like grade()."""
     out_dir = Path(out_dir).resolve()
     script = Path(script).resolve()                     # Blender is started elsewhere: both paths must be absolute
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -359,16 +361,20 @@ def grade_script(task, script, out_dir, answers=None, limit=600, isolated=False,
         detail = grade(task, a, out_dir, answers, isolated=isolated, grader_graphics=grader_graphics)
         b, second = run_script(task, script, out_dir, 'b', limit, isolated)
         base = json.loads((task['_dir'] / 'check' / 'result.json').read_text(encoding='utf-8'))
-        differ = []
+        differ, moved = [], []
         if b:
             again = measure(b, task, out_dir / 'candidate_b', base['start_objects'], with_shots=False, isolated=isolated, grader_graphics=grader_graphics)
             first = {}
             for i in detail['items']:
                 for one in (i.get('parts') or [i]):
                     first[one['id']] = one.get('value')
-            differ = [k for k, v in again['values'].items() if k in first and not same_reading(first[k], v)]
+            moved = [k for k, v in again['values'].items() if k in first and not same_reading(first[k], v)]
+            sc2 = score(task, again, base['start_values'], base['reference_values'])
+            answer1 = {i['id']: i.get('hit') for i in detail['items']}
+            differ = [i['id'] for i in task['items'] if ('measure' in i or 'parts' in i)
+                      and sc2[i['id']].get('hit') != answer1.get(i['id'])]
         gates['repeats'] = dict(ran=bool(b), same=bool(b) and not differ, items_that_differ=differ,
-                                error_tail=second.get('error_tail'))
+                                readings_that_moved=moved if b else [], error_tail=second.get('error_tail'))
     passed = bool(a) and gates.get('repeats', {}).get('same', False)
     if detail is None:
         detail = dict(schema='film-task-grade/1', task=task['name'], reward=0.0, solved=False, pending_judge=[], items=[],

@@ -178,7 +178,7 @@ def scoring_text(task, mode):
          'Every item below is measured on the result by a script and is met or not; there is no part credit. '
          f'The score is the weight of the positive items that are met, less the weight of any error that happened, '
          f'divided by {pos} (all the positive weight), and never below 0.'
-         + (' A script that does not run, or that gives a different result when run twice, scores 0.' if mode == 'script' else ''),
+         + (' A script that does not run, or whose two runs answer a check differently, scores 0.' if mode == 'script' else ''),
          '', '| Item | Weight | What is asked | Met when |', '|---|---|---|---|']
     for i in task['items']:
         L.append(f"| {i['id']} | {'+' if i['weight'] > 0 else ''}{i['weight']} | {(i.get('description') or '').replace('|', '/')} | {i['tolerance'].replace('|', '/')} |")

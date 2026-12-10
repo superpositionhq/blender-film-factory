@@ -327,9 +327,11 @@ which the solver never sees. Nothing about the checks or their limits is ever pu
 the task folder as `preview.png`.
 
 **A script as the answer.** `grade <task> <script.py>` runs the script on a fresh copy of `start.blend`
-(`blender -b scene.blend --python`), twice. Gates: it runs without an error in time, and the second run reads the
-same on every measured item (numbers within 0.004 or 2 %). A failed gate gives reward 0; `grade.json` carries
-`gates` and `reward_before_gates`. The first run's scene is scored as any scene is.
+(`blender -b scene.blend --python`), twice. Gates: it runs without an error in time, and every measured check
+gives the same answer on the second run as on the first. A failed gate gives reward 0; `grade.json` carries
+`gates` and `reward_before_gates`. A reading that moves between the two runs (by more than 0.004 or 2 %) while
+every check answers the same is listed under `readings_that_moved` and costs nothing: render noise and a random
+number with no seed do that in a good scene too. The first run's scene is scored as any scene is.
 
 **An isolated attempt.** The answer is one bpy script unless `--answer scene` is given: the script form is the task
 that is delivered and tested to the end. `solve <task> [--agent claude|codex] [--answer script|scene] [--limit 7200] [--model m]`

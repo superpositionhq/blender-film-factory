@@ -347,6 +347,8 @@ def main(argv=None):
         for name, gate in (g.get('gates') or {}).items():
             ok = gate.get('ran') and gate.get('same', True)
             print(f"  gate {name}: {'ok' if ok else 'FAILED'}" + ('' if ok else f" {gate.get('items_that_differ') or (gate.get('error_tail') or '')[-300:]}"))
+            if ok and gate.get('readings_that_moved'):
+                print(f"    readings that moved between the two runs, every check answering the same: {', '.join(gate['readings_that_moved'])}")
         for i in g['items']:
             print(f"  {i['id']} ({i['weight']:+d}): {card.show(i['value'])} ({card.mark(i, i['weight'])})")
         print(f"reward {g['reward']}" + (' SOLVED' if g['solved'] else '') +
