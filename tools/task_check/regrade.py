@@ -18,12 +18,16 @@ have the thing and on those they said lack it, beside its pass mark.
 Older lines with only an overall "verdict" are still graded and listed, and their disagreements are marked as
 coming from an overall verdict: a record, never a reason to change a check.
 
+Every blind build and solver result (<task>/builds/, <task>/solver_runs/) is also read on every positive check, for
+the three tests of the weights (share.py): how much of the score sits on checks the brief answers outright, on
+checks every attempt meets, and on checks that always answer together. T ready refuses on a fault.
+
 Output: <task>/examples/REGRADE.md and regrade.json. Exit code 0 when there is no disagreement, 4 when there is.
 """
 import json
 from pathlib import Path
 
-from . import check, separate, tasks
+from . import check, separate, share, tasks
 
 
 def check_id(x, ids):
@@ -124,11 +128,13 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
         runs.append(dict(run=scene.parent.name, reward=g['reward'], points=g.get('points'),
                          positive_total=g.get('positive_total'), solved=g['solved'], fails=failing(g)))
         print(f"  solver run {scene.parent.name}: {g['reward']}", flush=True)
+    attempts = share.read(task, base, fresh=fresh, isolated=isolated, grader_graphics=grader_graphics)
+    again += sum(a['read_again'] for a in attempts)
     bad = [t for t in table if t['disagrees'] and not all(w.startswith('(overall verdict') for w in t['disagrees'])]
     record = [t for t in table if t['disagrees'] and t not in bad]
     out = d / 'examples'
     out.mkdir(exist_ok=True)
-    (out / 'regrade.json').write_text(json.dumps(dict(schema='film-task-regrade/1', clips=table, solver_runs=runs,
+    (out / 'regrade.json').write_text(json.dumps(dict(schema='film-task-regrade/1', clips=table, solver_runs=runs, attempts=attempts,
                                                       skipped=skipped, readings_read_again=again,
                                                       proved=base.get('proved'), disagreements=len(bad), lost_by_one_part=by_one), indent=1, ensure_ascii=False), encoding='utf-8')
     L = [f'# Regrade: {d.name}', '',
@@ -177,6 +183,7 @@ def run(task_dir, fresh=False, isolated=False, grader_graphics=False):
     if runs:
         L += ['', '## Solver results', '', '| Run | Score | Checks not met |', '|---|---|---|']
         L += [f"| {r['run']} | {r['reward']}{pts(r)}{' solved' if r['solved'] else ''} | {', '.join(r['fails']) or 'none'} |" for r in runs]
+    L += [''] + share.report(task, attempts)
     (out / 'REGRADE.md').write_text('\n'.join(L) + '\n', encoding='utf-8')
     print(f"{len(bad)} disagreement(s); {again} reading(s) read again - {out / 'REGRADE.md'}")
     return 4 if bad else 0

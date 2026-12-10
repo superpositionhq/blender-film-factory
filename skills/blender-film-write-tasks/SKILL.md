@@ -804,6 +804,28 @@ that it reads the thing (its shape, its surface, how it moves), or say in `known
 change a weight for this: weights are the person's (G). Record it in `builds/least_work.md` with its score and
 the checks it met. _(note 51)_
 
+**Three tests of where the points sit, after every change.** A task is too easy when a large share of its points
+goes to things every attempt gets right. `T regrade` reads every blind build and solver result (`builds/`,
+`solver_runs/`) on every positive check and writes the three tests at the end of `examples/REGRADE.md`; `T ready`
+refuses on any of them. They are made again whenever a check, a weight, a mark or a measure changes, because
+`T ready` asks for a regrade of the task as it stands.
+
+1. **Stated.** Does the brief give the check's answer outright: a frame, a number, a count, a name? Then meeting
+   it takes copying, not judgement. Every positive check of a whole-film task says which it is in `task.json`
+   (`"stated": true` or `false`). The stated checks together carry at most 15% of the positive points.
+2. **Together.** Do several checks give the same answer as one another on every attempt, at least two attempts
+   meeting them and two not? Three or more such checks are one decision of the builder's counted several times
+   (one set of markers and keyframes earning five checks). Merge them, or say on each why it is its own thing
+   (`"apart": "<why>"`). Read once there are five attempts.
+3. **Floor.** The checks every attempt meets carry at most 25% of the positive points. Read once there are three
+   attempts; a whole-film task needs three before it is ready.
+
+The repair is to the structure, which is the session's to work out: merge the checks about one subject into one
+check with every part required, at the weight the table gives that one thing, keeping each part's measure and
+mark. Do not ask the person which to merge. The weight of a thing that stays its own check is still theirs. The
+report also lists the checks no attempt meets: such a check is hard or is wrong, so look at its readings on the
+attempts before trusting it. _(note 54)_
+
 **Which model builds.** `unsaid` and `reading` builds are there to bring faults, so run them on a smaller, faster
 model of the same family (`--model`; in Claude Code `--model sonnet`): several fit in the time of one, and a
 model unlike the session fails in other ways. `method` builds, and anything meant to come out with the things done, run

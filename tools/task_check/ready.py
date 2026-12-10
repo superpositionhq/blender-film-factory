@@ -10,6 +10,10 @@
   every saved result was graded again after the last change     examples/regrade.json, made on the task as it stands,
                                                                 with no check disagreeing with the person on its thing
 
+  the weights do not lean on what every attempt gets right       share.py: the checks the brief answers outright,
+                                                                the checks every blind build and solver result meets,
+                                                                and checks that always answer together, read by regrade
+
 `not_ready(task, base)` gives the lines that are not yet so; an empty list means ready. `base` is the proof of the
 task as it stands (check.prove). Nothing here runs Blender."""
 import json
@@ -166,4 +170,6 @@ def not_ready(task, base):
     elif r.get('disagreements'):
         out.append(f"{r['disagreements']} saved result(s) where a check disagrees with the person on its thing "
                    '(examples/REGRADE.md)')
+    from . import share
+    out += share.faults(task, (r or {}).get('attempts'))
     return out

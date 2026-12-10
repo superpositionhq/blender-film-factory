@@ -323,3 +323,8 @@ the person are about what the person wants and what they see, never about how th
 53. **A grade that stops is not a 0.** A solver's film got no reward because the grader could not render on the
    machine it ran on, and on another task a model's result was zeroed when two grades of it differed by render
    noise. Neither says anything about the film that was handed in.
+54. **Where the points sit is tested after every change.** A whole-film task scored 0.59 on the model it had to
+   be hard for. Eleven of its checks were about the shot plan and the timings, each a frame number the brief
+   states, each worth as much as a check of how the flame looks; every attempt met all eleven, and with four more
+   they gave every attempt 39% of the score. The sign was there before any model run (sixteen facts met by all
+   four blind builds, written down and left). Merging the ones about one subject took minutes once it was seen.

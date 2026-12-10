@@ -95,7 +95,13 @@ it, the check's answer changes along it, the two steps either side of that chang
 other check is lost on the one the check accepts (the one it turns down may be turned down by others too); every error
 check has fired on something made to trip it (`selftest/keep/<check>/grade/grade.json`, where the error fires and
 every positive check is still met, or any judged clip in `examples/_grade/`); and `examples/regrade.json` was made
-on the task as it stands (it stores the proof's stamp) with no check disagreeing with the person on its thing. So
+on the task as it stands (it stores the proof's stamp) with no check disagreeing with the person on its thing; and
+the three tests of where the points sit pass (`tools/task_check/share.py`, read by `regrade` on every blind build
+and solver result and written at the end of `examples/REGRADE.md`): the checks the brief answers outright
+(`"stated": true`, which every positive check of a whole-film task says or denies) carry at most 15% of the
+positive points; the checks every attempt meets carry at most 25% (three attempts or more; a whole-film task needs
+three); and no three checks give the same answer as one another on every one of five or more attempts, two meeting
+them and two not, unless each says why it is its own thing (`"apart": "<why>"`). So
 any change to a check, a pass mark, a measure or a scene makes the task not ready until `regrade` is run again.
 Exit code 0 when ready, 4 when not.
 
