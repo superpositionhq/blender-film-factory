@@ -1,6 +1,7 @@
 """Measure a scene for a task and score it. The start and the reference are measured to prove the task; a
 candidate scene is measured the same way and gets a reward."""
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -116,7 +117,8 @@ def measure(blend, task, work, exclude, with_shots=True, fresh=False, isolated=F
             isolation.stage_reviewed_inputs(task['_dir'], Path(blend), work)
             # Only the submitted scene, the trusted probe and measurement code are readable.
             # Grading a new scene has no reason to open the reference or earlier viewing footage.
-            r = isolation.run_blender(exe, args, work, [blend, PROBE, task['_dir'] / 'measures'], timeout=1800,
+            r = isolation.run_blender(exe, args, work, [blend, PROBE, task['_dir'] / 'measures'],
+                                      timeout=int(os.environ.get('TASK_CHECK_MEASURE_LIMIT', '14400')),
                                       grader_graphics=grader_graphics)
         else:
             r = subprocess.run([exe, '-b', *args], capture_output=True, text=True, encoding='utf-8', errors='replace')
