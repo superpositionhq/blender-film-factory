@@ -285,6 +285,9 @@ def export(task, out, mode, meta, solution=None, limit=None):
         shutil.copy2(d / f, t / 'task' / f)
     if (d / 'measures').is_dir():
         shutil.copytree(d / 'measures', t / 'task' / 'measures', ignore=shutil.ignore_patterns('__pycache__'))
+    for f in tasks.inputs(task):                    # the reference pictures: `check` in the verifier image needs them
+        (t / 'task' / f.relative_to(d)).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(f, t / 'task' / f.relative_to(d))
     shutil.copy2(REPO / 'tools' / 'task-check.py', t / 'checker' / 'tools' / 'task-check.py')
     shutil.copytree(REPO / 'tools' / 'task_check', t / 'checker' / 'tools' / 'task_check',
                     ignore=shutil.ignore_patterns('__pycache__', 'probe_tests', 'skills'))
