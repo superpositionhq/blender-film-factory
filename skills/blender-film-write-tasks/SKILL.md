@@ -450,7 +450,7 @@ Never widen a mark to get a task through, and never change anything because a so
 ## 6. The phases
 
 **The task that is delivered is answered with a bpy script.** The task is saved in two forms from the same
-instruction and checks: the solver hands in one script, run twice on fresh copies of the start, or the solver
+instruction and checks: the solver hands in one script, run once on a fresh copy of the start, or the solver
 saves the scene. Both go into the bundle. Every solver run in E, F and part 8 is a script-form run. The scene
 form is run only when someone asks. Clips made in D save the scene, since they are only material to look at.
 
@@ -917,9 +917,9 @@ It starts the agent's own command line, headless, in a new empty folder with onl
 the instruction word for word. **The solver is the session's own model at its own effort, never a smaller one**:
 this run tests the description and the checks on a serious attempt by someone who has only the description,
 and a weak solver fails for reasons that say nothing about either. It is not there to show the task can be done:
-the reference shows that. The script it hands in is run twice on fresh copies of the start. A script that
-errors, or whose second run answers a check differently, scores 0: that is the solver's result, unless the error is
-in the environment. Let it run in the background. Never start a solver another way, and never write its prompt.
+the reference shows that. The script it hands in is run once on a fresh copy of the start. A script that
+errors scores 0: that is the solver's result, unless the error is in the environment. Grade with one run; a second
+run (`--repeat`) only when the person asks for it (note 55). Let it run in the background. Never start a solver another way, and never write its prompt.
 
 ### F. Analysis of the solver run
 

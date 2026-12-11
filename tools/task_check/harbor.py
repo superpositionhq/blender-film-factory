@@ -4,7 +4,7 @@
 
   <dir>/<task name>-scene/    the solver saves the changed scene: /app/scene.blend
   <dir>/<task name>-script/   the solver hands in one Python script, /app/out/solution.py, which the verifier runs
-                              on a fresh copy of the start scene (twice: it must give the same result both times)
+                              on a fresh copy of the start scene, once
 
 Each folder holds instruction.md, task.toml, environment/ (the image the solver works in, with the start scene),
 data/input_files/, solution/ (hidden: the reference scene, or the film's own step scripts as one script) and tests/

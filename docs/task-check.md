@@ -333,11 +333,14 @@ which the solver never sees. Nothing about the checks or their limits is ever pu
 the task folder as `preview.png`.
 
 **A script as the answer.** `grade <task> <script.py>` runs the script on a fresh copy of `start.blend`
-(`blender -b scene.blend --python`), twice. Gates: it runs without an error in time, and every measured check
-gives the same answer on the second run as on the first. A failed gate gives reward 0; `grade.json` carries
-`gates` and `reward_before_gates`. A reading that moves between the two runs (by more than 0.004 or 2 %) while
-every check answers the same is listed under `readings_that_moved` and costs nothing: render noise and a random
-number with no seed do that in a good scene too. The first run's scene is scored as any scene is.
+(`blender -b scene.blend --python`), once, and scores the scene it leaves as any scene is scored. Gate: it runs
+without an error in time. A failed gate gives reward 0; `grade.json` carries `gates` and `reward_before_gates`.
+`--repeat` runs the script a second time on another fresh copy and adds a second gate: every measured check gives
+the same answer on the second run as on the first. A reading that moves between the two runs (by more than 0.004
+or 2 %) while every check answers the same is listed under `readings_that_moved` and costs nothing: render noise
+and a random number with no seed do that in a good scene too. The second run is off by default: it doubles the
+grading time (a slow film script took about three hours for both runs), the Harbor verifier has a time limit, and
+no recipient of the tasks asked for it.
 
 **An isolated attempt.** The answer is one bpy script unless `--answer scene` is given: the script form is the task
 that is delivered and tested to the end. `solve <task> [--agent claude|codex] [--answer script|scene] [--limit 7200] [--model m]`

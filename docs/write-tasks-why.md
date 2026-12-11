@@ -328,3 +328,7 @@ the person are about what the person wants and what they see, never about how th
    states, each worth as much as a check of how the flame looks; every attempt met all eleven, and with four more
    they gave every attempt 39% of the score. The sign was there before any model run (sixteen facts met by all
    four blind builds, written down and left). Merging the ones about one subject took minutes once it was seen.
+55. **A script is graded once.** Every script was run twice, and a second run that answered any check
+   differently scored 0. On a whole-film task a slow script took about an hour and a half a run, so a grade took
+   three hours, while the verifier it ships with is allowed one; and the twice-run rule was ours, not something
+   the people receiving the tasks asked for. The second run (`--repeat`) is now only for when the person asks.

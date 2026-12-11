@@ -7,10 +7,10 @@
   python tools/task-check.py regrade <task> [--fresh] [--isolated] [--grader-graphics]        score every judged clip and solver result again and say
                                                              only where the task and the person disagree (REGRADE.md)
   python tools/task-check.py card <task>                     write CARD.md again from the last result
-  python tools/task-check.py grade <task> <scene.blend | script.py> --out <dir> [--answers f.json] [--fresh] [--isolated] [--grader-graphics]
-                                                             score another scene, or a script (run twice on fresh
-                                                             copies of the start; it must run and give the same result
-                                                             both times): <dir>/grade.json and, once every
+  python tools/task-check.py grade <task> <scene.blend | script.py> --out <dir> [--answers f.json] [--fresh] [--isolated] [--grader-graphics] [--repeat]
+                                                             score another scene, or a script (run once on a fresh
+                                                             copy of the start; it must run; --repeat runs it a second
+                                                             time and requires the same answers): <dir>/grade.json and, once every
                                                              judge item is answered, <dir>/reward.json {"reward": 0..1}
   python tools/task-check.py grade <task> <scene.blend> --out <dir> --only R05[,R06]   read those checks only (a ladder step, a
                                                              broken copy): <dir>/reading.json, no reward; the other
@@ -339,7 +339,7 @@ def main(argv=None):
             print(f"read {', '.join(r['only'])} only: no reward (reading.json)")
             return 0
         grader = check.grade_script if target.suffix == '.py' else check.grade
-        extra = {} if target.suffix == '.py' else {'fresh': '--fresh' in args}
+        extra = {'repeat': '--repeat' in args} if target.suffix == '.py' else {'fresh': '--fresh' in args}
         if '--grader-graphics' in args and '--isolated' not in args:
             raise SystemExit('--grader-graphics requires --isolated')
         extra.update(isolated='--isolated' in args, grader_graphics='--grader-graphics' in args)

@@ -344,11 +344,12 @@ def same_reading(a, b):
     return a == b
 
 
-def grade_script(task, script, out_dir, answers=None, limit=600, isolated=False, grader_graphics=False):
-    """Score a solver's script: run it twice on fresh copies of the start scene, grade the first result, and
-    require every measured check to give the same answer on the second. A script that does not run, or whose two
-    results answer a check differently, earns 0 (the gates). Readings that move between the two runs while every
-    check answers the same (render noise, a random number with no seed) are listed and cost nothing.
+def grade_script(task, script, out_dir, answers=None, limit=600, isolated=False, grader_graphics=False, repeat=False):
+    """Score a solver's script: run it once on a fresh copy of the start scene and grade the result. A script that
+    does not run earns 0 (the gate). With repeat=True it is run a second time on another fresh copy, and every
+    measured check must give the same answer on the second run, or the score is 0; readings that move while every
+    check answers the same (render noise, a random number with no seed) are listed and cost nothing. The second
+    run is off by default: it doubles the grading time and no recipient asked for it.
     Writes grade.json and reward.json like grade()."""
     out_dir = Path(out_dir).resolve()
     script = Path(script).resolve()                     # Blender is started elsewhere: both paths must be absolute
@@ -359,6 +360,7 @@ def grade_script(task, script, out_dir, answers=None, limit=600, isolated=False,
     detail = None
     if a:
         detail = grade(task, a, out_dir, answers, isolated=isolated, grader_graphics=grader_graphics)
+    if a and repeat:
         b, second = run_script(task, script, out_dir, 'b', limit, isolated)
         base = json.loads((task['_dir'] / 'check' / 'result.json').read_text(encoding='utf-8'))
         differ, moved = [], []
@@ -375,7 +377,7 @@ def grade_script(task, script, out_dir, answers=None, limit=600, isolated=False,
                       and sc2[i['id']].get('hit') != answer1.get(i['id'])]
         gates['repeats'] = dict(ran=bool(b), same=bool(b) and not differ, items_that_differ=differ,
                                 readings_that_moved=moved if b else [], error_tail=second.get('error_tail'))
-    passed = bool(a) and gates.get('repeats', {}).get('same', False)
+    passed = bool(a) and gates.get('repeats', {}).get('same', True)
     if detail is None:
         detail = dict(schema='film-task-grade/1', task=task['name'], reward=0.0, solved=False, pending_judge=[], items=[],
                       shots={}, judge_reasons={})
