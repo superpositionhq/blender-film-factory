@@ -805,9 +805,11 @@ change a weight for this: weights are the person's (G). Record it in `builds/lea
 the checks it met. _(note 51)_
 
 **Three tests of where the points sit, after every change.** A task is too easy when a large share of its points
-goes to things every attempt gets right. `T regrade` reads every blind build and solver result (`builds/`,
-`solver_runs/`) on every positive check and writes the three tests at the end of `examples/REGRADE.md`; `T ready`
-refuses on any of them. They are made again whenever a check, a weight, a mark or a measure changes, because
+goes to things every attempt gets right. `T regrade` takes every blind build's and solver result's answers
+(`builds/`, `solver_runs/`) from the readings its last grade saved, and writes the three tests at the end of
+`examples/REGRADE.md`; `T ready` refuses on any of them. No attempt is measured again for these tests: the stated
+test needs only the task, and an attempt graded on older checks is left out (the report names it) until a grade
+on the current checks brings it back. Re-grade old attempts only when too few are left to read a test. They are made again whenever a check, a weight, a mark or a measure changes, because
 `T ready` asks for a regrade of the task as it stands.
 
 1. **Stated.** Does the brief give the check's answer outright: a frame, a number, a count, a name? Then meeting

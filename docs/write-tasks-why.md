@@ -332,3 +332,7 @@ the person are about what the person wants and what they see, never about how th
    differently scored 0. On a whole-film task a slow script took about an hour and a half a run, so a grade took
    three hours, while the verifier it ships with is allowed one; and the twice-run rule was ours, not something
    the people receiving the tasks asked for. The second run (`--repeat`) is now only for when the person asks.
+56. **The weight tests read the saved grades.** The first version measured every attempt again, so after the
+   checks were merged a regrade spent over an hour measuring two old blind builds in Blender before a bundle
+   could be built, though seven model runs graded that evening on the new checks were enough to read the tests.
+   Only the stated test can be read from the task alone; the other two are about how attempts actually score.

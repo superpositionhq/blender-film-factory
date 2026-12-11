@@ -148,6 +148,24 @@ def measure(blend, task, work, exclude, with_shots=True, fresh=False, isolated=F
     return out
 
 
+def saved_readings(blend, task, work, exclude):
+    """The readings a grade already saved in <work>/readings.json, as measure() returns them, when every measured
+    check's reading there is current (its stamp unchanged and no error); otherwise None. Never starts Blender."""
+    try:
+        kept = json.loads((Path(work) / 'readings.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    queries, _ = plan(task, False)
+    now = stamps(task, blend, exclude, queries)
+    have, rows = kept.get('stamps') or {}, kept.get('rows') or {}
+    if any(have.get(q['id']) != now[q['id']] or q['id'] not in rows for q in queries):
+        return None
+    out = dict(blender=kept.get('blender'), objects=kept.get('objects'), rows=rows, errors={}, shots={}, read_again=[])
+    out['values'] = {s['id']: verdict.reduce_rows(rows.get(s['id']), s['measure'])
+                     for i in task['items'] if 'measure' in i or 'parts' in i for s in tasks.parts(i)}
+    return out
+
+
 def score(task, probe, start_values, ref_values, answers=None):
     scored = {}
     for i in task['items']:

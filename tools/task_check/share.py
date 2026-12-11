@@ -11,6 +11,9 @@ again after every change to a check, a weight or a mark (regrade reads the attem
              merge them into one check with parts, or say on each why it is its own thing ("apart": "<why>").
   floor      the positive points every attempt earns may be at most FLOOR of the positive points.
 
+The stated test needs only the task. The other two need attempts, and use the readings each attempt's last grade
+saved: they never start Blender, and an attempt graded on older checks is left out until it is graded again.
+
 An attempt is a blind build or a solver result: a folder of <task>/builds/ or <task>/solver_runs/ holding
 scene.blend, or the scene a handed-in script left on its first run (<graded folder>/run_a/result.blend). The examples
 are not attempts: each was made to have or to lack one thing.
@@ -43,13 +46,16 @@ def attempt_scenes(d):
     return out
 
 
-def read(task, base, fresh=False, isolated=False, grader_graphics=False):
-    """Every attempt's answer on every measured check, on the task as it stands. Readings are kept beside each
-    scene, so only what changed is read again. Starts Blender when a reading is missing or stale."""
+def read(task, base, **_):
+    """Every attempt's answer on every measured check, on the task as it stands, from the readings its last grade
+    saved. Never starts Blender: an attempt whose saved readings are missing or were taken on other checks is left
+    out and named, and a grade of it on the current checks brings it back."""
     rows = []
     for name, scene, into in attempt_scenes(task['_dir'].resolve()):
-        cand = check.measure(scene, task, into / 'candidate', base['start_objects'], fresh=fresh, isolated=isolated,
-                             grader_graphics=grader_graphics)
+        cand = check.saved_readings(scene, task, into / 'candidate', base['start_objects'])
+        if cand is None:
+            print(f"  attempt {name}: left out, its saved readings are not on the current checks (grade it again to count it)", flush=True)
+            continue
         sc = check.score(task, cand, base['start_values'], base['reference_values'])
         rows.append(dict(run=name, met={i['id']: bool(sc[i['id']].get('passed')) for i in task['items']
                                         if i['weight'] > 0 and ('measure' in i or 'parts' in i)},
@@ -79,7 +85,7 @@ def faults(task, rows):
     rows = rows or []
     if whole and len(rows) < ENOUGH:
         out.append(f'{len(rows)} blind build(s) and solver result(s) read; the share of points every attempt earns needs '
-                   f'{ENOUGH} (builds/ and solver_runs/, then regrade)')
+                   f'{ENOUGH} (builds/ and solver_runs/ graded on the current checks, then regrade)')
     ids = [i['id'] for i in positive if all(i['id'] in r['met'] for r in rows)]
     weight = {i['id']: i['weight'] for i in positive}
     if len(rows) >= ENOUGH:
