@@ -336,3 +336,14 @@ the person are about what the person wants and what they see, never about how th
    checks were merged a regrade spent over an hour measuring two old blind builds in Blender before a bundle
    could be built, though seven model runs graded that evening on the new checks were enough to read the tests.
    Only the stated test can be read from the task alone; the other two are about how attempts actually score.
+50. **A measure is run on other builds of its thing, and camera rays pass through what the camera does not
+    show.** A solver lit its kitchen with a wall behind each camera and twelve boards, all hidden from the
+    camera so they showed only in the kettle's reflections. The measures cast rays from the camera with
+    `scene.ray_cast`, which still hits hidden objects, so every ray stopped at the hidden wall: the kettle read
+    as out of shot 1, the window as having no glass, the wall, counter and mug as not found. The masks were
+    rendered with Workbench, which ignores camera visibility, so the same wall covered the kettle and the window
+    there too. The film plainly
+    had all of them, and ten checks failed: 0.44 instead of 0.66, below a weaker model. Every measure had been
+    proved only on the reference and its own copies, which were built the same way, so nothing had tried a
+    second build. An "or" between a check's parts was considered and not used: a broken way would then fail
+    unseen behind the working one, and a solver could pass through the easier way.

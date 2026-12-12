@@ -619,7 +619,14 @@ zero.
    a viewer can notice, part D, `unsaid`) build a pair that differs only in that and require the reading not
    to flip.
 4. **Repeat** until one reading puts every with-fault clip on one side and every without-fault clip on the
-   other, then run it on every result the person answered about for this thing, both ways.
+   other, then run it on every result the person answered about for this thing, both ways. Then run it on
+   other builds of the same thing (a solver run's scene, or a copy built another way: a mesh flame and a
+   volume one, glass as an object and as a material, steam as a volume and as cards), each with and without
+   the fault. A reading that finds nothing or the wrong thing on a build that plainly has it is reworked to
+   find it there too. The other ways go inside the measure, and its row says which way it found; a check
+   never passes through "this part or that one". Any ray or mask render that stands in for the camera leaves
+   out what the camera does not show (`hide_render`, or `visible_camera` off): scene ray casts and Workbench
+   masks still see those. _(note 50)_
 5. **Set the working pass mark** (part 4) in `measures_trial/<check>/provisional.json` with the readings it
    came from.
 6. **Read the reference and the start with it, and save that.** A new reading, or a new part of a check, goes

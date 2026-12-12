@@ -210,7 +210,9 @@ def ray_gap_below(ob):
 
 
 def occluded(cam, ob, target):
-    """True when the first surface between the camera and a point of an object belongs to something else."""
+    """True when the first surface between the camera and a point of an object belongs to something else. Things the
+    camera does not show (hidden from camera rays or from the render) are passed through: scene ray casts still hit
+    them, and a wall kept out of the picture only to be reflected is not in the way of anything."""
     deps = bpy.context.evaluated_depsgraph_get()
     own = {o.name for o in family(ob)}
     start = cam.matrix_world.translation
@@ -218,8 +220,8 @@ def occluded(cam, ob, target):
     dist = d.length
     if dist < 1e-6:
         return False
-    hit, loc, _n, _i, hob, _m = sc.ray_cast(deps, start, d.normalized(), distance=dist - 1e-3)
-    return bool(hit and hob.name not in own)
+    hit = first_hit(deps, start, d.normalized(), lambda o: o.hide_render or not o.visible_camera, dist - 1e-3)
+    return bool(hit and hit[2].name not in own)
 
 
 def defocus(cam, point):
@@ -573,7 +575,8 @@ def curves_of(ob, path):
 
 def render_mask(path, frame, cam, width, subject, alone=False):
     """A picture where the subject is white and everything else black or empty: which pixels of the frame are the
-    subject. alone=True hides everything else first, so the mask is the subject with nothing in front of it."""
+    subject. alone=True hides everything else first, so the mask is the subject with nothing in front of it. Things
+    hidden from the camera are left out, as in the real render (Workbench would draw them)."""
     r, sh, vs = sc.render, sc.display.shading, sc.view_settings
     keep = (r.engine, r.film_transparent, sh.light, sh.color_type, sc.display.render_aa, vs.view_transform, vs.look,
             r.image_settings.color_mode)
@@ -588,7 +591,8 @@ def render_mask(path, frame, cam, width, subject, alone=False):
 
         def prepare():                                           # after the frame is set (render_still), so every
             for o in sc.objects:                                 # keyed value is the one this frame really has
-                over = ['color'] + (['hide_render'] if alone and o not in subject and o.type in SOLID else [])
+                unseen = not o.visible_camera and o not in subject       # Workbench ignores camera visibility:
+                over = ['color'] + (['hide_render'] if unseen or (alone and o not in subject and o.type in SOLID) else [])
                 for path_ in over:                               # a keyed value comes back when the render starts:
                     for fc in curves_of(o, path_):               # hold still only the curves of what is overridden
                         if not fc.mute:
